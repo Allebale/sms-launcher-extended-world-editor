@@ -80,6 +80,7 @@ async function boot() {
     }
     if (page.hidden) return;
     await loadModMarkers();
+    syncScene();
     if (!project) await openLevel(levels.defaultScene);
     else if (!view) await showLevel(savedCamera);
   } catch (error) {

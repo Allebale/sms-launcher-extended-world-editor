@@ -1739,13 +1739,26 @@ async function worldTextureImport(event) {
 // "Gingerbread 1"): each installed mod's editor/markers.ini, lines of "Name # = model.obj, label" (# a number),
 // the OBJ files beside it. They live in the mod, so the editor shows whatever version of it is installed.
 const MOD_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/, MOD_FILE = /^[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}\.obj$/;
+// The mods the game runs: the Mods page's, then the game's own mods/ folder's (one unzipped there by hand).
+function modFolders() {
+  const out = nativeMods.installed(app.getPath('userData')).map(mod => ({ id: mod.id, name: mod.name, dir: mod.dir }));
+  const root = config.repo && fs.existsSync(config.repo) ? config.repo : null;
+  let names = [];
+  try { names = root ? fs.readdirSync(path.join(root, 'mods'), { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name) : []; } catch (_) {}
+  for (const name of names) {
+    const dir = path.join(root, 'mods', name), ini = nativeMods.parseIni((() => { try { return fs.readFileSync(path.join(dir, 'mod.ini'), 'utf8'); } catch (_) { return ''; } })());
+    const id = ini.id || name;
+    if (Object.keys(ini).length && !out.some(mod => mod.id === id)) out.push({ id, name: ini.name || id, dir });
+  }
+  return out;
+}
 function modEditorFolder(id) {
-  const mod = MOD_ID.test(String(id)) && nativeMods.installed(app.getPath('userData')).find(m => m.id === id);
+  const mod = MOD_ID.test(String(id)) && modFolders().find(m => m.id === id);
   return mod ? path.join(mod.dir, 'editor') : null;
 }
 function worldModMarkers() {
   const out = [];
-  for (const mod of nativeMods.installed(app.getPath('userData'))) {
+  for (const mod of modFolders()) {
     if (!MOD_ID.test(mod.id) || !nativeMods.isEnabled(mod.id)) continue;
     let text = '';
     try { text = fs.readFileSync(path.join(mod.dir, 'editor', 'markers.ini'), 'utf8'); } catch (_) { continue; }
