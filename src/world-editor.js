@@ -16,6 +16,9 @@ const HISTORY = 100;
 let levels = null, catalog = null, surfaces = [];
 let level = null, project = null, view = null;
 let selected = null, tool = 'select', placing = null;
+// More selected with it (Ctrl+A, Ctrl+click, a paste): moved, deleted, copied and duplicated together with `selected`.
+let group = [];
+let clipboard = null; // what Ctrl+C copied: [{ piece } | { added }], kept across stages
 let brush = { id: null, radius: 400 };
 // Paint either textures onto the stage's own faces or ground types onto its collision.
 let paintMode = 'texture', textureBrush = 'delfino-sand';
@@ -397,7 +400,7 @@ function withModMarker(object) {
 
 function syncScene() {
   if (!view || !level) return;
-  view.syncObjects(objects().map(withModMarker), selected);
+  view.syncObjects(objects().map(withModMarker), selected, group);
   view.setStage(project, texturePaintVersion);
 }
 
@@ -984,7 +987,8 @@ function renderOutline() {
 }
 $('world-outline-search').addEventListener('input', renderOutline);
 
-function select(id) {
+function select(id, keepGroup = false) {
+  if (!keepGroup) group = [];
   selected = id;
   syncHelp();
   syncScene();
@@ -1023,7 +1027,7 @@ function renderInspector() {
     return;
   }
   $('world-inspector-title').textContent = object.label;
-  $('world-inspector-type').textContent = `${object.type}${object.variant ? ` · ${object.variant}` : ''}${object.added ? ' · added by you' : ''}`;
+  $('world-inspector-type').textContent = `${object.type}${object.variant ? ` · ${object.variant}` : ''}${object.added ? ' · added by you' : ''}${group.length ? ` · and ${group.length} more selected` : ''}`;
   $('world-inspector-dot').style.background = categoryColor(object.category);
   const t = object.transform;
   for (const [field, values] of [['pos', t.position], ['rot', t.rotation], ['scl', t.scale]])
@@ -1177,35 +1181,107 @@ $('world-drop').addEventListener('click', () => {
   change('Drop', () => { const t = cloneTransform(object.transform); t.position[1] = ground; setTransform(object.id, t); });
 });
 
+// A group moved with the one dragged: each by as much as it moved (where each started, from the drag's start).
+function groupStarts(id) {
+  const starts = new Map();
+  for (const other of selectedIds()) if (other !== id) { const o = objectById(other); if (o?.transform) starts.set(other, cloneTransform(o.transform)); }
+  return starts;
+}
+function moveGroup(drag, t) {
+  if (!drag.groupStart?.size || !drag.start) return;
+  const d = t.position.map((v, i) => v - drag.start.position[i]);
+  for (const [id, start] of drag.groupStart) {
+    const moved = cloneTransform(start);
+    moved.position = start.position.map((v, i) => v + d[i]);
+    setTransform(id, moved);
+  }
+}
+
 // The stage needs its one Mario: his start point moves but doesn't go or double.
 const isStart = object => object.type === 'Mario';
 
+// What is selected: the one with the arrows, and the rest of its group.
+const selectedIds = () => [selected, ...group].filter((id, i, all) => id && all.indexOf(id) === i && objectById(id));
+
 function removeSelected() {
-  const object = selected && objectById(selected);
-  if (!object) return;
-  if (isStart(object)) { flash('The stage needs Mario\'s start point. Move it instead.', true); return; }
+  const all = selectedIds().map(objectById).filter(Boolean);
+  if (!all.length) return;
+  const gone = all.filter(object => !isStart(object));
+  if (!gone.length) { flash('The stage needs Mario\'s start point. Move it instead.', true); return; }
   change('Delete', () => {
-    if (object.piece) project.pieces = project.pieces.filter(p => p.uid !== object.id);
-    else if (object.added) project.added = project.added.filter(a => a.uid !== object.id);
-    else project.edits[object.id] = { removed: true };
-    selected = null;
+    for (const object of gone) {
+      if (object.piece) project.pieces = project.pieces.filter(p => p.uid !== object.id);
+      else if (object.added) project.added = project.added.filter(a => a.uid !== object.id);
+      else project.edits[object.id] = { removed: true };
+    }
+    selected = null, group = [];
   });
+  if (gone.length < all.length) flash('Mario\'s start point stays: the stage needs it.');
+}
+
+// Copying (Ctrl+C) and pasting (Ctrl+V): what is selected, as it is, pasted beside where it was.
+function copyOf(object) {
+  if (object.piece) return { piece: JSON.parse(JSON.stringify(object.piece)) };
+  return { added: { key: object.key, source: object.source || { scene: project.base, id: object.id }, type: object.type, variant: object.variant, label: object.label,
+    category: object.category, model: object.model, note: object.note, name: object.name, transform: cloneTransform(object.transform) } };
+}
+function copySelected() {
+  const all = selectedIds().map(objectById).filter(object => object && !isStart(object));
+  if (!all.length) { flash('Select something to copy first.', true); return false; }
+  clipboard = all.map(copyOf);
+  flash(`Copied ${all.length === 1 ? all[0].label : `${all.length} things`}.`);
+  return true;
+}
+function paste(offset = 200) {
+  if (!clipboard?.length) { flash('Copy something first (Ctrl+C).', true); return; }
+  const made = [];
+  change('Paste', () => {
+    for (const entry of clipboard) {
+      if (entry.piece) {
+        const copy = { ...JSON.parse(JSON.stringify(entry.piece)), uid: uid() };
+        copy.position = [copy.position[0] + offset, copy.position[1], copy.position[2]];
+        project.pieces.push(copy), made.push(copy.uid);
+      } else {
+        const copy = { ...JSON.parse(JSON.stringify(entry.added)), uid: uid() };
+        if (!copy.name) delete copy.name;
+        copy.transform.position[0] += offset;
+        project.added.push(copy), made.push(copy.uid);
+      }
+    }
+    selected = made[0] || null, group = made.slice(1);
+  });
+  // the clipboard moves along, so a second paste lands beside the first
+  clipboard = clipboard.map(entry => entry.piece ? { piece: { ...entry.piece, position: [entry.piece.position[0] + offset, entry.piece.position[1], entry.piece.position[2]] } }
+                                               : { added: { ...entry.added, transform: { ...entry.added.transform, position: [entry.added.transform.position[0] + offset, ...entry.added.transform.position.slice(1)] } } });
+}
+function selectAll() {
+  const all = objects().filter(object => object.transform && !isStart(object)).map(object => object.id);
+  if (!all.length) return;
+  selected = all[0], group = all.slice(1);
+  syncHelp(), syncScene(), renderOutline(), renderInspector();
+  flash(`${all.length} selected: move, delete, copy or duplicate them together.`);
 }
 
 function duplicateSelected() {
+  if (group.length) { // a group: copied and pasted beside it, the clipboard left as it was
+    const kept = clipboard;
+    if (copySelected()) paste();
+    clipboard = kept;
+    return;
+  }
   const object = selected && objectById(selected);
   if (!object) return;
   if (isStart(object)) { flash('A stage has one Mario start point.', true); return; }
   if (object.piece) {
     const width = object.piece.size?.[0] || 1000;
     const copy = { ...JSON.parse(JSON.stringify(object.piece)), uid: uid(), position: [object.piece.position[0] + width, object.piece.position[1], object.piece.position[2]] };
-    change('Duplicate', () => { project.pieces.push(copy); selected = copy.uid; });
+    change('Duplicate', () => { project.pieces.push(copy); selected = copy.uid; group = []; });
     return;
   }
   const t = cloneTransform(object.transform);
   t.position[0] += 200;
   const copy = { uid: uid(), key: object.key, source: object.source || { scene: project.base, id: object.id }, type: object.type, variant: object.variant, label: object.label, category: object.category, model: object.model, note: object.note, transform: t };
-  change('Duplicate', () => { project.added.push(copy); selected = copy.uid; });
+  change('Duplicate', () => { project.added.push(copy); selected = copy.uid; group = []; });
 }
 
 $('world-revert').addEventListener('click', () => {
@@ -1225,6 +1301,10 @@ document.addEventListener('keydown', event => {
   if (mod && event.key.toLowerCase() === 'z') { event.preventDefault(); event.shiftKey ? restore(redoStack, undoStack) : restore(undoStack, redoStack); return; }
   if (mod && event.key.toLowerCase() === 'y') { event.preventDefault(); restore(redoStack, undoStack); return; }
   if (mod && event.key.toLowerCase() === 'd') { event.preventDefault(); duplicateSelected(); return; }
+  if (mod && event.key.toLowerCase() === 'a') { event.preventDefault(); selectAll(); return; }
+  if (mod && event.key.toLowerCase() === 'c') { event.preventDefault(); copySelected(); return; }
+  if (mod && event.key.toLowerCase() === 'x') { event.preventDefault(); if (copySelected()) removeSelected(); return; }
+  if (mod && event.key.toLowerCase() === 'v') { event.preventDefault(); paste(); return; }
   // Escape backs out of a tool, then the selection, and only then leaves the page.
   if (event.key === 'Escape') {
     if (tool !== 'select') setTool('select');
@@ -1752,6 +1832,8 @@ function createView(canvas) {
   // --- Objects ---
   const nodes = new Map();  // object id -> { root, ref, transformKey }
   const selectionBox = new THREE.Box3Helper(new THREE.Box3(), 0xffd64a);
+  let groupIds = [];
+  const groupBoxes = [];
   selectionBox.visible = false;
   scene.add(selectionBox);
   let selectedId = null;
@@ -1777,7 +1859,7 @@ function createView(canvas) {
     release(entry.root);
     if (entry.built) entry.root.traverse(child => child.geometry?.dispose());
   }
-  function syncObjects(list, selection) {
+  function syncObjects(list, selection, more = []) {
     const keep = new Set();
     for (const object of list) {
       if (!object.transform) continue;
@@ -1807,6 +1889,7 @@ function createView(canvas) {
     }
     for (const [id, entry] of nodes) if (!keep.has(id)) { dropEntry(entry); nodes.delete(id); }
     selectedId = selection;
+    groupIds = more.filter(id => nodes.has(id));
     updateSelectionBox();
   }
   function applyTransform(root, t) {
@@ -1818,6 +1901,13 @@ function createView(canvas) {
     const entry = selectedId && nodes.get(selectedId);
     selectionBox.visible = Boolean(entry);
     if (entry) { entry.root.updateMatrixWorld(true); selectionBox.box.setFromObject(entry.root); selectionBox.box.expandByScalar(15); }
+    // the rest of a group: a box each, paler
+    while (groupBoxes.length < groupIds.length) { const b = new THREE.Box3Helper(new THREE.Box3(), 0xffe9a0); scene.add(b); groupBoxes.push(b); }
+    groupBoxes.forEach((b, i) => {
+      const e = i < groupIds.length && nodes.get(groupIds[i]);
+      b.visible = Boolean(e);
+      if (e) { e.root.updateMatrixWorld(true); b.box.setFromObject(e.root); b.box.expandByScalar(10); }
+    });
     syncGizmo();
   }
   // The arrows show on the selection while selecting, not with other tools.
@@ -2110,7 +2200,7 @@ function createView(canvas) {
       if (!hit) return;
       const spec = buildPieceSpec();
       const piece = { uid: uid(), ...spec, size: [...spec.size], position: [snap(hit.point.x), Math.round(hit.point.y), snap(hit.point.z)], yaw: ghostYaw };
-      change('Build', () => { project.pieces.push(piece); selected = piece.uid; });
+      change('Build', () => { project.pieces.push(piece); selected = piece.uid; group = []; });
       return;
     }
     if (tool === 'copy') {
@@ -2122,7 +2212,7 @@ function createView(canvas) {
       const hit = surfacePoint(ray);
       if (!hit) return;
       const piece = { uid: uid(), kind: 'model', ref: placing.userModel, label: '', position: [Math.round(hit.point.x), Math.round(hit.point.y), Math.round(hit.point.z)], yaw: ghostYaw, scale: 1, solid: true, ground: 'stone' };
-      change('Place', () => { project.pieces.push(piece); selected = piece.uid; });
+      change('Place', () => { project.pieces.push(piece); selected = piece.uid; group = []; });
       if (!event.shiftKey) setTool('select');
       return;
     }
@@ -2130,7 +2220,7 @@ function createView(canvas) {
       const hit = surfacePoint(ray);
       if (!hit) return;
       const piece = { uid: uid(), kind: 'prefab', ref: placing.model, label: placing.label, position: [Math.round(hit.point.x), Math.round(hit.point.y), Math.round(hit.point.z)], yaw: ghostYaw };
-      change('Place', () => { project.pieces.push(piece); selected = piece.uid; });
+      change('Place', () => { project.pieces.push(piece); selected = piece.uid; group = []; });
       if (!event.shiftKey) setTool('select');
       return;
     }
@@ -2140,7 +2230,7 @@ function createView(canvas) {
       const item = placing;
       const object = { uid: uid(), key: item.key, source: item.source, type: item.type, variant: item.variant, label: item.label, category: item.category, model: item.model, note: item.note,
         transform: { position: [hit.point.x, hit.point.y, hit.point.z].map(v => Math.round(v)), rotation: [0, ghostYaw, 0], scale: [...(item.scale || [1, 1, 1])] } };
-      change('Place', () => { project.added.push(object); selected = object.uid; });
+      change('Place', () => { project.added.push(object); selected = object.uid; group = []; });
       if (!event.shiftKey) setTool('select');
       return;
     }
@@ -2152,16 +2242,23 @@ function createView(canvas) {
     const handle = tool === 'select' && selected ? gizmo.hit(ray) : null;
     const target = handle && objectById(selected);
     if (target) {
-      drag = { kind: 'gizmo', id: target.id, state: gizmo.begin(handle, ray, target.transform), moved: false, before: JSON.stringify(project) };
+      drag = { kind: 'gizmo', id: target.id, start: cloneTransform(target.transform), groupStart: groupStarts(target.id), state: gizmo.begin(handle, ray, target.transform), moved: false, before: JSON.stringify(project) };
       canvas.style.cursor = 'grabbing';
       return;
     }
     const picked = pickObject(ray);
-    select(picked ? picked.id : null);
+    if ((event.ctrlKey || event.metaKey) && picked && selected) { // Ctrl+click: added to the selection, or taken out
+      const ids = selectedIds();
+      const next = ids.includes(picked.id) ? ids.filter(id => id !== picked.id) : [...ids, picked.id];
+      selected = next[0] || null, group = next.slice(1);
+      syncHelp(), syncScene(), renderOutline(), renderInspector();
+      return;
+    }
+    select(picked ? picked.id : null, picked && selectedIds().includes(picked.id));
     if (picked) {
       const object = objectById(picked.id);
       const hit = surfacePoint(ray);
-      drag = { kind: 'move', id: picked.id, start: cloneTransform(object.transform), grab: hit ? hit.point.clone().sub(new THREE.Vector3(...object.transform.position)) : new THREE.Vector3(), moved: false, startY: event.clientY, vertical: event.shiftKey, before: JSON.stringify(project) };
+      drag = { kind: 'move', id: picked.id, start: cloneTransform(object.transform), groupStart: groupStarts(picked.id), grab: hit ? hit.point.clone().sub(new THREE.Vector3(...object.transform.position)) : new THREE.Vector3(), moved: false, startY: event.clientY, vertical: event.shiftKey, before: JSON.stringify(project) };
     }
   });
   canvas.addEventListener('pointermove', event => {
@@ -2183,6 +2280,7 @@ function createView(canvas) {
       if (!result) return;
       drag.moved = true;
       setTransform(drag.id, result.transform);
+      moveGroup(drag, result.transform);
       syncScene();
       renderInspector();
       showReadout(`${result.text}${event.ctrlKey || event.metaKey ? '' : '  ·  Ctrl snaps'}`, event);
@@ -2207,6 +2305,7 @@ function createView(canvas) {
       }
       drag.moved = true;
       setTransform(drag.id, t);
+      moveGroup(drag, t);
       syncScene();
       renderInspector();
       return;
@@ -2276,6 +2375,7 @@ function createView(canvas) {
   canvas.tabIndex = 0;
   canvas.addEventListener('keydown', event => {
     const key = event.key.toLowerCase();
+    if (event.ctrlKey || event.metaKey) return; // a shortcut (Ctrl+A, Ctrl+D, Ctrl+S): no flying
     if (['w', 'a', 's', 'd', 'q', 'e', ' ', 'shift', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
       keys.add(key);
       if (key === ' ' || key.startsWith('arrow')) event.preventDefault();
