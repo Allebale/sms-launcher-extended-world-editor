@@ -1001,6 +1001,15 @@ function syncHelp() {
 }
 
 const AXES = ['x', 'y', 'z'];
+const OBJECT_NAME = /^[A-Za-z0-9 .,()'-]{1,40}$/;
+$('world-obj-name').addEventListener('change', event => {
+  const object = selected ? objectById(selected) : null, added = object?.added && project.added.find(a => a.uid === object.id);
+  if (!added) return;
+  const name = event.target.value.trim();
+  if (name && !OBJECT_NAME.test(name)) { flash('A name takes letters, digits, spaces and . , - ( ) \' only.'); event.target.value = added.name || ''; return; }
+  change('Rename', () => { if (name) added.name = name; else delete added.name; });
+});
+
 function renderInspector() {
   const object = selected ? objectById(selected) : null;
   $('world-inspector-empty').hidden = Boolean(object);
@@ -1030,6 +1039,9 @@ function renderInspector() {
   renderRetextures(object);
   const built = object.piece && !MODEL_PIECES.has(object.piece.kind), own = object.piece?.kind === 'model';
   $('world-scale-row').hidden = Boolean(object.piece) && !own;
+  // A name of its own (added objects): what a mod finds it by, and what its editor model shows
+  $('world-obj-name-row').hidden = !object.added || Boolean(object.piece);
+  if (document.activeElement !== $('world-obj-name')) $('world-obj-name').value = object.name || '';
   $('world-model-fields').hidden = !own;
   if (own) {
     $('world-model-solid').checked = object.piece.solid !== false;
