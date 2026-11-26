@@ -1766,6 +1766,8 @@ function writeLevelFolder(library, project, slot, dir) {
     const shine = own.includes(episodes[i].shine) ? episodes[i].shine : own.length ? own[0] : -1;
     return `episode${i} = ${line(episodes[i].name)}\nepisode${i}_shine = ${shine}\n`;
   }).join('') : '';
+  // its picture, for Map Teleport's Custom levels page (the editor's, 480 by 270)
+  if (project.picture) fs.writeFileSync(path.join(dir, 'picture.png'), Buffer.from(project.picture.slice(project.picture.indexOf(',') + 1), 'base64'));
   fs.writeFileSync(path.join(dir, 'level.ini'), `id = ${id}\nname = ${line(project.name)}\nauthor = ${line(project.author)}\ndescription = ${line(project.description)}\n`
     + `shines = ${count('Shine')}\nblue_coins = ${count('CoinBlue')}\n` + episodeLines);
   return { stages: stages.length, episodes: main.length };

@@ -313,6 +313,32 @@ $('world-episode-own').addEventListener('click', () => {
   if (added?.type === 'Shine') { numberShines(); chooseEpisodeShine(added.shine); }
 });
 $('world-episode-new').addEventListener('click', newEpisode);
+
+// The level's author, description and picture (a custom level's: Map Teleport's Custom levels page shows them)
+function renderLevelDetails() {
+  if (!project) return;
+  if (document.activeElement !== $('world-author')) $('world-author').value = project.author || '';
+  if (document.activeElement !== $('world-description')) $('world-description').value = project.description || '';
+  $('world-picture').hidden = !project.picture;
+  if (project.picture) $('world-picture').src = project.picture;
+  $('world-picture-none').hidden = Boolean(project.picture);
+  $('world-picture-remove').disabled = !project.picture;
+}
+$('world-author').addEventListener('change', event => {
+  const author = event.target.value.replace(/[\r\n]+/g, ' ').trim().slice(0, 40);
+  change('Author', () => { if (author) project.author = author; else delete project.author; });
+});
+$('world-description').addEventListener('change', event => {
+  const description = event.target.value.replace(/[\r\n]+/g, ' ').trim().slice(0, 200);
+  change('Description', () => { if (description) project.description = description; else delete project.description; });
+});
+$('world-picture-take').addEventListener('click', () => {
+  if (!view) return;
+  const picture = view.snapshot();
+  change('Take level picture', () => { project.picture = picture; });
+  flash('Took the level\'s picture from this view.');
+});
+$('world-picture-remove').addEventListener('click', () => change('Remove level picture', () => { delete project.picture; }));
 $('world-episode-remove').addEventListener('click', removeEpisode);
 
 // A picture as pixels, for the 3D view.
@@ -668,7 +694,10 @@ for (const button of document.querySelectorAll('[data-world-export]'))
     $('world-export-menu').hidePopover();
     if (!project) return;
     try {
-      const result = await window.sms.worldExport(fullProject(), button.dataset.worldExport);
+      // a custom level's picture (Map Teleport's Custom levels page): the one taken, else from Mario's start
+      const full = fullProject();
+      if (button.dataset.worldExport === 'level' && !full.picture && view) full.picture = view.snapshot(marioStart());
+      const result = await window.sms.worldExport(full, button.dataset.worldExport);
       if (result) flash(result.message);
     } catch (error) { flash(error.message || String(error), true); }
   });
@@ -690,6 +719,7 @@ $('world-redo').addEventListener('click', () => restore(redoStack, undoStack));
 
 function syncButtons() {
   renderEpisodes();
+  renderLevelDetails();
   $('world-undo').disabled = !undoStack.length;
   $('world-redo').disabled = !redoStack.length;
   $('world-save').textContent = dirty ? 'Save*' : 'Save';
@@ -2220,6 +2250,24 @@ function createView(canvas) {
     camera.position.set(p[0], p[1], p[2]).addScaledVector(back, 2600).add(new THREE.Vector3(0, 1700, 0));
     lookAt(new THREE.Vector3(p[0], p[1] + 200, p[2]).addScaledVector(back, -1200));
   }
+  // A picture of the stage as the camera sees it (or from Mario's start, as the editor opens on it),
+  // 480 by 270, as a PNG data URL: the canvas drawn again at once and its middle cut out, 16 by 9.
+  function snapshot(start = null) {
+    const keep = { position: camera.position.clone(), yaw: look.yaw, pitch: look.pitch }, gizmoShown = gizmo.visible;
+    if (start) frame(start);
+    camera.rotation.set(look.pitch, look.yaw, 0, 'YXZ');
+    camera.updateMatrixWorld();
+    gizmo.visible = false;
+    renderer.render(scene, camera);
+    const w = canvas.width, h = canvas.height, cw = Math.min(w, h * 16 / 9), ch = cw * 9 / 16;
+    const out = document.createElement('canvas');
+    out.width = 480, out.height = 270;
+    out.getContext('2d').drawImage(canvas, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, 480, 270);
+    gizmo.visible = gizmoShown;
+    camera.position.copy(keep.position), look.yaw = keep.yaw, look.pitch = keep.pitch;
+    camera.rotation.set(look.pitch, look.yaw, 0, 'YXZ');
+    return out.toDataURL('image/png');
+  }
   function lookAt(target) {
     const d = new THREE.Vector3().subVectors(target, camera.position);
     look.yaw = Math.atan2(-d.x, -d.z);
@@ -2724,7 +2772,7 @@ function createView(canvas) {
   requestAnimationFrame(tick);
 
   return {
-    setLevel, syncObjects, frame, focus, groundBelow, walk, stopWalk, setGhost, preview, repaintAll, setStage, setBuildGhost, endCopy,
+    setLevel, syncObjects, frame, focus, snapshot, groundBelow, walk, stopWalk, setGhost, preview, repaintAll, setStage, setBuildGhost, endCopy,
     // The level's retextures ("file|name" -> { width, height, data }), shown at once.
     setRetextures(map) {
       const changed = new Set([...retextured.keys(), ...map.keys()]);

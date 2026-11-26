@@ -824,3 +824,13 @@ test('an episode keeps its fly-in points', () => {
   assert.deepEqual(level.flyIn, { a: [1, 2, 3] });
   assert.deepEqual(level.episodes[1].flyIn, { b: [7, 8, 9] });
 });
+
+test('a level keeps its author, description and picture', () => {
+  const level = world.cleanProject({ format: 'sms-world', name: 'Test', base: 'home', author: ' Allebale\n', description: 'A snowy level.',
+    picture: 'data:image/png;base64,iVBORw0KGgo=' }, ['home']);
+  assert.equal(level.author, 'Allebale');
+  assert.equal(level.description, 'A snowy level.');
+  assert.equal(level.picture, 'data:image/png;base64,iVBORw0KGgo=');
+  const bad = world.cleanProject({ format: 'sms-world', base: 'home', picture: 'data:text/html,<b>' }, ['home']);
+  assert.equal(bad.picture, undefined);
+});

@@ -1229,7 +1229,12 @@ function cleanProject(input, scenes, nested = false) {
     format: PROJECT_FORMAT, version: 1, name: String(input.name || 'Untitled level').slice(0, 60), base: input.base,
     disc: String(input.disc || '').slice(0, 6), stamp: /^[0-9a-f]{16}$/.test(input.stamp) ? input.stamp : undefined,
     edits, added, ...flyIn && !nested ? { flyIn } : {}, paint, ...stage.cleanStage(input, scenes), ...start ? { start } : {}, ...input.emptyAll ? { emptyAll: true } : {},
-    ...sublevels.length ? { sublevels } : {}, ...episodes.length ? { episodes } : {}, savedAt: new Date().toISOString(),
+    ...sublevels.length ? { sublevels } : {}, ...episodes.length ? { episodes } : {},
+    // who made it, a line about it and its picture (a custom level's, for Map Teleport's Custom levels page)
+    ...!nested && typeof input.author === 'string' && input.author.trim() ? { author: input.author.replace(/[\r\n]+/g, ' ').trim().slice(0, 40) } : {},
+    ...!nested && typeof input.description === 'string' && input.description.trim() ? { description: input.description.replace(/[\r\n]+/g, ' ').trim().slice(0, 200) } : {},
+    ...!nested && typeof input.picture === 'string' && input.picture.length < 3e6 && /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(input.picture) ? { picture: input.picture } : {},
+    savedAt: new Date().toISOString(),
   };
 }
 

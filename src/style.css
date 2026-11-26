@@ -1105,6 +1105,8 @@ small.renderer-warning { color: #a8481a; }
 .world-episode-picker select { width: 170px; }
 .world-episodes { display: grid; gap: 7px; margin: 12px 0; }
 .world-episodes h3 { margin: 0; }
+.world-picture { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
+.world-episodes textarea { resize: vertical; font: inherit; font-size: 12px; }
 .world-episodes .world-row { display: flex; gap: 6px; flex-wrap: wrap; }
 .world-name { width: 190px; padding: 7px 10px; border: 1px solid #d3dedc; border-radius: 7px; background: #fff; color: #223940; font: inherit; font-size: 12px; font-weight: 650; }
 .world-tools { display: flex; padding: 3px; border-radius: 9px; background: #edf2f1; }
