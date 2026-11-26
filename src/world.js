@@ -1620,15 +1620,17 @@ function growCollisionPools(library, project, tree, col, separate = []) {
 // starts): from the episode's Point A to its Point B, or with none placed from high above, round and
 // down to just behind Mario's start; looking at him all the way. The game's
 // camera model (common.szs camera/camera_model.bmd) has two joints, the camera (cam_position) and
-// what it looks at (cam_interest); a joint under another is placed from it, so the keys are written
-// as the model has them. Its scale on y is the view's angle (50, as the game's own).
+// what it looks at (cam_interest); the camera is under it, placed from it (Bianco Hills' own fly-in
+// ends 800 behind Mario only so), and the keys are written as the model has them. The camera's scale
+// on y is the view's angle (50, as the game's own).
 const FLY_FRAMES = 150, FLY_MOVE = 135;
 function flyInCamera(library, scene, points = {}) {
   let mario = null;
   sceneBin.walk(scene, node => { if (!mario && node?.type === 'Mario' && node.data?.length >= 24) mario = node; });
   if (!mario) return null;
   const at = [0, 4, 8].map(o => mario.data.readFloatBE(o)), yaw = mario.data.readFloatBE(16) * Math.PI / 180;
-  let names = ['cam_position', 'cam_interest'], parents = [-1, -1];
+  // (as the game's own fly-ins have them: what it looks at first, the camera under it)
+  let names = ['cam_interest', 'cam_position'], parents = [-1, 0];
   try {
     const model = j3d.parseBmd(archive.rarc(library.read('data/common.szs')).get('camera/camera_model.bmd'));
     names = model.joints.map(j => j.name);
@@ -1650,8 +1652,11 @@ function flyInCamera(library, scene, points = {}) {
     return from ? from.map((v, i) => v + (to[i] - v) * t) : orbit(t);
   };
   const look = () => [at[0], at[1] + 150, at[2]];
-  const relative = parents[interest] === position;
-  const value = (joint, frame, axis) => joint === position ? eye(frame)[axis] : look()[axis] - (relative ? eye(frame)[axis] : 0);
+  // a joint under the other is placed from it (the game's: the camera under what it looks at)
+  const value = (joint, frame, axis) => {
+    if (joint === position) return eye(frame)[axis] - (parents[position] === interest ? look()[axis] : 0);
+    return look()[axis] - (parents[interest] === position ? eye(frame)[axis] : 0);
+  };
   const keysOf = (joint, axis) => {
     const times = [];
     for (let f = 0; f <= FLY_MOVE; f += 9) times.push(f);
@@ -1663,7 +1668,7 @@ function flyInCamera(library, scene, points = {}) {
     });
   };
   const joints = names.map((_, j) => [0, 1, 2].map(axis => ({
-    scale: [{ value: j === interest && axis === 1 ? 50 : 1 }],
+    scale: [{ value: j === position && axis === 1 ? 50 : 1 }],
     rotation: [{ value: 0 }],
     translation: j === position || j === interest ? keysOf(j, axis) : [{ value: 0 }],
   })));
