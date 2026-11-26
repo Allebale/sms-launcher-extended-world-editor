@@ -817,3 +817,10 @@ test('a Shine keeps its number in the level file, and an episode the Shine it na
   assert.equal(level.episodes[1].shine, undefined);
   assert.equal(level.episodes[1].added[0].shine, 7);
 });
+
+test('an episode keeps its fly-in points', () => {
+  const level = world.cleanProject({ format: 'sms-world', name: 'Test', base: 'home', flyIn: { a: [1, 2, 3], b: [4, 'x', 6] },
+    episodes: [{ name: 'One' }, { name: 'Two', flyIn: { b: [7, 8, 9] } }] }, ['home']);
+  assert.deepEqual(level.flyIn, { a: [1, 2, 3] });
+  assert.deepEqual(level.episodes[1].flyIn, { b: [7, 8, 9] });
+});

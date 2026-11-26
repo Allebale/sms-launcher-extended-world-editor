@@ -1175,7 +1175,9 @@ function cleanProject(input, scenes, nested = false) {
   if (input.format !== PROJECT_FORMAT) throw new Error('This isn\'t a level file from the world editor.');
   if (!scenes.includes(input.base)) throw new Error(`This level is built on ${input.base || 'a stage'}, which isn't on your disc.`);
   // the objects of the stage: what's moved or removed of the disc's, and what's added
-  const objectsOf = from => ({ edits: cleanEdits(from.edits), added: cleanAdded(from.added) });
+  // (and the episode's fly-in points: Point A, where its opening camera starts, and Point B, where it ends)
+  const cleanFlyIn = f => { const out = {}; for (const k of ['a', 'b']) if (finite3(f?.[k])) out[k] = [...f[k]]; return Object.keys(out).length ? { flyIn: out } : {}; };
+  const objectsOf = from => ({ edits: cleanEdits(from.edits), added: cleanAdded(from.added), ...cleanFlyIn(from.flyIn) });
   const cleanEdits = list => {
   const edits = {};
   for (const [id, edit] of Object.entries(list || {})) {
@@ -1205,7 +1207,7 @@ function cleanProject(input, scenes, nested = false) {
       ...EXITS.has(text(entry.type, 80)) && entry.exit && scenes.includes(entry.exit.scene) ? { exit: { scene: entry.exit.scene, ...entry.exit.arrive === false ? { arrive: false } : {} } } : {},
     };
   });
-  const { edits, added } = objectsOf(input);
+  const { edits, added, flyIn } = objectsOf(input);
   // Its episodes (a custom level's): one map, each with a name and objects of its own. The first is
   // the level's own objects above; each after it keeps its own edits and added objects.
   const episodeName = (value, n) => String(value ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, 60) || `Episode ${n}`;
@@ -1226,7 +1228,7 @@ function cleanProject(input, scenes, nested = false) {
   return {
     format: PROJECT_FORMAT, version: 1, name: String(input.name || 'Untitled level').slice(0, 60), base: input.base,
     disc: String(input.disc || '').slice(0, 6), stamp: /^[0-9a-f]{16}$/.test(input.stamp) ? input.stamp : undefined,
-    edits, added, paint, ...stage.cleanStage(input, scenes), ...start ? { start } : {}, ...input.emptyAll ? { emptyAll: true } : {},
+    edits, added, ...flyIn && !nested ? { flyIn } : {}, paint, ...stage.cleanStage(input, scenes), ...start ? { start } : {}, ...input.emptyAll ? { emptyAll: true } : {},
     ...sublevels.length ? { sublevels } : {}, ...episodes.length ? { episodes } : {}, savedAt: new Date().toISOString(),
   };
 }
@@ -1615,12 +1617,13 @@ function growCollisionPools(library, project, tree, col, separate = []) {
 // A new name for a node: its key code (the game looks names up by it first)
 // worked out again from the new name, not the old name's kept from the disc.
 // A custom level's opening fly-in (map/camera/startcamera.bck, which TCameraBck plays as a stage
-// starts): from high above, round and down to just behind Mario's start, looking at him. The game's
+// starts): from the episode's Point A to its Point B, or with none placed from high above, round and
+// down to just behind Mario's start; looking at him all the way. The game's
 // camera model (common.szs camera/camera_model.bmd) has two joints, the camera (cam_position) and
 // what it looks at (cam_interest); a joint under another is placed from it, so the keys are written
 // as the model has them. Its scale on y is the view's angle (50, as the game's own).
 const FLY_FRAMES = 150, FLY_MOVE = 135;
-function flyInCamera(library, scene) {
+function flyInCamera(library, scene, points = {}) {
   let mario = null;
   sceneBin.walk(scene, node => { if (!mario && node?.type === 'Mario' && node.data?.length >= 24) mario = node; });
   if (!mario) return null;
@@ -1635,10 +1638,16 @@ function flyInCamera(library, scene) {
   if (position < 0 || interest < 0) return null;
   const ease = t => t * t * (3 - 2 * t);
   // the camera: from 150 degrees round from behind him, 7000 out and 4500 up, to 1000 behind and 400 up
-  const eye = frame => {
-    const t = ease(Math.min(1, frame / FLY_MOVE)), turn = yaw + Math.PI + (150 - 150 * t) * Math.PI / 180;
+  const orbit = t => {
+    const turn = yaw + Math.PI + (150 - 150 * t) * Math.PI / 180;
     const out = 7000 + (1000 - 7000) * t, up = 4500 + (400 - 4500) * t;
     return [at[0] + Math.sin(turn) * out, at[1] + up, at[2] + Math.cos(turn) * out];
+  };
+  // the episode's Point A to its Point B, in a line (either one left out: where the round one has it)
+  const from = points?.a || (points?.b ? orbit(0) : null), to = points?.b || (points?.a ? orbit(1) : null);
+  const eye = frame => {
+    const t = ease(Math.min(1, frame / FLY_MOVE));
+    return from ? from.map((v, i) => v + (to[i] - v) * t) : orbit(t);
   };
   const look = () => [at[0], at[1] + 150, at[2]];
   const relative = parents[interest] === position;
@@ -1754,7 +1763,7 @@ function buildArchive(library, project) {
   // a custom level's stage: its opening fly-in its own, not the stage's it's built on
   // (its episodes fly in; its sublevels, rooms of it, start straight away: none at all)
   if (project.levelFlyIn === 'fly') {
-    const fly = flyInCamera(library, scene);
+    const fly = flyInCamera(library, scene, project.flyIn);
     if (fly) archive.treePut(tree, originalPath(tree, 'map/camera/startcamera.bck'), fly);
   } else if (project.levelFlyIn === 'none') archive.treeRemove(tree, 'map/camera/startcamera.bck');
   const sea = stage.buildSea(library, project);

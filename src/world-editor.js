@@ -76,7 +76,7 @@ async function boot() {
     }
     if (!catalog) {
       setStatus('Cataloguing everything placed in every stage… (only the first time)', true);
-      catalogBase = withStagePieces(await window.sms.worldCatalog());
+      catalogBase = withFlyInPoints(withStagePieces(await window.sms.worldCatalog()));
       catalog = withUserModels(catalogBase);
       renderFilters();
       renderCatalog();
@@ -177,10 +177,10 @@ const currentEpisode = () => Math.min(project?.episode || 0, episodeCount() - 1)
 function withEpisodesInPlace(p) {
   const { episode = 0, ...rest } = p;
   if (!rest.episodes?.length) return rest;
-  const objectsOf = i => i === episode ? { edits: rest.edits, added: rest.added } : { edits: rest.episodes[i].edits || {}, added: rest.episodes[i].added || [] };
+  const objectsOf = i => i === episode ? { edits: rest.edits, added: rest.added, flyIn: rest.flyIn } : { edits: rest.episodes[i].edits || {}, added: rest.episodes[i].added || [], flyIn: rest.episodes[i].flyIn };
   const first = objectsOf(0);
   return {
-    ...rest, edits: first.edits, added: first.added, playEpisode: episode,
+    ...rest, edits: first.edits, added: first.added, flyIn: first.flyIn, playEpisode: episode,
     episodes: rest.episodes.map((e, i) => ({ name: e.name, ...Number.isInteger(e.shine) ? { shine: e.shine } : {}, ...i === 0 ? {} : objectsOf(i) })),
   };
 }
@@ -208,10 +208,11 @@ const shineLabel = (a, i) => `${a.name || 'Shine'} ${i + 1}${a.shine === undefin
 function switchEpisode(to) {
   const from = currentEpisode();
   if (to === from || !project.episodes?.[to]) return;
-  project.episodes[from] = { ...project.episodes[from], edits: project.edits, added: project.added };
+  project.episodes[from] = { ...project.episodes[from], edits: project.edits, added: project.added, flyIn: project.flyIn };
   const next = project.episodes[to];
   project.edits = next.edits || {};
   project.added = next.added || [];
+  project.flyIn = next.flyIn;
   project.episodes[to] = { name: next.name, ...Number.isInteger(next.shine) ? { shine: next.shine } : {} };
   project.episode = to;
 }
@@ -238,9 +239,9 @@ function newEpisode() {
   change('New episode', () => {
     if (!project.episodes?.length) project.episodes = [{ name: project.name }];
     const from = currentEpisode();
-    project.episodes[from] = { ...project.episodes[from], edits: project.edits, added: project.added };
+    project.episodes[from] = { ...project.episodes[from], edits: project.edits, added: project.added, flyIn: project.flyIn };
     // a copy of this one's objects, the added ones with new ids
-    const copy = { name: `Episode ${project.episodes.length + 1}`, edits: JSON.parse(JSON.stringify(project.edits)), added: project.added.map(a => { const { shine, ...rest } = JSON.parse(JSON.stringify(a)); return { ...rest, uid: uid() }; }) };
+    const copy = { name: `Episode ${project.episodes.length + 1}`, edits: JSON.parse(JSON.stringify(project.edits)), added: project.added.map(a => { const { shine, ...rest } = JSON.parse(JSON.stringify(a)); return { ...rest, uid: uid() }; }), ...project.flyIn ? { flyIn: JSON.parse(JSON.stringify(project.flyIn)) } : {} };
     project.episodes.push(copy);
     project.episodes[from] = { name: project.episodes[from].name, ...Number.isInteger(project.episodes[from].shine) ? { shine: project.episodes[from].shine } : {} };
     project.episode = from;
@@ -407,6 +408,7 @@ function objects() {
   }
   for (const added of project.added) out.push({ ...added, id: added.uid, added: true });
   for (const piece of project.pieces) out.push(pieceObject(piece));
+  for (const k of ['a', 'b']) if (project.flyIn?.[k]) out.push(flyInObject(k));
   return out;
 }
 
@@ -424,6 +426,22 @@ function pieceObject(piece) {
     name: '', model: piece.kind === 'prefab' ? piece.ref : piece.kind === 'model' ? `usermodel|${piece.ref}` : null,
     transform: { position: piece.position, rotation: [0, piece.yaw || 0, 0], scale: Array(3).fill(piece.kind === 'model' ? piece.scale || 1 : 1) },
   };
+}
+
+// The episode's fly-in (a custom level's opening camera): Point A, where it starts, and Point B, where
+// it ends, each placed in the stage; the camera looks at Mario's start all the way.
+const FLY_IN = {
+  a: { label: 'Point A', note: 'Where the episode\'s opening fly-in starts. The camera looks at Mario\'s start and moves to Point B.' },
+  b: { label: 'Point B', note: 'Where the episode\'s opening fly-in ends, before the game\'s camera takes over behind Mario.' },
+};
+function flyInObject(k) {
+  return { id: `flyin-${k}`, flyIn: k, added: true, key: `flyin:${k}`, label: FLY_IN[k].label, type: 'Fly-in point', variant: '', category: 'markers', name: '', model: null, note: FLY_IN[k].note,
+    transform: { position: [...project.flyIn[k]], rotation: [0, 0, 0], scale: [1, 1, 1] } };
+}
+function withFlyInPoints(list) {
+  const items = ['a', 'b'].map(k => ({ key: `flyin:${k}`, flyIn: k, type: 'Fly-in point', variant: '', label: FLY_IN[k].label, category: 'markers', worlds: [], scenes: [], count: 1, model: null, source: null, scale: [1, 1, 1],
+    note: `${FLY_IN[k].note} One of each in an episode: placing it again moves it.`, search: `${FLY_IN[k].label} fly-in camera opening start point`.toLowerCase() }));
+  return { ...list, items: [...items, ...list.items] };
 }
 
 function objectById(id) { return objects().find(object => object.id === id) || null; }
@@ -520,6 +538,7 @@ function restore(from, to) {
 function setTransform(id, transform) {
   const object = objectById(id);
   if (!object) return;
+  if (object.flyIn) { project.flyIn = { ...project.flyIn, [object.flyIn]: [...transform.position] }; return; }
   if (object.piece) {
     const piece = project.pieces.find(p => p.uid === id);
     piece.position = [...transform.position];
@@ -1205,7 +1224,7 @@ function renderInspector() {
   const built = object.piece && !MODEL_PIECES.has(object.piece.kind), own = object.piece?.kind === 'model';
   $('world-scale-row').hidden = Boolean(object.piece) && !own;
   // A name of its own (added objects): what a mod finds it by, and what its editor model shows
-  $('world-obj-name-row').hidden = !object.added || Boolean(object.piece);
+  $('world-obj-name-row').hidden = !object.added || Boolean(object.piece) || Boolean(object.flyIn);
   if (document.activeElement !== $('world-obj-name')) $('world-obj-name').value = object.name || '';
   $('world-model-fields').hidden = !own;
   if (own) {
@@ -1371,7 +1390,8 @@ function removeSelected() {
   if (!gone.length) { flash('The stage needs Mario\'s start point. Move it instead.', true); return; }
   change('Delete', () => {
     for (const object of gone) {
-      if (object.piece) project.pieces = project.pieces.filter(p => p.uid !== object.id);
+      if (object.flyIn) { const { [object.flyIn]: _, ...rest } = project.flyIn || {}; project.flyIn = rest; }
+      else if (object.piece) project.pieces = project.pieces.filter(p => p.uid !== object.id);
       else if (object.added) project.added = project.added.filter(a => a.uid !== object.id);
       else project.edits[object.id] = { removed: true };
     }
@@ -1387,7 +1407,7 @@ function copyOf(object) {
     category: object.category, model: object.model, note: object.note, name: object.name, transform: cloneTransform(object.transform) } };
 }
 function copySelected() {
-  const all = selectedIds().map(objectById).filter(object => object && !isStart(object));
+  const all = selectedIds().map(objectById).filter(object => object && !isStart(object) && !object.flyIn);
   if (!all.length) { flash('Select something to copy first.', true); return false; }
   clipboard = all.map(copyOf);
   flash(`Copied ${all.length === 1 ? all[0].label : `${all.length} things`}.`);
@@ -1433,6 +1453,7 @@ function duplicateSelected() {
   const object = selected && objectById(selected);
   if (!object) return;
   if (isStart(object)) { flash('A stage has one Mario start point.', true); return; }
+  if (object.flyIn) { flash('An episode has one of each fly-in point.', true); return; }
   if (object.piece) {
     const width = object.piece.size?.[0] || 1000;
     const copy = { ...JSON.parse(JSON.stringify(object.piece)), uid: uid(), position: [object.piece.position[0] + width, object.piece.position[1], object.piece.position[2]] };
@@ -2367,6 +2388,14 @@ function createView(canvas) {
     if (tool === 'copy') {
       const hit = surfacePoint(ray);
       if (hit) { copyBox = { from: hit.point.clone(), to: hit.point.clone() }; showCopyBox(); }
+      return;
+    }
+    if (tool === 'place' && placing?.flyIn) {
+      const hit = surfacePoint(ray);
+      if (!hit) return;
+      const k = placing.flyIn, at = [hit.point.x, hit.point.y + 300, hit.point.z].map(v => Math.round(v));
+      change('Place', () => { project.flyIn = { ...project.flyIn, [k]: at }; selected = `flyin-${k}`; group = []; });
+      if (!event.shiftKey) setTool('select');
       return;
     }
     if (tool === 'place' && placing?.piece === 'model') {
