@@ -161,7 +161,7 @@ function normalizeProject(saved, scene) {
 }
 
 // The level as it's saved, exported and played: its textures with their pictures.
-const fullProject = () => ({
+const fullProject = () => (numberShines(), {
   ...withEpisodesInPlace(project), textures: (project.textures || []).filter(t => texturePngs.has(t.id)).map(t => ({ ...t, png: texturePngs.get(t.id) })),
   models: (project.models || []).filter(m => modelData.has(m.id)).map(m => ({ ...modelData.get(m.id), label: m.label, separate: Boolean(m.separate) })),
   retextures: Object.fromEntries(Object.entries(project.retextures || {}).filter(([, t]) => texturePngs.has(t.id)).map(([key, t]) => [key, { png: texturePngs.get(t.id) }])),
@@ -181,9 +181,30 @@ function withEpisodesInPlace(p) {
   const first = objectsOf(0);
   return {
     ...rest, edits: first.edits, added: first.added, playEpisode: episode,
-    episodes: rest.episodes.map((e, i) => i === 0 ? { name: e.name } : { name: e.name, ...objectsOf(i) }),
+    episodes: rest.episodes.map((e, i) => ({ name: e.name, ...Number.isInteger(e.shine) ? { shine: e.shine } : {}, ...i === 0 ? {} : objectsOf(i) })),
   };
 }
+// Every Shine of the level its own number (0..119), kept once given (saved with the level), so a
+// player's progress stays with the Shine however the level changes: a copy in a new episode, or one
+// placed with no number, gets the first free one.
+function numberShines() {
+  if (!project) return;
+  // in episode order, so a Shine keeps its number and a later copy of it gets a new one
+  const lists = project.episodes?.length ? project.episodes.map((e, i) => i === currentEpisode() ? project.added : (e.added || [])) : [project.added];
+  const shines = lists.flat().filter(a => a.type === 'Shine');
+  const used = new Set(), redo = [];
+  for (const a of shines) {
+    if (Number.isInteger(a.shine) && a.shine >= 0 && a.shine < 120 && !used.has(a.shine)) used.add(a.shine);
+    else redo.push(a);
+  }
+  let free = 0;
+  for (const a of redo) {
+    while (used.has(free)) free++;
+    if (free >= 120) { delete a.shine; continue; }
+    a.shine = free; used.add(free);
+  }
+}
+const shineLabel = a => `${a.name || 'Shine'} ${a.shine ?? ''} at ${a.transform.position.map(v => Math.round(v)).join(', ')}`.replace(/\s+/g, ' ');
 function switchEpisode(to) {
   const from = currentEpisode();
   if (to === from || !project.episodes?.[to]) return;
@@ -191,7 +212,7 @@ function switchEpisode(to) {
   const next = project.episodes[to];
   project.edits = next.edits || {};
   project.added = next.added || [];
-  project.episodes[to] = { name: next.name };
+  project.episodes[to] = { name: next.name, ...Number.isInteger(next.shine) ? { shine: next.shine } : {} };
   project.episode = to;
 }
 function renderEpisodes() {
@@ -201,6 +222,14 @@ function renderEpisodes() {
   select.replaceChildren(...names.map((name, i) => new Option(`${i + 1}. ${name}`, String(i))), new Option('+ New episode', 'new'));
   select.value = String(currentEpisode());
   $('world-episode-name').value = names[currentEpisode()];
+  // its own Shine: the one named, else its first
+  numberShines();
+  const shines = project.added.filter(a => a.type === 'Shine'), own = $('world-episode-shine');
+  const chosen = project.episodes?.[currentEpisode()]?.shine;
+  own.replaceChildren(...shines.map(a => new Option(shineLabel(a), String(a.shine))));
+  if (!shines.length) own.append(new Option('None placed yet', ''));
+  own.value = shines.some(a => a.shine === chosen) ? String(chosen) : shines.length ? String(shines[0].shine) : '';
+  own.disabled = shines.length < 2;
   $('world-episode-remove').disabled = episodeCount() < 2;
   $('world-episode-new').disabled = episodeCount() >= 8;
 }
@@ -211,9 +240,9 @@ function newEpisode() {
     const from = currentEpisode();
     project.episodes[from] = { ...project.episodes[from], edits: project.edits, added: project.added };
     // a copy of this one's objects, the added ones with new ids
-    const copy = { name: `Episode ${project.episodes.length + 1}`, edits: JSON.parse(JSON.stringify(project.edits)), added: project.added.map(a => ({ ...JSON.parse(JSON.stringify(a)), uid: uid() })) };
+    const copy = { name: `Episode ${project.episodes.length + 1}`, edits: JSON.parse(JSON.stringify(project.edits)), added: project.added.map(a => { const { shine, ...rest } = JSON.parse(JSON.stringify(a)); return { ...rest, uid: uid() }; }) };
     project.episodes.push(copy);
-    project.episodes[from] = { name: project.episodes[from].name };
+    project.episodes[from] = { name: project.episodes[from].name, ...Number.isInteger(project.episodes[from].shine) ? { shine: project.episodes[from].shine } : {} };
     project.episode = from;
     switchEpisode(project.episodes.length - 1);
     selected = null; group = [];
@@ -248,6 +277,14 @@ $('world-episode-name').addEventListener('change', event => {
   change('Rename episode', () => {
     if (!project.episodes?.length) project.episodes = [{ name: project.name }];
     project.episodes[currentEpisode()].name = name;
+  });
+});
+$('world-episode-shine').addEventListener('change', event => {
+  const shine = Number(event.target.value);
+  if (!Number.isInteger(shine)) return;
+  change('Choose the episode\'s Shine', () => {
+    if (!project.episodes?.length) project.episodes = [{ name: project.name }];
+    project.episodes[currentEpisode()].shine = shine;
   });
 });
 $('world-episode-new').addEventListener('click', newEpisode);

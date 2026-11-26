@@ -1735,8 +1735,25 @@ function writeLevelFolder(library, project, slot, dir) {
   if (stages.length > slot.episodes) throw new Error(`A level has room for ${slot.episodes} stages (its episodes and the levels its stage exits lead to), not ${stages.length}.`);
   // the main stage's exits lead to its first episode (the game takes Mario back to the one he came from)
   const exits = Object.fromEntries([[project.base, { area: slot.area, episode: 0 }], ...sublevels.map((sub, i) => [sub.base, { area: slot.area, episode: main.length + i }])]);
-  let next = 0;
-  const numbered = stages.map(stage => ({ ...stage, levelExits: exits, added: (stage.added || []).map(added => added.type === 'Shine' && next < 120 ? { ...added, shine: next++ } : added) }));
+  // each Shine its number as the editor gave it (kept from export to export), or the first free one
+  // where it has none or another stage's has it (a sublevel's, edited in a file of its own)
+  const used = new Set();
+  const stageShines = stages.map(stage => (stage.added || []).map(added => {
+    if (added.type !== 'Shine') return undefined;
+    if (Number.isInteger(added.shine) && !used.has(added.shine)) { used.add(added.shine); return added.shine; }
+    return null;
+  }));
+  let free = 0;
+  const numbered = stages.map((stage, s) => ({ ...stage, levelExits: exits, added: (stage.added || []).map((added, a) => {
+    if (added.type !== 'Shine') return added;
+    let shine = stageShines[s][a];
+    if (shine === null) {
+      while (used.has(free) && free < 120) free++;
+      if (free >= 120) return added;
+      shine = free; used.add(free);
+    }
+    return { ...added, shine };
+  }) }));
   fs.mkdirSync(dir, { recursive: true });
   numbered.forEach((stage, index) => fs.writeFileSync(path.join(dir, `stage${index}.szs`), world.buildArchive(library, stage).data));
   const id = project.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-level';
@@ -1744,8 +1761,10 @@ function writeLevelFolder(library, project, slot, dir) {
   // its Shines and blue coins, for the pause menu's count of them (what it has of its own, of how many)
   const count = type => numbered.reduce((n, stage) => n + stage.added.filter(a => a.type === type).length, 0);
   const episodeLines = main.length > 1 ? `episodes = ${main.length}\n` + numbered.slice(0, main.length).map((stage, i) => {
-    const shine = stage.added.find(a => Number.isInteger(a.shine));
-    return `episode${i} = ${line(episodes[i].name)}\nepisode${i}_shine = ${shine ? shine.shine : -1}\n`;
+    // the Shine the editor names as the episode's own, else its first
+    const own = stage.added.filter(a => a.type === 'Shine' && Number.isInteger(a.shine)).map(a => a.shine);
+    const shine = own.includes(episodes[i].shine) ? episodes[i].shine : own.length ? own[0] : -1;
+    return `episode${i} = ${line(episodes[i].name)}\nepisode${i}_shine = ${shine}\n`;
   }).join('') : '';
   fs.writeFileSync(path.join(dir, 'level.ini'), `id = ${id}\nname = ${line(project.name)}\nauthor = ${line(project.author)}\ndescription = ${line(project.description)}\n`
     + `shines = ${count('Shine')}\nblue_coins = ${count('CoinBlue')}\n` + episodeLines);

@@ -1192,6 +1192,9 @@ function cleanProject(input, scenes, nested = false) {
       uid: text(entry.uid, 80), key: text(entry.key), source: { scene: entry.source.scene, id: String(entry.source.id) },
       type: text(entry.type, 80), variant: text(entry.variant, 80), label: text(entry.label), category: text(entry.category, 40),
       model: entry.model ? text(entry.model, 300) : null, note: text(entry.note, 400), transform: cleanTransform(entry.transform),
+      // a Shine's number in a custom level (0..119: the World editor gives each its own, kept, so its
+      // progress stays with it however the level changes)
+      ...text(entry.type, 80) === 'Shine' && Number.isInteger(entry.shine) && entry.shine >= 0 && entry.shine < 120 ? { shine: entry.shine } : {},
       // a name of its own in the stage (letters, digits, spaces and . , - ( ) '): for a mod to find it by
       ...typeof entry.name === 'string' && /^[A-Za-z0-9 .,()'-]{1,40}$/.test(entry.name) ? { name: entry.name } : {},
       // a stage exit: the level (a stage of the disc) it leads to
@@ -1205,7 +1208,9 @@ function cleanProject(input, scenes, nested = false) {
   // the level's own objects above; each after it keeps its own edits and added objects.
   const episodeName = (value, n) => String(value ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, 60) || `Episode ${n}`;
   const episodes = nested || !Array.isArray(input.episodes) ? [] : input.episodes.slice(0, EPISODES_MAX).map((episode, i) =>
-    i === 0 ? { name: episodeName(episode?.name, 1) } : { name: episodeName(episode?.name, i + 1), ...objectsOf(episode || {}) });
+    ({ name: episodeName(episode?.name, i + 1), ...i === 0 ? {} : objectsOf(episode || {}),
+      // the Shine that is its own (its number), which the episode select shows as got or not
+      ...Number.isInteger(episode?.shine) && episode.shine >= 0 && episode.shine < 120 ? { shine: episode.shine } : {} }));
   const paint = {};
   for (const [triangle, code] of Object.entries(input.paint || {}))
     if (/^\d{1,7}$/.test(triangle) && Number.isInteger(code) && code >= 0 && code <= 0xffffff) paint[triangle] = code;

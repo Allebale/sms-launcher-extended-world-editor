@@ -804,3 +804,16 @@ test('a level keeps its episodes: a name each, and objects of their own after th
   const many = world.cleanProject({ format: 'sms-world', base: 'home', episodes: Array.from({ length: 12 }, () => ({})) }, ['home']);
   assert.equal(many.episodes.length, 8);
 });
+
+test('a Shine keeps its number in the level file, and an episode the Shine it names', () => {
+  const t = p => ({ position: p, rotation: [0, 0, 0], scale: [1, 1, 1] });
+  const shine = n => ({ uid: `s${n}`, source: { scene: 'home', id: '1/0' }, type: 'Shine', label: 'Shine', transform: t([n, 0, 0]), shine: n });
+  const level = world.cleanProject({ format: 'sms-world', name: 'Test', base: 'home', added: [shine(3), { ...shine(4), type: 'Coin' }, { ...shine(5), shine: 120 }],
+    episodes: [{ name: 'One', shine: 3 }, { name: 'Two', shine: -1, added: [shine(7)] }] }, ['home']);
+  assert.equal(level.added[0].shine, 3);
+  assert.equal(level.added[1].shine, undefined); // only a Shine has one
+  assert.equal(level.added[2].shine, undefined); // and only 0..119
+  assert.equal(level.episodes[0].shine, 3);
+  assert.equal(level.episodes[1].shine, undefined);
+  assert.equal(level.episodes[1].added[0].shine, 7);
+});
