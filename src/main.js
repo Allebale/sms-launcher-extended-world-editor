@@ -1694,7 +1694,7 @@ async function worldPlay(input) {
   // A game with custom levels (ext/levels) plays the level in a stage slot the disc leaves empty,
   // as a level folder: no stage of the game is replaced.
   const slot = fs.existsSync(path.join(root, 'ext', 'levels', 'game', 'levels_game.cpp')) ? world.levelSlot(library) : null;
-  if (slot) return worldPlayLevel(library, project, slot, folder, card, source);
+  if (slot) return worldPlayLevel(library, project, slot, folder, card, source, input?.playEpisode);
   const sceneFile = path.join(folder, 'files', 'data', 'scene', `${project.base}.szs`);
   fs.mkdirSync(path.dirname(sceneFile), { recursive: true });
   fs.mkdirSync(card, { recursive: true });
@@ -1723,31 +1723,45 @@ async function worldPlay(input) {
 }
 
 // A level as the game's custom levels take it (ext/levels/README.md): a folder with level.ini and
-// stage0.szs, stage1.szs... (the level, then the levels its stage exits lead to), each an episode of
-// the slot's area; its stage exits between them lead to those episodes.
+// stage0.szs, stage1.szs... (its episodes, then the levels its stage exits lead to), each a stage of
+// the slot's area; its stage exits between them lead to those stages. Its Shines are numbered here,
+// each episode's after the one before (the game keeps them as the level's own), and level.ini says
+// which is each episode's own (the first it has), for the episode select.
 function writeLevelFolder(library, project, slot, dir) {
-  const stages = [project, ...(project.sublevels || [])];
-  if (stages.length > slot.episodes) throw new Error(`A level can have ${slot.episodes - 1} levels its stage exits lead to, not ${stages.length - 1}.`);
-  const exits = Object.fromEntries(stages.map((stage, episode) => [stage.base, { area: slot.area, episode }]));
+  const episodes = project.episodes?.length ? project.episodes : [{ name: project.name }];
+  const main = episodes.map((episode, i) => i === 0 ? project : { ...project, edits: episode.edits, added: episode.added });
+  const sublevels = project.sublevels || [];
+  const stages = [...main, ...sublevels];
+  if (stages.length > slot.episodes) throw new Error(`A level has room for ${slot.episodes} stages (its episodes and the levels its stage exits lead to), not ${stages.length}.`);
+  // the main stage's exits lead to its first episode (the game takes Mario back to the one he came from)
+  const exits = Object.fromEntries([[project.base, { area: slot.area, episode: 0 }], ...sublevels.map((sub, i) => [sub.base, { area: slot.area, episode: main.length + i }])]);
+  let next = 0;
+  const numbered = stages.map(stage => ({ ...stage, levelExits: exits, added: (stage.added || []).map(added => added.type === 'Shine' && next < 120 ? { ...added, shine: next++ } : added) }));
   fs.mkdirSync(dir, { recursive: true });
-  stages.forEach((stage, episode) => fs.writeFileSync(path.join(dir, `stage${episode}.szs`), world.buildArchive(library, { ...stage, levelExits: exits }).data));
+  numbered.forEach((stage, index) => fs.writeFileSync(path.join(dir, `stage${index}.szs`), world.buildArchive(library, stage).data));
   const id = project.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-level';
   const line = text => String(text || '').replace(/[\r\n]+/g, ' ').trim();
   // its Shines and blue coins, for the pause menu's count of them (what it has of its own, of how many)
-  const count = type => stages.reduce((n, stage) => n + (stage.added || []).filter(a => a.type === type).length, 0);
+  const count = type => numbered.reduce((n, stage) => n + stage.added.filter(a => a.type === type).length, 0);
+  const episodeLines = main.length > 1 ? `episodes = ${main.length}\n` + numbered.slice(0, main.length).map((stage, i) => {
+    const shine = stage.added.find(a => Number.isInteger(a.shine));
+    return `episode${i} = ${line(episodes[i].name)}\nepisode${i}_shine = ${shine ? shine.shine : -1}\n`;
+  }).join('') : '';
   fs.writeFileSync(path.join(dir, 'level.ini'), `id = ${id}\nname = ${line(project.name)}\nauthor = ${line(project.author)}\ndescription = ${line(project.description)}\n`
-    + `shines = ${count('Shine')}\nblue_coins = ${count('CoinBlue')}\n`);
-  return stages.length;
+    + `shines = ${count('Shine')}\nblue_coins = ${count('CoinBlue')}\n` + episodeLines);
+  return { stages: stages.length, episodes: main.length };
 }
 
-async function worldPlayLevel(library, project, slot, folder, card, source) {
+async function worldPlayLevel(library, project, slot, folder, card, source, playEpisode = 0) {
   const level = path.join(folder, 'level');
   fs.mkdirSync(card, { recursive: true });
-  const count = writeLevelFolder(library, project, slot, level);
-  log(`World editor: playing ${project.name} as a custom level (area ${slot.area}${count > 1 ? `, with ${project.sublevels.map(sub => sub.name).join(' and ')}` : ''}).`);
+  const written = writeLevelFolder(library, project, slot, level);
+  // the episode being edited, played straight away (not the episode select)
+  const episode = Math.min(Math.max(0, Number(playEpisode) || 0), written.episodes - 1);
+  log(`World editor: playing ${project.name} as a custom level (area ${slot.area}${written.episodes > 1 ? `, episode ${episode + 1} of ${written.episodes}` : ''}${(project.sublevels || []).length ? `, with ${project.sublevels.map(sub => sub.name).join(' and ')}` : ''}).`);
   const direct = fs.existsSync(path.join(requireRepo(), 'ext', 'warp', 'game', 'warp_game.cpp'));
   return play(null, null, { env: {
-    SMS_LEVEL: level, SMS_WARP: `${slot.area},0`, SMS_SAVE_DIR: card, SMS_SKIP_INTRO: '1', SMS_SKIP_MOVIES: '1',
+    SMS_LEVEL: level, SMS_WARP: `${slot.area},${episode}`, SMS_SAVE_DIR: card, SMS_SKIP_INTRO: '1', SMS_SKIP_MOVIES: '1',
     ...direct ? { SMS_WARP_DIRECT: '1' } : { SMS_AUTOPRESS: worldPlayPresses(source('platform/port_runtime.cpp').includes('SMS_SKIP_INTRO')) },
   } });
 }

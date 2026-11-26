@@ -1174,13 +1174,18 @@ function cleanProject(input, scenes, nested = false) {
   if (!input || typeof input !== 'object') throw new Error('This isn\'t a level file.');
   if (input.format !== PROJECT_FORMAT) throw new Error('This isn\'t a level file from the world editor.');
   if (!scenes.includes(input.base)) throw new Error(`This level is built on ${input.base || 'a stage'}, which isn't on your disc.`);
+  // the objects of the stage: what's moved or removed of the disc's, and what's added
+  const objectsOf = from => ({ edits: cleanEdits(from.edits), added: cleanAdded(from.added) });
+  const cleanEdits = list => {
   const edits = {};
-  for (const [id, edit] of Object.entries(input.edits || {})) {
+  for (const [id, edit] of Object.entries(list || {})) {
     if (!ID.test(id)) continue;
     if (edit?.removed) edits[id] = { removed: true };
     else if (edit?.transform) edits[id] = { transform: cleanTransform(edit.transform) };
   }
-  const added = (Array.isArray(input.added) ? input.added : []).slice(0, 5000).map(entry => {
+  return edits;
+  };
+  const cleanAdded = list => (Array.isArray(list) ? list : []).slice(0, 5000).map(entry => {
     if (!entry?.source || !scenes.includes(entry.source.scene) || !ID.test(String(entry.source.id))) throw new Error('This level file is damaged.');
     const text = (value, max = 200) => String(value ?? '').slice(0, max);
     return {
@@ -1195,6 +1200,12 @@ function cleanProject(input, scenes, nested = false) {
       ...EXITS.has(text(entry.type, 80)) && entry.exit && scenes.includes(entry.exit.scene) ? { exit: { scene: entry.exit.scene, ...entry.exit.arrive === false ? { arrive: false } : {} } } : {},
     };
   });
+  const { edits, added } = objectsOf(input);
+  // Its episodes (a custom level's): one map, each with a name and objects of its own. The first is
+  // the level's own objects above; each after it keeps its own edits and added objects.
+  const episodeName = (value, n) => String(value ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, 60) || `Episode ${n}`;
+  const episodes = nested || !Array.isArray(input.episodes) ? [] : input.episodes.slice(0, EPISODES_MAX).map((episode, i) =>
+    i === 0 ? { name: episodeName(episode?.name, 1) } : { name: episodeName(episode?.name, i + 1), ...objectsOf(episode || {}) });
   const paint = {};
   for (const [triangle, code] of Object.entries(input.paint || {}))
     if (/^\d{1,7}$/.test(triangle) && Number.isInteger(code) && code >= 0 && code <= 0xffffff) paint[triangle] = code;
@@ -1209,7 +1220,7 @@ function cleanProject(input, scenes, nested = false) {
     format: PROJECT_FORMAT, version: 1, name: String(input.name || 'Untitled level').slice(0, 60), base: input.base,
     disc: String(input.disc || '').slice(0, 6), stamp: /^[0-9a-f]{16}$/.test(input.stamp) ? input.stamp : undefined,
     edits, added, paint, ...stage.cleanStage(input, scenes), ...start ? { start } : {}, ...input.emptyAll ? { emptyAll: true } : {},
-    ...sublevels.length ? { sublevels } : {}, savedAt: new Date().toISOString(),
+    ...sublevels.length ? { sublevels } : {}, ...episodes.length ? { episodes } : {}, savedAt: new Date().toISOString(),
   };
 }
 
@@ -1248,6 +1259,7 @@ const COMPANION_MANAGERS = { BossDangoHamuKuri: ['だんごハムクリマネー
 // can find the exit Mario came back through.
 const EXITS = new Set(['MapObjChangeStage', 'MapObjChangeStageHipDrop']);
 const SUBLEVELS_MAX = 4;
+const EPISODES_MAX = 8;  // the episode select shows up to 8
 const exitName = (area, episode) => `Exit to ${area} ${episode}`;
 const GOOP_EVENTS = new Set(['MapEventSinkInPollution', 'MapEventSinkInPollutionReset', 'MapEventSinkBianco']);
 const OLD_SCENERY = /^(Reflect|BiancoRiver$|SoundObjRiver$)/;
@@ -1370,6 +1382,8 @@ function buildScene(library, project) {
     const node = cloneNode(source);
     writeTransform(node.data, added.transform);
     if (added.name) rename(node, sceneBin.encodeName(added.name));
+    // a custom level's Shine numbered for its episode (writeLevelFolder): its event id, before the last word
+    if (Number.isInteger(added.shine) && node.type === 'Shine' && node.data.length >= 8) node.data.writeInt32BE(added.shine, node.data.length - 8);
     if (classOf(node.type).family === 'spine') {
       const graph = graphNameAt(node.data);
       // ("(null)" asks for none: a character standing still, as many NPCs are, is left so)

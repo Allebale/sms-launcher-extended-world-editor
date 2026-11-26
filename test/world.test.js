@@ -789,3 +789,18 @@ test('a solid model of its own with one copy keeps its ground in its own file, e
   // the first model takes a name with a ground file; two copies, or not solid: the stage's ground as before
   assert.deepEqual([...apart.keys()], [models[0].id]);
 });
+
+test('a level keeps its episodes: a name each, and objects of their own after the first', () => {
+  const t = p => ({ position: p, rotation: [0, 0, 0], scale: [1, 1, 1] });
+  const coin = { uid: 'c', source: { scene: 'home', id: '1/0' }, type: 'Coin', label: 'Coin', transform: t([1, 2, 3]) };
+  const level = world.cleanProject({ format: 'sms-world', name: 'Test', base: 'home', edits: {}, added: [coin], paint: {},
+    episodes: [{ name: ' First\none ' }, { name: '', edits: { '1/1': { removed: true } }, added: [] }, { name: 'Third', added: [coin] }] }, ['home']);
+  assert.deepEqual(level.episodes.map(e => e.name), ['First one', 'Episode 2', 'Third']);
+  assert.equal(level.added.length, 1);
+  assert.deepEqual(level.episodes[1].edits, { '1/1': { removed: true } });
+  assert.equal(level.episodes[2].added[0].uid, 'c');
+  assert.equal(level.episodes[0].edits, undefined);
+  // at most 8, and none in a level of a level
+  const many = world.cleanProject({ format: 'sms-world', base: 'home', episodes: Array.from({ length: 12 }, () => ({})) }, ['home']);
+  assert.equal(many.episodes.length, 8);
+});

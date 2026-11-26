@@ -162,10 +162,96 @@ function normalizeProject(saved, scene) {
 
 // The level as it's saved, exported and played: its textures with their pictures.
 const fullProject = () => ({
-  ...project, textures: (project.textures || []).filter(t => texturePngs.has(t.id)).map(t => ({ ...t, png: texturePngs.get(t.id) })),
+  ...withEpisodesInPlace(project), textures: (project.textures || []).filter(t => texturePngs.has(t.id)).map(t => ({ ...t, png: texturePngs.get(t.id) })),
   models: (project.models || []).filter(m => modelData.has(m.id)).map(m => ({ ...modelData.get(m.id), label: m.label, separate: Boolean(m.separate) })),
   retextures: Object.fromEntries(Object.entries(project.retextures || {}).filter(([, t]) => texturePngs.has(t.id)).map(([key, t]) => [key, { png: texturePngs.get(t.id) }])),
 });
+
+
+// --- Episodes (a custom level's: one map, each with its own name and objects) ----------------------
+// The episode being edited keeps its objects in the project's own edits and added (so everything
+// that edits objects works on it); the others keep theirs in project.episodes. project.episode says
+// which is being edited, and is part of the project so undo brings the right one back.
+const episodeCount = () => Math.max(1, project?.episodes?.length || 0);
+const currentEpisode = () => Math.min(project?.episode || 0, episodeCount() - 1);
+function withEpisodesInPlace(p) {
+  const { episode = 0, ...rest } = p;
+  if (!rest.episodes?.length) return rest;
+  const objectsOf = i => i === episode ? { edits: rest.edits, added: rest.added } : { edits: rest.episodes[i].edits || {}, added: rest.episodes[i].added || [] };
+  const first = objectsOf(0);
+  return {
+    ...rest, edits: first.edits, added: first.added, playEpisode: episode,
+    episodes: rest.episodes.map((e, i) => i === 0 ? { name: e.name } : { name: e.name, ...objectsOf(i) }),
+  };
+}
+function switchEpisode(to) {
+  const from = currentEpisode();
+  if (to === from || !project.episodes?.[to]) return;
+  project.episodes[from] = { ...project.episodes[from], edits: project.edits, added: project.added };
+  const next = project.episodes[to];
+  project.edits = next.edits || {};
+  project.added = next.added || [];
+  project.episodes[to] = { name: next.name };
+  project.episode = to;
+}
+function renderEpisodes() {
+  const select = $('world-episode');
+  if (!project) return;
+  const names = project.episodes?.length ? project.episodes.map(e => e.name) : [project.name];
+  select.replaceChildren(...names.map((name, i) => new Option(`${i + 1}. ${name}`, String(i))), new Option('+ New episode', 'new'));
+  select.value = String(currentEpisode());
+  $('world-episode-name').value = names[currentEpisode()];
+  $('world-episode-remove').disabled = episodeCount() < 2;
+  $('world-episode-new').disabled = episodeCount() >= 8;
+}
+function newEpisode() {
+  if (episodeCount() >= 8) return flash('A level has at most 8 episodes.', true);
+  change('New episode', () => {
+    if (!project.episodes?.length) project.episodes = [{ name: project.name }];
+    const from = currentEpisode();
+    project.episodes[from] = { ...project.episodes[from], edits: project.edits, added: project.added };
+    // a copy of this one's objects, the added ones with new ids
+    const copy = { name: `Episode ${project.episodes.length + 1}`, edits: JSON.parse(JSON.stringify(project.edits)), added: project.added.map(a => ({ ...JSON.parse(JSON.stringify(a)), uid: uid() })) };
+    project.episodes.push(copy);
+    project.episodes[from] = { name: project.episodes[from].name };
+    project.episode = from;
+    switchEpisode(project.episodes.length - 1);
+    selected = null; group = [];
+  });
+}
+function removeEpisode() {
+  if (episodeCount() < 2) return;
+  const at = currentEpisode();
+  if (!confirm(`Remove episode ${at + 1} (${project.episodes[at].name}) and its objects?`)) return;
+  change('Remove episode', () => {
+    const to = at === 0 ? 1 : at - 1;
+    switchEpisode(to);
+    project.episodes.splice(at, 1);
+    project.episode = to > at ? to - 1 : to;
+    if (project.episodes.length === 1) { delete project.episodes; project.episode = 0; }
+    selected = null; group = [];
+  });
+}
+$('world-episode').addEventListener('change', event => {
+  const value = event.target.value;
+  if (value === 'new') { newEpisode(); return renderEpisodes(); }
+  const to = Number(value);
+  if (!project.episodes?.length || to === currentEpisode()) return;
+  // not an undoable change of the level: which episode is shown
+  switchEpisode(to);
+  selected = null; group = [];
+  syncScene(); renderOutline(); renderInspector(); syncButtons(); scheduleBudget();
+});
+$('world-episode-name').addEventListener('change', event => {
+  const name = event.target.value.replace(/[\r\n]+/g, ' ').trim().slice(0, 60);
+  if (!name) return renderEpisodes();
+  change('Rename episode', () => {
+    if (!project.episodes?.length) project.episodes = [{ name: project.name }];
+    project.episodes[currentEpisode()].name = name;
+  });
+});
+$('world-episode-new').addEventListener('click', newEpisode);
+$('world-episode-remove').addEventListener('click', removeEpisode);
 
 // A picture as pixels, for the 3D view.
 function retextureImage(id) {
@@ -523,6 +609,7 @@ $('world-undo').addEventListener('click', () => restore(undoStack, redoStack));
 $('world-redo').addEventListener('click', () => restore(redoStack, undoStack));
 
 function syncButtons() {
+  renderEpisodes();
   $('world-undo').disabled = !undoStack.length;
   $('world-redo').disabled = !redoStack.length;
   $('world-save').textContent = dirty ? 'Save*' : 'Save';
