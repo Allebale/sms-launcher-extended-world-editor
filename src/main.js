@@ -1404,6 +1404,8 @@ async function play(installation = null, session = null, extra = null) {
     ? buildTools.environmentAtRoot(recordedTools, { ...playEnv, SMS_SAVE_DIR: saveDir })
     : toolEnv({ ...playEnv, SMS_SAVE_DIR: saveDir });
   Object.assign(env, port.eclipseMovieEnvironment(root, settings, rom));
+  // the custom levels installed (the World editor's Export, Custom level), for the game's mods to offer
+  env.SMS_LEVELS_DIR = levelsDirectory();
   shieldGame(root, settings, env);
   // Changed keys go to a file of the launcher's own, so a bindings.txt kept by hand in the game folder is left alone.
   // A game older than the keyboard and mouse keys gets the whole layout the Controls page shows that way too.
@@ -1497,6 +1499,8 @@ function worldLib() {
   return worldLibrary;
 }
 const worldDirectory = (...parts) => path.join(app.getPath('userData'), 'world-editor', ...parts);
+// Custom levels installed: a level folder each (ext/levels), the game told of it as SMS_LEVELS_DIR.
+const levelsDirectory = () => path.join(app.getPath('userData'), 'levels');
 
 function worldLevels() {
   const library = worldLib(), scenes = library.scenes();
@@ -1611,6 +1615,18 @@ async function worldExport(event, input, kind) {
     model: { name: 'map.bmd', filters: [{ name: 'Stage model', extensions: ['bmd'] }] },
     project: { name: `${slug}.smsworld`, filters: [{ name: 'World editor level', extensions: ['smsworld'] }] },
   };
+  // a custom level: installed in the levels folder, for the game's own (Map Teleport's Custom levels)
+  if (kind === 'level') {
+    const slot = world.levelSlot(library);
+    if (!slot) throw new Error('The game has no free stage slot for custom levels.');
+    const id = project.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-level';
+    const dir = path.join(levelsDirectory(), id);
+    fs.rmSync(dir, { recursive: true, force: true });
+    writeLevelFolder(library, project, slot, dir);
+    const message = `Installed ${project.name} as a custom level. Play it from Map Teleport's Custom levels page (needs a game with custom levels).`;
+    log(`World editor: ${message} (${dir})`);
+    return { file: dir, message };
+  }
   const choice = kinds[kind];
   if (!choice) throw new Error('The world editor can\'t export that.');
   const chosen = await dialog.showSaveDialog(owner, { title: 'Export level', defaultPath: path.join(app.getPath('documents'), choice.name), filters: choice.filters });
