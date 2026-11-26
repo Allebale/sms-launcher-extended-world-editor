@@ -1717,7 +1717,10 @@ function writeLevelFolder(library, project, slot, dir) {
   stages.forEach((stage, episode) => fs.writeFileSync(path.join(dir, `stage${episode}.szs`), world.buildArchive(library, { ...stage, levelExits: exits }).data));
   const id = project.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-level';
   const line = text => String(text || '').replace(/[\r\n]+/g, ' ').trim();
-  fs.writeFileSync(path.join(dir, 'level.ini'), `id = ${id}\nname = ${line(project.name)}\nauthor = ${line(project.author)}\ndescription = ${line(project.description)}\n`);
+  // its Shines and blue coins, for the pause menu's count of them (what it has of its own, of how many)
+  const count = type => stages.reduce((n, stage) => n + (stage.added || []).filter(a => a.type === type).length, 0);
+  fs.writeFileSync(path.join(dir, 'level.ini'), `id = ${id}\nname = ${line(project.name)}\nauthor = ${line(project.author)}\ndescription = ${line(project.description)}\n`
+    + `shines = ${count('Shine')}\nblue_coins = ${count('CoinBlue')}\n`);
   return stages.length;
 }
 
