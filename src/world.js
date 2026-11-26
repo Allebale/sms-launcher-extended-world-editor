@@ -1381,7 +1381,8 @@ function buildScene(library, project) {
       }
     }
     if (added.exit && EXITS.has(node.type)) {
-      const to = stageStart(library, added.exit.scene);
+      // a custom level's own stages (playLevelSlot): the episodes of its slot
+      const to = project.levelExits?.[added.exit.scene] || stageStart(library, added.exit.scene);
       if (!to) throw new Error(`A stage exit leads to ${sceneLabel(added.exit.scene)}, which the game has no way into.`);
       node.data.writeUInt32BE(((to.area + 1) << 8 | to.episode) >>> 0, node.data.length - 4);
       rename(node, sceneBin.encodeName(added.exit.arrive === false ? `Way to ${to.area} ${to.episode}` : exitName(to.area, to.episode)));
@@ -1729,6 +1730,20 @@ function stageTable(library) {
   return (library.stageTableCache = areas);
 }
 
+// The stage slot custom levels play in (the game's ext/levels/game/levels_game.cpp finds the same):
+// the first area, the "scale" one by preference, whose episodes' scene files the disc doesn't have.
+// { area, episodes } or null.
+function levelSlot(library) {
+  const areas = stageTable(library), onDisc = new Set(library.scenes().map(scene => scene.toLowerCase()));
+  let found = null;
+  areas.forEach((episodes, area) => {
+    if (area === 15 || episodes.length < 2 || (found && found.scale)) return;
+    if (episodes.some(scene => !scene || scene === 'none' || scene === 'option' || onDisc.has(scene.toLowerCase()))) return;
+    const scale = episodes[0].startsWith('scale');
+    if (!found || scale) found = { area, episodes: episodes.length, scale };
+  });
+  return found;
+}
 // The area and episode that load a scene (SMS_WARP takes them), or null.
 function stageStart(library, scene) {
   const areas = stageTable(library);
@@ -1805,6 +1820,6 @@ function originalPath(tree, file) {
 
 module.exports = {
   Library, WORLDS, CATEGORIES, SURFACES, GROUND_TYPES, CAMERA_TYPES, CATALOG_VERSION, PROJECT_FORMAT, FLOOR_NORMAL, worldOf, sceneLabel, buildCatalog, loadLevel, cleanProject,
-  buildScene, buildCollision, buildModel, buildArchive, stageTable, stageStart, playTexts, setMessages, readTransform, writeTransform, describe, categoryOf, labelOf, humanize, fitManagers,
+  buildScene, buildCollision, buildModel, buildArchive, stageTable, stageStart, levelSlot, playTexts, setMessages, readTransform, writeTransform, describe, categoryOf, labelOf, humanize, fitManagers,
   paintNpc, parseNpcLook, NPC_TYPES, retexturable, applyRetextures, growCollisionPools, levelBudget, setSun, applyWires, wireCube, resolvePremade, applyMessages, resourcesFor,
 };
