@@ -1162,8 +1162,20 @@ $('world-obj-name').addEventListener('change', event => {
   change('Rename', () => { if (name) added.name = name; else delete added.name; });
 });
 
+// a Shine of the level's: there from the start, or out once Mario has 100 coins (the game's 100-coin Shine)
+$('world-shine-appear').addEventListener('change', event => {
+  const object = selected ? objectById(selected) : null, added = object?.added && project.added.find(a => a.uid === object.id);
+  if (!added || added.type !== 'Shine') return;
+  const appear = event.target.value;
+  change('Shine appears', () => { if (appear === 'always') delete added.appear; else added.appear = appear; });
+});
 function renderInspector() {
   syncEpisodeOwn();
+  {
+    const object = selected ? objectById(selected) : null, added = object?.added && object.type === 'Shine' ? project.added.find(a => a.uid === object.id) : null;
+    $('world-shine-appear-row').hidden = !added;
+    if (added) $('world-shine-appear').value = added.appear || 'always';
+  }
   const object = selected ? objectById(selected) : null;
   $('world-inspector-empty').hidden = Boolean(object);
   $('world-inspector-body').hidden = !object;

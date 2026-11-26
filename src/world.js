@@ -1195,6 +1195,8 @@ function cleanProject(input, scenes, nested = false) {
       // a Shine's number in a custom level (0..119: the World editor gives each its own, kept, so its
       // progress stays with it however the level changes)
       ...text(entry.type, 80) === 'Shine' && Number.isInteger(entry.shine) && entry.shine >= 0 && entry.shine < 120 ? { shine: entry.shine } : {},
+      // and how it comes out: always there (the default), or once Mario has 100 coins
+      ...text(entry.type, 80) === 'Shine' && entry.appear === 'coins100' ? { appear: 'coins100' } : {},
       // a name of its own in the stage (letters, digits, spaces and . , - ( ) '): for a mod to find it by
       ...typeof entry.name === 'string' && /^[A-Za-z0-9 .,()'-]{1,40}$/.test(entry.name) ? { name: entry.name } : {},
       // a stage exit: the level (a stage of the disc) it leads to
@@ -1389,6 +1391,7 @@ function buildScene(library, project) {
     if (added.name) rename(node, sceneBin.encodeName(added.name));
     // a custom level's Shine numbered for its episode (writeLevelFolder): its event id, before the last word
     if (Number.isInteger(added.shine) && node.type === 'Shine' && node.data.length >= 8) node.data.writeInt32BE(added.shine, node.data.length - 8);
+    if (node.type === 'Shine') shineAppears(node, added);
     if (classOf(node.type).family === 'spine') {
       const graph = graphNameAt(node.data);
       // ("(null)" asks for none: a character standing still, as many NPCs are, is left so)
@@ -1611,6 +1614,29 @@ function growCollisionPools(library, project, tree, col, separate = []) {
 
 // A new name for a node: its key code (the game looks names up by it first)
 // worked out again from the new name, not the old name's kept from the disc.
+// How a placed Shine comes out. The game's Shines each come from somewhere (a boss, a cleaned
+// graffiti, 100 coins: "demo" Shines, out only when that happens, found by their name), and most of
+// those never happen in another stage, so a placed Shine is a plain one, there from the start,
+// unless it's to come out at 100 coins (the 100-coin Shine's name and kind; the coin count is any
+// stage's). The kind is the string before the Shine's two last words (TShine::loadBeforeInit).
+const SHINE_NAME = Buffer.from('8356838383438393', 'hex');  // シャイン
+const SHINE_100_NAME = Buffer.from('835683838343839381698250824f824f96878352834383939770816a', 'hex');  // シャイン（１００枚コイン用）
+function shineAppears(node, added) {
+  const d = node.data;
+  let at = -1;
+  for (let n = 1; n <= 16 && at < 0; n++) {
+    const p = d.length - 8 - n - 2;
+    if (p >= 0 && d.readUInt16BE(p) === n && /^[a-z]+$/.test(d.toString('latin1', p + 2, p + 2 + n))) at = p;
+  }
+  if (at < 0) return;
+  const coins = added.appear === 'coins100', kind = Buffer.from(coins ? 'demo' : 'normal', 'latin1');
+  const field = Buffer.alloc(2 + kind.length);
+  field.writeUInt16BE(kind.length, 0), kind.copy(field, 2);
+  node.data = Buffer.concat([d.subarray(0, at), field, d.subarray(d.length - 8)]);
+  if (coins) rename(node, SHINE_100_NAME);
+  else if (!added.name) rename(node, SHINE_NAME);
+}
+
 function rename(node, bytes) {
   node.nameBytes = bytes;
   delete node.nameKey;
