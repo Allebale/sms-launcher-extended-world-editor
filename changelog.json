@@ -8,7 +8,8 @@
       "World editor: fixed Mario dying at once on high ground in a level that starts from an empty stage, where the old stage's invisible death planes were still in the way.",
       "World editor: Play puts your level in a stage slot of its own with a game that has custom levels, so Bianco Hills or whichever stage it is built on stays as it is, and its stage exits lead between the level and its other levels.",
       "Special Shines on the HUD: a new switch under Settings, Gameplay shows or hides custom levels' special Shines on the HUD.",
-      "World editor: Export, Custom level installs your level in the game as a level of its own, with its own special Shines, to play from Map Teleport's Custom levels page."
+      "World editor: Export, Custom level installs your level in the game as a level of its own, with its own special Shines, to play from Map Teleport's Custom levels page.",
+      "World editor: an empty or plain level no longer keeps the base stage's model data, so its budget starts near 0% and the whole stage model is free for your own building."
     ],
     "game": [
       "Split-screen co-op: jumping while carrying the other player no longer pushes you sideways.",

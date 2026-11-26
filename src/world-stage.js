@@ -760,8 +760,15 @@ function buildMap(library, project, { only = null, stats = null } = {}) {
   };
 
   // 1. The stage's own faces: all gone on an empty stage, else repainted ones moved to new shapes.
-  if (project.blank || only) for (let s = 0; s < edit.shapes.length; s++) edit.removeTriangles(s, edit.shapeTriangles(s).map((_, i) => i));
-  else {
+  if (project.blank || only) {
+    for (let s = 0; s < edit.shapes.length; s++) edit.removeTriangles(s, edit.shapeTriangles(s).map((_, i) => i));
+    // An empty stage's corners go with its faces: the old ones would still fill the model's
+    // 65,536 (and the game's memory) with nothing drawn. One blank corner each, so no list is empty.
+    if (project.blank && !only) {
+      edit.clearVertices();
+      for (const array of edit.arrays.values()) array.added.push(Buffer.alloc(array.size));
+    }
+  } else {
     const byShape = new Map();  // shape -> Map(paletteId -> [{ local, face, mesh }])
     for (const [key, paletteId] of Object.entries(project.texturePaint || {})) {
       const [materialIndex, face] = key.split(':').map(Number);
