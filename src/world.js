@@ -1614,6 +1614,56 @@ function growCollisionPools(library, project, tree, col, separate = []) {
 
 // A new name for a node: its key code (the game looks names up by it first)
 // worked out again from the new name, not the old name's kept from the disc.
+// A custom level's opening fly-in (map/camera/startcamera.bck, which TCameraBck plays as a stage
+// starts): from high above, round and down to just behind Mario's start, looking at him. The game's
+// camera model (common.szs camera/camera_model.bmd) has two joints, the camera (cam_position) and
+// what it looks at (cam_interest); a joint under another is placed from it, so the keys are written
+// as the model has them. Its scale on y is the view's angle (50, as the game's own).
+const FLY_FRAMES = 150, FLY_MOVE = 135;
+function flyInCamera(library, scene) {
+  let mario = null;
+  sceneBin.walk(scene, node => { if (!mario && node?.type === 'Mario' && node.data?.length >= 24) mario = node; });
+  if (!mario) return null;
+  const at = [0, 4, 8].map(o => mario.data.readFloatBE(o)), yaw = mario.data.readFloatBE(16) * Math.PI / 180;
+  let names = ['cam_position', 'cam_interest'], parents = [-1, -1];
+  try {
+    const model = j3d.parseBmd(archive.rarc(library.read('data/common.szs')).get('camera/camera_model.bmd'));
+    names = model.joints.map(j => j.name);
+    parents = model.joints.map(j => j.parent);
+  } catch (_) { /* the joints as the game's own fly-ins have them */ }
+  const position = names.indexOf('cam_position'), interest = names.indexOf('cam_interest');
+  if (position < 0 || interest < 0) return null;
+  const ease = t => t * t * (3 - 2 * t);
+  // the camera: from 150 degrees round from behind him, 7000 out and 4500 up, to 1000 behind and 400 up
+  const eye = frame => {
+    const t = ease(Math.min(1, frame / FLY_MOVE)), turn = yaw + Math.PI + (150 - 150 * t) * Math.PI / 180;
+    const out = 7000 + (1000 - 7000) * t, up = 4500 + (400 - 4500) * t;
+    return [at[0] + Math.sin(turn) * out, at[1] + up, at[2] + Math.cos(turn) * out];
+  };
+  const look = () => [at[0], at[1] + 150, at[2]];
+  const relative = parents[interest] === position;
+  const value = (joint, frame, axis) => joint === position ? eye(frame)[axis] : look()[axis] - (relative ? eye(frame)[axis] : 0);
+  const keysOf = (joint, axis) => {
+    const times = [];
+    for (let f = 0; f <= FLY_MOVE; f += 9) times.push(f);
+    if (times[times.length - 1] !== FLY_MOVE) times.push(FLY_MOVE);
+    times.push(FLY_FRAMES);
+    return times.map(time => {
+      const slope = time >= FLY_MOVE ? 0 : (value(joint, time + 0.5, axis) - value(joint, Math.max(0, time - 0.5), axis)) / (time === 0 ? 0.5 : 1);
+      return { time, value: value(joint, time, axis), in: slope, out: slope };
+    });
+  };
+  const joints = names.map((_, j) => [0, 1, 2].map(axis => ({
+    scale: [{ value: j === interest && axis === 1 ? 50 : 1 }],
+    rotation: [{ value: 0 }],
+    translation: j === position || j === interest ? keysOf(j, axis) : [{ value: 0 }],
+  })));
+  const head = Buffer.alloc(0x20, 0xff);
+  head.write('J3D1bck1', 0, 'latin1');
+  head.writeUInt32BE(0, 8), head.writeUInt32BE(1, 12);
+  return write.encodeBck({ head, loop: 0, ang: 0, duration: FLY_FRAMES, joints });
+}
+
 // How a placed Shine comes out. The game's Shines each come from somewhere (a boss, a cleaned
 // graffiti, 100 coins: "demo" Shines, out only when that happens, found by their name), and most of
 // those never happen in another stage, so a placed Shine is a plain one, there from the start,
@@ -1701,6 +1751,12 @@ function buildArchive(library, project) {
   if (Object.keys(project.paint).length || stage.hasStageEdits(project)) archive.treePut(tree, 'map/map.col', buildCollision(library, project));
   const map = buildModel(library, project);
   if (map) archive.treePut(tree, originalPath(tree, 'map/map/map.bmd'), map);
+  // a custom level's stage: its opening fly-in its own, not the stage's it's built on
+  // (its episodes fly in; its sublevels, rooms of it, start straight away: none at all)
+  if (project.levelFlyIn === 'fly') {
+    const fly = flyInCamera(library, scene);
+    if (fly) archive.treePut(tree, originalPath(tree, 'map/camera/startcamera.bck'), fly);
+  } else if (project.levelFlyIn === 'none') archive.treeRemove(tree, 'map/camera/startcamera.bck');
   const sea = stage.buildSea(library, project);
   if (sea) archive.treePut(tree, originalPath(tree, 'map/map/sea.bmd'), sea);
   // An emptied stage has no goop: the game draws its layers from ymap.ymp,

@@ -1744,7 +1744,7 @@ function writeLevelFolder(library, project, slot, dir) {
     return null;
   }));
   let free = 0;
-  const numbered = stages.map((stage, s) => ({ ...stage, levelExits: exits, added: (stage.added || []).map((added, a) => {
+  const numbered = stages.map((stage, s) => ({ ...stage, levelExits: exits, levelFlyIn: s < main.length ? 'fly' : 'none', added: (stage.added || []).map((added, a) => {
     if (added.type !== 'Shine') return added;
     let shine = stageShines[s][a];
     if (shine === null) {
