@@ -204,7 +204,7 @@ function numberShines() {
     a.shine = free; used.add(free);
   }
 }
-const shineLabel = a => `${a.name || 'Shine'} ${a.shine ?? ''} at ${a.transform.position.map(v => Math.round(v)).join(', ')}`.replace(/\s+/g, ' ');
+const shineLabel = (a, i) => `${a.name || 'Shine'} ${i + 1}${a.shine === undefined ? '' : ` (number ${a.shine})`}`;
 function switchEpisode(to) {
   const from = currentEpisode();
   if (to === from || !project.episodes?.[to]) return;
@@ -226,7 +226,7 @@ function renderEpisodes() {
   numberShines();
   const shines = project.added.filter(a => a.type === 'Shine'), own = $('world-episode-shine');
   const chosen = project.episodes?.[currentEpisode()]?.shine;
-  own.replaceChildren(...shines.map(a => new Option(shineLabel(a), String(a.shine))));
+  own.replaceChildren(...shines.map((a, i) => new Option(shineLabel(a, i), String(a.shine))));
   if (!shines.length) own.append(new Option('None placed yet', ''));
   own.value = shines.some(a => a.shine === chosen) ? String(chosen) : shines.length ? String(shines[0].shine) : '';
   own.disabled = shines.length < 2;
@@ -282,10 +282,34 @@ $('world-episode-name').addEventListener('change', event => {
 $('world-episode-shine').addEventListener('change', event => {
   const shine = Number(event.target.value);
   if (!Number.isInteger(shine)) return;
+  chooseEpisodeShine(shine);
+  // and shown: selected, and the view taken to it
+  const added = project.added.find(a => a.type === 'Shine' && a.shine === shine);
+  const object = added && objectById(added.uid);
+  if (object) { select(object.id); view?.focus(object); }
+});
+function chooseEpisodeShine(shine) {
   change('Choose the episode\'s Shine', () => {
     if (!project.episodes?.length) project.episodes = [{ name: project.name }];
     project.episodes[currentEpisode()].shine = shine;
   });
+}
+// a Shine selected in the stage: made the episode's own from its inspector
+function syncEpisodeOwn() {
+  const object = selected && objectById(selected), button = $('world-episode-own');
+  const added = object?.added && object.type === 'Shine' ? project.added.find(a => a.uid === object.id) : null;
+  button.hidden = !added;
+  if (!added) return;
+  numberShines();
+  const chosen = project.episodes?.[currentEpisode()]?.shine, first = project.added.find(a => a.type === 'Shine');
+  const isOwn = Number.isInteger(chosen) && project.added.some(a => a.type === 'Shine' && a.shine === chosen) ? chosen === added.shine : first === added;
+  button.disabled = isOwn;
+  button.textContent = isOwn ? 'This episode\'s Shine' : 'Make it this episode\'s Shine';
+}
+$('world-episode-own').addEventListener('click', () => {
+  const object = selected && objectById(selected);
+  const added = object && project.added.find(a => a.uid === object.id);
+  if (added?.type === 'Shine') { numberShines(); chooseEpisodeShine(added.shine); }
 });
 $('world-episode-new').addEventListener('click', newEpisode);
 $('world-episode-remove').addEventListener('click', removeEpisode);
@@ -1139,6 +1163,7 @@ $('world-obj-name').addEventListener('change', event => {
 });
 
 function renderInspector() {
+  syncEpisodeOwn();
   const object = selected ? objectById(selected) : null;
   $('world-inspector-empty').hidden = Boolean(object);
   $('world-inspector-body').hidden = !object;
