@@ -6,14 +6,15 @@
       "World editor: things you add can be given a name under Name, so a mod can find them, such as Santa for Christmas Additions.",
       "World editor: Ctrl+A selects everything, Ctrl+click adds to the selection, and Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste; a selection moves, deletes and duplicates together.",
       "World editor: fixed Mario dying at once on high ground in a level that starts from an empty stage, where the old stage's invisible death planes were still in the way.",
-      "World editor: Play puts your level in a stage slot of its own with a game that has custom levels, so Bianco Hills or whichever stage it is built on stays as it is, and its stage exits lead between the level and its other levels."
+      "World editor: Play puts your level in a stage slot of its own with a game that has custom levels, so Bianco Hills or whichever stage it is built on stays as it is, and its stage exits lead between the level and its other levels.",
+      "Special Shines on the HUD: a new switch under Settings, Gameplay shows or hides custom levels' special Shines on the HUD."
     ],
     "game": [
       "Split-screen co-op: jumping while carrying the other player no longer pushes you sideways.",
       "Split-screen co-op: talking to someone now stops only the player talking. Their camera goes in and their buttons read the text, while the other player keeps playing.",
       "Mods: the game has mod API 1.8 beta 1. Mods can tell which episode the episode select's cursor is on, and show more about it over the select; know which blue coin is which and give coins another coin's look or a model of their own; and colour a single object, such as one blue coin, without colouring every object that shares its model.",
       "Mods: the game has mod API 1.8 beta 3. Mods can give a coin a model with moving parts, such as the game's own Shine, and add the game's sparkles and other effects to an object. Colouring a coin as it loads no longer crashes the game. A key you are holding when a mod's menu opens no longer keeps Mario walking after the menu closes.",
-      "Custom levels: a level made in the World editor can play in a stage slot of its own instead of in place of a stage, with its own name on the title card and pause menu. Its Shines are special Shines, shown in ice blue on a row of their own on the HUD and on a page of their own in the pause menu's Shine tracker, and they never count toward your save file's Shines."
+      "Custom levels: a level made in the World editor can play in a stage slot of its own instead of in place of a stage, with its own name on the title card and pause menu. Its Shines are special Shines: as you get one, a silver Shine on a blue row under the HUD's counters shows how many you have for a moment, and the pause menu's Shine tracker shows the level's own on a page of its own. They never count toward your save file's Shines. Special Shines on the HUD can be turned off under Settings, Gameplay."
     ]
   },
   "releases": [
