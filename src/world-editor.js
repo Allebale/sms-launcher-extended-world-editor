@@ -429,9 +429,9 @@ function pieceObject(piece) {
 }
 
 // The episode's fly-in (a custom level's opening camera): Point A, where it starts, and Point B, where
-// it ends, each placed in the stage; the camera looks at Mario's start all the way.
+// it ends, each placed in the stage; the camera looks the way it goes.
 const FLY_IN = {
-  a: { label: 'Point A', note: 'Where the episode\'s opening fly-in starts. The camera looks at Mario\'s start and moves to Point B.' },
+  a: { label: 'Point A', note: 'Where the episode\'s opening fly-in starts. The camera moves from here to Point B, looking the way it goes.' },
   b: { label: 'Point B', note: 'Where the episode\'s opening fly-in ends, before the game\'s camera takes over behind Mario.' },
 };
 function flyInObject(k) {

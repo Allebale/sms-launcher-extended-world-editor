@@ -12,7 +12,7 @@
       "World editor: an empty or plain level no longer keeps the base stage's model data, so its budget starts near 0% and the whole stage model is free for your own building.",
       "World editor: custom levels can have up to 8 episodes. They share one map, and each has its own name, objects and Shine. Pick or add one next to the level name, and name it and choose its Shine under Stage (choosing one takes you to it), or select a Shine and press Make it this episode's Shine. Play in game starts in the episode you're editing. Each Shine keeps its own number, so progress in a level stays with the right Shine when you change the level.",
       "World editor: a Shine you place is now there from the start in your level. Before, some only came out after something that never happens in your level, such as cleaning graffiti. Select a Shine to make it come out after 100 coins instead.",
-      "World editor: each episode of a custom level opens with a fly-in of its own instead of the camera path of the stage it's built on. Place Point A and Point B (under Markers & triggers) to make the camera fly from A to B while looking at Mario's start. Without them, it comes down from high above to Mario's start. Its interiors start straight away."
+      "World editor: each episode of a custom level opens with a fly-in of its own instead of the camera path of the stage it's built on. Place Point A and Point B (under Markers & triggers) to make the camera fly from A to B, looking the way it goes. Without them, it comes down from high above to Mario's start. Its interiors start straight away."
     ],
     "game": [
       "Split-screen co-op: jumping while carrying the other player no longer pushes you sideways.",

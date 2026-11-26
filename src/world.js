@@ -1618,7 +1618,7 @@ function growCollisionPools(library, project, tree, col, separate = []) {
 // worked out again from the new name, not the old name's kept from the disc.
 // A custom level's opening fly-in (map/camera/startcamera.bck, which TCameraBck plays as a stage
 // starts): from the episode's Point A to its Point B, or with none placed from high above, round and
-// down to just behind Mario's start; looking at him all the way. The game's
+// down to just behind Mario's start looking at him. The game's
 // camera model (common.szs camera/camera_model.bmd) has two joints, the camera (cam_position) and
 // what it looks at (cam_interest); the camera is under it, placed from it (Bianco Hills' own fly-in
 // ends 800 behind Mario only so), and the keys are written as the model has them. The camera's scale
@@ -1651,11 +1651,15 @@ function flyInCamera(library, scene, points = {}) {
     const t = ease(Math.min(1, frame / FLY_MOVE));
     return from ? from.map((v, i) => v + (to[i] - v) * t) : orbit(t);
   };
-  const look = () => [at[0], at[1] + 150, at[2]];
+  // what it looks at: with Point A and Point B placed, straight ahead along its way from A to B (as
+  // the game's own episode fly-ins go over a stage); without, Mario's start
+  const way = from ? to.map((v, i) => v - from[i]) : null, length = way ? Math.hypot(...way) : 0;
+  const look = frame => length > 1 ? eye(frame).map((v, i) => v + way[i] / length * 2000) : [at[0], at[1] + 150, at[2]];
+
   // a joint under the other is placed from it (the game's: the camera under what it looks at)
   const value = (joint, frame, axis) => {
-    if (joint === position) return eye(frame)[axis] - (parents[position] === interest ? look()[axis] : 0);
-    return look()[axis] - (parents[interest] === position ? eye(frame)[axis] : 0);
+    if (joint === position) return eye(frame)[axis] - (parents[position] === interest ? look(frame)[axis] : 0);
+    return look(frame)[axis] - (parents[interest] === position ? eye(frame)[axis] : 0);
   };
   const keysOf = (joint, axis) => {
     const times = [];
