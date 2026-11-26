@@ -4,7 +4,8 @@
     "launcher": [
       "World editor: mods can show their own enemies in the editor, so Christmas Additions' gingerbread men and bauble Bob-ombs now appear where a level places them instead of as invisible coins.",
       "World editor: things you add can be given a name under Name, so a mod can find them, such as Santa for Christmas Additions.",
-      "World editor: Ctrl+A selects everything, Ctrl+click adds to the selection, and Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste; a selection moves, deletes and duplicates together."
+      "World editor: Ctrl+A selects everything, Ctrl+click adds to the selection, and Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste; a selection moves, deletes and duplicates together.",
+      "World editor: fixed Mario dying at once on high ground in a level that starts from an empty stage, where the old stage's invisible death planes were still in the way."
     ],
     "game": [
       "Split-screen co-op: jumping while carrying the other player no longer pushes you sideways.",

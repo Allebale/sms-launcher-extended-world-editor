@@ -1058,8 +1058,8 @@ function buildGround(library, project, surfaces, defaults) {
     for (const face of build.faces(piece)) add.push({ p: face.p, code: build.isFloor(face.n) ? codeOf(groundId) : stone });
   }
   if (project.plain) {
-    // A plain level: no sea, and a floor that ends a fall well below everything (its own, should the
-    // stage have none), as wide as the stage's ground can reach.
+    // A plain level: no sea, and a floor that ends a fall well below everything (the stage's own are
+    // left out: keepsOnPlain), as wide as the stage's ground can reach.
     let low = -3000;
     for (const { p } of add) for (const [, y] of p) low = Math.min(low, y - 2000);
     const w = 65000, death = 0x0800 * 256;  // the death plane's type, as the stages have it
@@ -1077,7 +1077,10 @@ function buildGround(library, project, surfaces, defaults) {
 // the plane below that ends a fall (camera and shadow bits aside).
 const EMPTY_KEEPS = new Set([0x0102, 0x0700, 0x0800]);
 const keepsOnEmpty = type => EMPTY_KEEPS.has(type & 0x1fff);
-const keepsOnPlain = type => (type & 0x1fff) === 0x0800;
+// A plain level keeps none: the stage's own death planes were shaped round its old ground (Bianco Hills'
+// reach up through where a new level's ground can be, and Mario on ground just under one dies at once);
+// the level has its own, below everything.
+const keepsOnPlain = () => false;
 
 // The stage's plainest material: one texture, one stage, opaque, the most
 // ground covered. Textures from other stages are drawn with it.
