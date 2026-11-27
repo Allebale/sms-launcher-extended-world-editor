@@ -364,6 +364,42 @@ function renderLevelDetails() {
   $('world-picture-none').hidden = Boolean(project.picture);
   $('world-picture-remove').disabled = !project.picture;
 }
+// The mods the level needs (project.requires): each with the oldest version that will do.
+let installedMods = null; // the launcher's Mods page's mods, asked once
+function renderRequires() {
+  const list = project?.requires || [];
+  $('world-requires').replaceChildren(...list.map((mod, i) => {
+    const row = document.createElement('div'); row.className = 'world-require';
+    const name = document.createElement('span'); name.textContent = mod.name; name.title = mod.id;
+    const version = document.createElement('input'); version.value = mod.version || ''; version.placeholder = 'Any'; version.title = 'The oldest version that will do';
+    version.addEventListener('change', () => {
+      const value = version.value.trim();
+      if (value && !/^\d+(\.\d+){0,3}$/.test(value)) { flash('A version is numbers with dots, such as 1.8.1.', true); version.value = mod.version || ''; return; }
+      change('Mod version', () => { project.requires[i].version = value; });
+    });
+    const remove = document.createElement('button'); remove.className = 'subtle danger'; remove.textContent = '×'; remove.title = `Not needed any more`;
+    remove.addEventListener('click', () => change('Mod not needed', () => { project.requires.splice(i, 1); if (!project.requires.length) delete project.requires; }));
+    row.append(name, version, remove);
+    return row;
+  }));
+  const add = $('world-requires-add'), have = new Set(list.map(mod => mod.id));
+  const choices = (installedMods || []).filter(mod => !have.has(mod.id));
+  add.replaceChildren(new Option(installedMods ? (choices.length ? 'A mod it needs…' : 'No other mods downloaded') : 'Loading mods…', ''),
+    ...choices.map(mod => new Option(`${mod.name}${mod.version ? ` ${mod.version}` : ''}`, mod.id)));
+  if (!installedMods) {
+    installedMods = [];
+    window.sms.nativeMods?.().then(state => {
+      installedMods = (state.mods || []).filter(mod => mod.installed).map(mod => ({ id: mod.id, name: mod.installed.name || mod.name, version: mod.installed.version || '' }));
+      renderRequires();
+    }).catch(() => {});
+  }
+}
+$('world-requires-add').addEventListener('change', event => {
+  const mod = (installedMods || []).find(item => item.id === event.target.value);
+  event.target.value = '';
+  if (!mod) return;
+  change('Mod needed', () => { project.requires = [...(project.requires || []), { id: mod.id, name: mod.name, version: mod.version }]; });
+});
 $('world-author').addEventListener('change', event => {
   const author = event.target.value.replace(/[\r\n]+/g, ' ').trim().slice(0, 40);
   change('Author', () => { if (author) project.author = author; else delete project.author; });
@@ -760,6 +796,7 @@ $('world-redo').addEventListener('click', () => restore(redoStack, undoStack));
 
 function syncButtons() {
   renderParts();
+  renderRequires();
   renderEpisodes();
   renderLevelDetails();
   $('world-undo').disabled = !undoStack.length;

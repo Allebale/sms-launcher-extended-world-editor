@@ -1801,8 +1801,10 @@ function writeLevelFolder(library, project, slot, dir) {
   }).join('') : '';
   // its picture, for Map Teleport's Custom levels page (the editor's, 480 by 270)
   if (project.picture) fs.writeFileSync(path.join(dir, 'picture.png'), Buffer.from(project.picture.slice(project.picture.indexOf(',') + 1), 'base64'));
+  // the mods it needs: modN = id|oldest version|name (Map Teleport checks them before letting a player in)
+  const modLines = (project.requires || []).map((mod, i) => `mod${i} = ${mod.id}|${mod.version || ''}|${mod.name}\n`).join('');
   fs.writeFileSync(path.join(dir, 'level.ini'), `id = ${id}\nname = ${line(project.name)}\nauthor = ${line(project.author)}\ndescription = ${line(project.description)}\n`
-    + `shines = ${count('Shine')}\nblue_coins = ${count('CoinBlue')}\n` + episodeLines);
+    + `shines = ${count('Shine')}\nblue_coins = ${count('CoinBlue')}\n` + episodeLines + modLines);
   return { stages: stages.length, episodes: main.length };
 }
 

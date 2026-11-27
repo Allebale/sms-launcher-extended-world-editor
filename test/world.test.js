@@ -834,3 +834,9 @@ test('a level keeps its author, description and picture', () => {
   const bad = world.cleanProject({ format: 'sms-world', base: 'home', picture: 'data:text/html,<b>' }, ['home']);
   assert.equal(bad.picture, undefined);
 });
+
+test('a level keeps the mods it needs', () => {
+  const level = world.cleanProject({ format: 'sms-world', name: 'Test', base: 'home', requires: [
+    { id: 'christmas-additions', name: 'Christmas Additions', version: '1.8.1' }, { id: '../x', name: 'Bad' }, { id: 'fludd-weapons', name: 'FLUDD|Weapons', version: 'new' }] }, ['home']);
+  assert.deepEqual(level.requires, [{ id: 'christmas-additions', name: 'Christmas Additions', version: '1.8.1' }, { id: 'fludd-weapons', name: 'FLUDD Weapons', version: '' }]);
+});

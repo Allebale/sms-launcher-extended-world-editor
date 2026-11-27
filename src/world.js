@@ -1233,6 +1233,11 @@ function cleanProject(input, scenes, nested = false) {
     // who made it, a line about it and its picture (a custom level's, for Map Teleport's Custom levels page)
     ...!nested && typeof input.author === 'string' && input.author.trim() ? { author: input.author.replace(/[\r\n]+/g, ' ').trim().slice(0, 40) } : {},
     ...!nested && typeof input.description === 'string' && input.description.trim() ? { description: input.description.replace(/[\r\n]+/g, ' ').trim().slice(0, 200) } : {},
+    // the mods a player needs to play it (Map Teleport's Custom levels page won't let them in
+    // without): each by its id, with the name its Mods menu shows and the oldest version that does
+    ...!nested && Array.isArray(input.requires) && input.requires.length ? { requires: input.requires.slice(0, 16).flatMap(mod =>
+      mod && /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(mod.id) ? [{ id: mod.id, name: String(mod.name || mod.id).replace(/[|\r\n]+/g, ' ').trim().slice(0, 60) || mod.id,
+        version: /^\d+(\.\d+){0,3}$/.test(String(mod.version || '')) ? String(mod.version) : '' }] : []) } : {},
     ...!nested && typeof input.picture === 'string' && input.picture.length < 3e6 && /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(input.picture) ? { picture: input.picture } : {},
     savedAt: new Date().toISOString(),
   };
