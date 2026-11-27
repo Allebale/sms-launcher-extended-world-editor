@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "id": "christmas-mountain",
+    "name": "Christmas Mountain",
+    "author": "Allebale",
+    "description": "Help Santa save Christmas: a snowy mountain with Santa's gingerbread castle, a village, a Candy Factory and an Ice Cave.",
+    "repository": "Allebale/Allebale-SMS-Levels"
+  }
+]

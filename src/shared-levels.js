@@ -2,7 +2,7 @@
 
 // Custom levels to download (Settings, Levels): the levels in levels.json at the top of this
 // repository, each a GitHub repository whose newest release has the level's World editor file
-// (<id>.smsworld). The file holds only what the level's maker made (their edits, models and
+// (<id>.smsworld; one repository may hold many levels, each release with all of them). The file holds only what the level's maker made (their edits, models and
 // pictures), never the game's own files: the launcher builds the level from the player's own disc
 // and installs it in its levels folder, as the World editor's Export, Custom level (install) does.
 // Packaged launchers read levels.json from main on GitHub; src/levels.json is the copy built in.
@@ -65,9 +65,13 @@ async function latestRelease(entry, fetch, { wait } = {}) {
     if (!response.ok) throw httpError(`GitHub did not answer about ${entry.name} (${response.status}).`, response.status);
     return response.json();
   }, { wait });
+  // <id>.smsworld (or <id>-<anything>.smsworld); a repository of one level may name it as it likes, but
+  // one of many levels (one repository for a maker's levels, each release with all of them) must not
   const files = (release.assets || []).filter(asset => /\.smsworld$/i.test(asset.name));
-  const asset = files.find(item => item.name.toLowerCase().startsWith(entry.id)) || files[0];
-  if (!asset) throw new Error(`${entry.name}'s newest release has no level file (.smsworld).`);
+  const lower = name => name.toLowerCase();
+  const asset = files.find(item => lower(item.name) === `${entry.id}.smsworld`) || files.find(item => lower(item.name).startsWith(`${entry.id}-`))
+    || (files.length === 1 ? files[0] : null);
+  if (!asset) throw new Error(`${entry.name}'s newest release has no level file named ${entry.id}.smsworld.`);
   return { tag: release.tag_name, version: String(release.tag_name || '').replace(/^v/i, ''), url: asset.browser_download_url, asset: asset.name, size: asset.size };
 }
 
