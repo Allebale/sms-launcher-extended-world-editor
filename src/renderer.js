@@ -55,7 +55,7 @@ for (const [name, item] of Object.entries(pages)) if (!item.sub) $(item.nav).add
 window.smsShowPage = showPage;
 
 // Settings is one page with a tab per section; it reopens on the last one shown.
-const settingsTabs = ['gameplay', 'display', 'graphics', 'controls', 'manage', 'mods', 'launcher', 'credits'];
+const settingsTabs = ['gameplay', 'display', 'graphics', 'controls', 'manage', 'mods', 'levels', 'launcher', 'credits'];
 let settingsTab = 'gameplay';
 function showSettingsTab(name) {
   if (settingsTab === 'controls' && name !== 'controls') stopCapture();
@@ -69,6 +69,7 @@ function showSettingsTab(name) {
   if (name === 'controls') { renderBindings(); loadGcAdapter(); }
   if (name === 'launcher') loadUpdateChannels();
   if (name === 'mods') { markModsSeen(); loadNativeMods().then(markModsSeen); }
+  if (name === 'levels') loadSharedLevels();
 }
 for (const tab of settingsTabs) $(`tab-${tab}`).addEventListener('click', () => showSettingsTab(tab));
 // Credits' links open in the browser; the main process opens only the pages it knows (credits.js).
@@ -2255,6 +2256,72 @@ $('native-mods-check').addEventListener('click', async () => {
   $('native-mod-result').textContent = '';
 });
 $('open-native-mods').addEventListener('click', () => window.sms.openNativeMods().catch(showError));
+
+// --- Levels (src/shared-levels.js): custom levels to download, built from the player's own disc.
+let sharedLevelReleases = null; // each level's newest release, asked once a session (or on Check for updates)
+function renderSharedLevels({ levels }) {
+  if (!levels.length) {
+    const empty = document.createElement('p'); empty.className = 'save-state-empty'; empty.textContent = 'No levels to offer yet.';
+    $('shared-level-list').replaceChildren(empty);
+    return;
+  }
+  $('shared-level-list').replaceChildren(...levels.map(level => {
+    const release = sharedLevelReleases?.[level.id], latest = release && !release.error ? release.version : null;
+    const row = document.createElement('div'); row.className = 'native-mod-row';
+    const text = document.createElement('span'); text.className = 'save-state-text native-mod-text';
+    const title = document.createElement('strong'); title.textContent = level.name;
+    const credit = nativeModCredit({ ...level, repository: level.repository });
+    const link = credit.querySelector('a');
+    if (link) link.replaceWith(Object.assign(link.cloneNode(true), { onclick: event => { event.preventDefault(); window.sms.openSharedLevelPage(level.id).catch(showError); } }));
+    const description = document.createElement('small'); description.className = 'native-mod-description'; description.textContent = level.description || '';
+    const status = document.createElement('small');
+    status.textContent = level.installed
+      ? (level.installed.downloaded ? `Version ${level.installed.version || '?'}${latest && newerVersion(latest, level.installed.version) ? ` · ${latest} available` : ''}` : 'Your own (from the World editor)')
+      : release?.error || (latest ? `Version ${latest} to download` : 'Not downloaded');
+    text.append(title);
+    if (level.author || level.repository) text.append(credit);
+    text.append(description, status);
+    const actions = document.createElement('span'); actions.className = 'binding-actions native-mod-actions';
+    const button = (label, onClick, solid = false) => {
+      const item = document.createElement('button'); item.className = solid ? 'solid' : 'subtle'; item.textContent = label;
+      item.addEventListener('click', async () => {
+        item.disabled = true;
+        try { await onClick(); } catch (error) { $('shared-level-result').textContent = ''; showError(error); } finally { item.disabled = false; }
+      });
+      return item;
+    };
+    const install = async verb => {
+      $('shared-level-result').textContent = `Downloading and building ${level.name}…`;
+      renderSharedLevels(await window.sms.installSharedLevel(level.id));
+      $('shared-level-result').textContent = `${level.name} ${verb}. Play it from Map Teleport's Custom levels page.`;
+    };
+    if (level.installed) {
+      if (level.repository && latest && level.installed.downloaded && newerVersion(latest, level.installed.version)) actions.append(button('Update', () => install('updated'), true));
+      actions.append(button('Remove', async () => {
+        if (!level.installed.downloaded && !confirm(`Remove ${level.name}? It's your own: export it from the World editor again to put it back.`)) return;
+        renderSharedLevels(await window.sms.removeSharedLevel(level.id));
+        $('shared-level-result').textContent = `${level.name} removed.`;
+      }));
+    } else if (level.repository) actions.append(button('Download', () => install('downloaded'), true));
+    row.append(text, actions);
+    return row;
+  }));
+}
+async function loadSharedLevels(check = false) {
+  try {
+    renderSharedLevels(await window.sms.sharedLevels());
+    if (check || !sharedLevelReleases) {
+      sharedLevelReleases = await window.sms.sharedLevelsLatest();
+      renderSharedLevels(await window.sms.sharedLevels());
+    }
+  } catch (error) { showError(error); }
+}
+$('shared-levels-check').addEventListener('click', async () => {
+  $('shared-level-result').textContent = 'Checking…';
+  await loadSharedLevels(true);
+  $('shared-level-result').textContent = '';
+});
+$('open-shared-levels').addEventListener('click', () => window.sms.openSharedLevels().catch(showError));
 
 function renderSaveStates({ states }) {
   $('save-state-help').textContent = saveStateHelp();

@@ -737,7 +737,7 @@ for (const button of document.querySelectorAll('[data-world-export]'))
     try {
       // a custom level's picture (Map Teleport's Custom levels page): the one taken, else from Mario's start
       const full = wholeProject();
-      if (button.dataset.worldExport === 'level' && !full.picture && view && !parentLevel) full.picture = view.snapshot(marioStart());
+      if (['level', 'project'].includes(button.dataset.worldExport) && !full.picture && view && !parentLevel) full.picture = view.snapshot(marioStart());
       const result = await window.sms.worldExport(full, button.dataset.worldExport);
       if (result) flash(result.message);
     } catch (error) { flash(error.message || String(error), true); }

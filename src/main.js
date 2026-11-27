@@ -31,6 +31,7 @@ const multiplayer = require('./multiplayer');
 const nat = require('./nat');
 const rooms = require('./rooms');
 const nativeMods = require('./native-mods');
+const sharedLevels = require('./shared-levels');
 const iconStore = require('./achievement-icons');
 const eclipseDisc = require('./eclipse-disc');
 const { cleanOutputLine, createActivityReader } = require('./progress');
@@ -1350,6 +1351,38 @@ async function nativeModsLatest() {
     catch (error) { latest[entry.id] = { error: error.message }; }
   }));
   return latest;
+}
+
+// --- Levels to download (Settings, Levels: src/shared-levels.js) -----------------------------------
+async function refreshLevelList() {
+  if (!app.isPackaged && !process.env.SMS_LEVELS_CATALOG_URL) return;
+  try { await sharedLevels.refreshCatalog((url, options) => net.fetch(url, options), { launcher: app.getVersion() }); }
+  catch (error) { log(`Offering the levels already known: ${error.message}`); }
+}
+function sharedLevelsState() { return sharedLevels.list(levelsDirectory()); }
+async function sharedLevelsLatest() {
+  await refreshLevelList();
+  const latest = {};
+  await Promise.all(sharedLevels.catalog().map(async entry => {
+    try { latest[entry.id] = await sharedLevels.latestRelease(entry, (url, options) => net.fetch(url, options)); }
+    catch (error) { latest[entry.id] = { error: error.message }; }
+  }));
+  return latest;
+}
+// A level downloaded (its World editor file) and built from the player's own disc into the levels folder.
+async function installSharedLevel(id) {
+  const entry = sharedLevels.catalog().find(item => item.id === id);
+  if (!entry) throw new Error('That level is not one the launcher offers.');
+  const library = worldLib();
+  const slot = world.levelSlot(library);
+  if (!slot) throw new Error('Your game has no free stage slot for custom levels.');
+  const fetch = (url, options) => net.fetch(url, options);
+  const release = await sharedLevels.latestRelease(entry, fetch);
+  const input = await sharedLevels.downloadFile(entry, release, fetch);
+  const project = worldProject(await worldPremade({ ...input, stamp: undefined }));
+  sharedLevels.install(levelsDirectory(), entry.id, release, dir => writeLevelFolder(library, project, slot, dir));
+  log(`Levels: installed ${entry.name} ${release.version} in ${path.join(levelsDirectory(), entry.id)}.`);
+  return sharedLevelsState();
 }
 
 async function installNativeMod(id) {
@@ -3101,6 +3134,18 @@ function registerHandlers() {
   });
   // Save states: files the game keeps in a savestates folder beside the memory card (src/savestates.js).
   const stateDirectory = () => savestates.stateDirectory(currentSaveDirectory());
+  ipcMain.handle('shared-levels', () => sharedLevelsState());
+  ipcMain.handle('shared-levels-latest', () => sharedLevelsLatest());
+  ipcMain.handle('shared-level-install', (_event, id) => exclusive('Download level', () => installSharedLevel(String(id))));
+  ipcMain.handle('shared-level-remove', (_event, id) => { sharedLevels.remove(levelsDirectory(), String(id)); return sharedLevelsState(); });
+  ipcMain.handle('open-shared-level-page', (_event, id) => {
+    const url = sharedLevels.pageUrl(String(id));
+    if (url) return shell.openExternal(url);
+  });
+  ipcMain.handle('open-shared-levels', () => {
+    fs.mkdirSync(levelsDirectory(), { recursive: true });
+    return shell.openPath(levelsDirectory());
+  });
   ipcMain.handle('native-mods', () => nativeModsState());
   ipcMain.handle('native-mods-latest', () => nativeModsLatest());
   ipcMain.handle('native-mods-news', () => modsNews());

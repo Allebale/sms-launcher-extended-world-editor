@@ -15,7 +15,8 @@
       "World editor: each episode of a custom level opens with a fly-in of its own instead of the camera path of the stage it's built on. Place Point A and Point B (under Markers & triggers) to make the camera fly from A to B, looking the way it goes. Without them, it comes down from high above to Mario's start. Its interiors start straight away.",
       "World editor: give a level an author, a line about it and a picture under Stage. Take level picture uses what the editor shows; without one, exporting a custom level takes one from Mario's start. Map Teleport's Custom levels page shows them.",
       "World editor: switch to a level's own levels (its interiors and secret levels) with Part, next to the level name, to edit them. Save, Export and Play in game always take the whole level.",
-      "World editor: the Level and Episode settings are now at the bottom of the right-hand panel, below In this stage, so Budget and In this stage are easier to reach."
+      "World editor: the Level and Episode settings are now at the bottom of the right-hand panel, below In this stage, so Budget and In this stage are easier to reach.",
+      "Levels (Settings, Levels): download custom levels other players made with the World editor. Each one is built from your own game, so no game files are shared. Play them from Map Teleport's Custom levels page."
     ],
     "game": [
       "Split-screen co-op: jumping while carrying the other player no longer pushes you sideways.",

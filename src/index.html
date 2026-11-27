@@ -388,6 +388,7 @@
           <button id="tab-controls" class="settings-tab" role="tab" aria-controls="pane-controls" aria-selected="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 6.5h8a4 4 0 0 1 3.9 4.8l-.6 3a2 2 0 0 1-3.4 1L12 13.5H8l-1.9 1.8a2 2 0 0 1-3.4-1l-.6-3A4 4 0 0 1 6 6.5z"/><path d="M6.5 9v3M5 10.5h3M12.5 9.5h.1M14.5 11.5h.1"/></svg>Controls</button>
           <button id="tab-manage" class="settings-tab" role="tab" aria-controls="pane-manage" aria-selected="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h12M4 10h12M4 16h12"/><circle cx="8" cy="4" r="2"/><circle cx="13" cy="10" r="2"/><circle cx="7" cy="16" r="2"/></svg>Manage game</button>
           <button id="tab-mods" class="settings-tab" role="tab" aria-controls="pane-mods" aria-selected="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6.5h3.2a1.8 1.8 0 1 1 3.6 0H14v3.2a1.8 1.8 0 1 1 0 3.6V16.5H10.8a1.8 1.8 0 1 0-3.6 0H4v-3.2a1.8 1.8 0 1 0 0-3.6z"/></svg>Mods<i id="mods-new" class="tab-dot" title="New mods" hidden></i></button>
+          <button id="tab-levels" class="settings-tab" role="tab" aria-controls="pane-levels" aria-selected="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16.5 8 7l3 5 2-3 4 7.5z"/><path d="M13.5 6.5a1.5 1.5 0 1 0 0-.01z"/></svg>Levels</button>
           <button id="tab-launcher" class="settings-tab" role="tab" aria-controls="pane-launcher" aria-selected="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6.2v.1"/></svg>Launcher</button>
           <button id="tab-credits" class="settings-tab" role="tab" aria-controls="pane-credits" aria-selected="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16.5S3.5 12.7 3.5 8.3A3.4 3.4 0 0 1 10 6.6a3.4 3.4 0 0 1 6.5 1.7c0 4.4-6.5 8.2-6.5 8.2z"/></svg>Credits</button>
         </nav>
@@ -547,6 +548,16 @@
               <div id="native-mod-list" class="native-mod-list"></div>
               <div class="actions"><button class="subtle" id="native-mods-check">Check for updates</button><button class="subtle" id="open-native-mods">Open mods folder</button></div>
               <p id="native-mod-result" class="helper" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+          <section id="pane-levels" class="settings-pane" role="tabpanel" aria-labelledby="tab-levels" hidden>
+            <h2 class="group-title">Levels</h2>
+            <div class="settings-group native-mods">
+              <p class="row-note lead">Custom levels made with the World editor. Downloading one builds it from your own game, so no game files are shared. Play them from Map Teleport's Custom levels page (Y on its map), in a game with custom levels.</p>
+              <div id="shared-level-list" class="native-mod-list"></div>
+              <div class="actions"><button class="subtle" id="shared-levels-check">Check for updates</button><button class="subtle" id="open-shared-levels">Open levels folder</button></div>
+              <p id="shared-level-result" class="helper" role="status" aria-live="polite"></p>
+              <p class="helper">To share your own level: Export, Level file (.smsworld), then attach that file to a release of a GitHub repository of yours and ask for it to be added to the list.</p>
             </div>
           </section>
           <section id="pane-credits" class="settings-pane" role="tabpanel" aria-labelledby="tab-credits" hidden>
