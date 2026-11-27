@@ -130,6 +130,7 @@ const SURFACES = [
   { id: 'snow', label: 'Snow', detail: 'Ordinary ground with soft, crunchy footsteps (sand\'s, without its footprints).', color: '#f2f6fb', type: 0x0000, sound: 0x05 },
   { id: 'wet', label: 'Wet ground', detail: 'Splashy footsteps and ripples, slippery on slopes.', color: '#43aecb', type: 0x0004, sound: 0x00 },
   { id: 'slippery', label: 'Slippery', detail: 'Mario always slides and can\'t grab ledges.', color: '#bfe8f7', type: 0x0001, sound: 0x02 },
+  { id: 'ice', label: 'Ice', detail: 'Never slips on its own. With Christmas Additions, in a level with an object named Icy ground, Mario glides on it.', color: '#d9f3ff', type: 0x0003, sound: 0x02 },
   { id: 'slide', label: 'Slide', detail: 'Slides like the secret courses\' slides.', color: '#6aa9ff', type: 0x000c, sound: 0x02 },
   { id: 'bouncy', label: 'Bouncy', detail: 'Mario bounces up when he lands, with no fall damage.', color: '#ff86d0', type: 0x0007, sound: 0x1e },
   { id: 'soft', label: 'Soft landing', detail: 'No fall damage from any height.', color: '#b99cff', type: 0x000a, sound: 0x1e },
