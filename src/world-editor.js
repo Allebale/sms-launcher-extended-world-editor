@@ -2253,17 +2253,17 @@ function createView(canvas) {
   // A picture of the stage as the camera sees it (or from Mario's start, as the editor opens on it),
   // 480 by 270, as a PNG data URL: the canvas drawn again at once and its middle cut out, 16 by 9.
   function snapshot(start = null) {
-    const keep = { position: camera.position.clone(), yaw: look.yaw, pitch: look.pitch }, gizmoShown = gizmo.visible;
+    const keep = { position: camera.position.clone(), yaw: look.yaw, pitch: look.pitch }, gizmoShown = gizmo.group.visible;
     if (start) frame(start);
     camera.rotation.set(look.pitch, look.yaw, 0, 'YXZ');
     camera.updateMatrixWorld();
-    gizmo.visible = false;
+    gizmo.group.visible = false;
     renderer.render(scene, camera);
     const w = canvas.width, h = canvas.height, cw = Math.min(w, h * 16 / 9), ch = cw * 9 / 16;
     const out = document.createElement('canvas');
     out.width = 480, out.height = 270;
     out.getContext('2d').drawImage(canvas, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, 480, 270);
-    gizmo.visible = gizmoShown;
+    gizmo.group.visible = gizmoShown;
     camera.position.copy(keep.position), look.yaw = keep.yaw, look.pitch = keep.pitch;
     camera.rotation.set(look.pitch, look.yaw, 0, 'YXZ');
     return out.toDataURL('image/png');
