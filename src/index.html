@@ -153,7 +153,8 @@
       <div class="world-toolbar">
         <label class="world-level-picker"><span>Stage</span><select id="world-level" aria-label="Stage to edit"></select></label>
         <input id="world-name" class="world-name" type="text" maxlength="60" spellcheck="false" aria-label="Level name">
-        <label class="world-level-picker world-episode-picker"><span>Episode</span><select id="world-episode" aria-label="Episode to edit"></select></label>
+        <label id="world-part-row" class="world-level-picker world-part-picker" title="The level itself, or one of its own levels that its stage exits lead to (an interior, a secret level)" hidden><span>Part</span><select id="world-part" aria-label="Part of the level to edit"></select></label>
+        <label id="world-episode-row" class="world-level-picker world-episode-picker"><span>Episode</span><select id="world-episode" aria-label="Episode to edit"></select></label>
         <div class="world-tools" role="group" aria-label="Tools">
           <button class="world-tool" data-world-tool="select" title="Select and move (V). Drag to move along the ground, Shift-drag to raise or lower, R to turn.">Select</button>
           <button class="world-tool" data-world-tool="paint" title="Paint the stage's ground with textures or ground types (B)">Paint</button>
@@ -244,28 +245,6 @@
             <div id="world-inspector-empty">
               <h2>Stage</h2>
               <p id="world-level-info" class="helper"></p>
-              <div class="world-episodes">
-                <h3>Level</h3>
-                <p class="helper">What Map Teleport's Custom levels page shows for it once it's installed.</p>
-                <label class="world-field"><span>Author</span><input id="world-author" type="text" maxlength="40" spellcheck="false" placeholder="Your name"></label>
-                <label class="world-field"><span>About it</span><textarea id="world-description" rows="3" maxlength="200" placeholder="A line or two about the level"></textarea></label>
-                <img id="world-picture" class="world-picture" alt="The level's picture" hidden>
-                <p id="world-picture-none" class="helper">No picture taken: exporting it as a custom level takes one from Mario's start.</p>
-                <div class="world-row">
-                  <button id="world-picture-take" class="subtle" title="The level's picture, as the 3D view shows it now">Take level picture</button>
-                  <button id="world-picture-remove" class="subtle danger">Remove picture</button>
-                </div>
-              </div>
-              <div id="world-episodes" class="world-episodes">
-                <h3>Episode</h3>
-                <p class="helper">Every episode shares the map you build, and has its own name and objects: its own Shine, enemies, people and Mario's start. A custom level's episode select offers them in order, each once the Shine of the one before is got.</p>
-                <label class="world-field"><span>Name</span><input id="world-episode-name" type="text" maxlength="60" spellcheck="false"></label>
-                <label class="world-field" title="The Shine the episode select shows as got or not for this episode"><span>Its Shine</span><select id="world-episode-shine"></select></label>
-                <div class="world-row">
-                  <button id="world-episode-new" class="subtle" title="A new episode with a copy of this one's objects">New episode</button>
-                  <button id="world-episode-remove" class="subtle danger">Remove this episode</button>
-                </div>
-              </div>
               <div id="world-budget" class="world-budget" aria-live="polite">
                 <h3>Budget</h3>
                 <p class="helper">The game holds up to 65,536 corners in a stage model, and 32,767 in its ground. Big models can go in model files of their own, which have their own. A solid one placed once keeps its ground in a file of its own too, with its own 32,767.</p>
@@ -309,6 +288,30 @@
             <div class="world-outline-head"><h2>In this stage</h2><small id="world-outline-count"></small></div>
             <input id="world-outline-search" class="world-search" type="search" placeholder="Find in this stage" spellcheck="false" aria-label="Find an object in this stage">
             <div id="world-outline" class="world-outline"></div>
+          </div>
+          <div id="world-level-panel" class="world-panel world-level-panel">
+            <div class="world-episodes">
+              <h3>Level</h3>
+              <p class="helper">What Map Teleport's Custom levels page shows for it once it's installed.</p>
+              <label class="world-field"><span>Author</span><input id="world-author" type="text" maxlength="40" spellcheck="false" placeholder="Your name"></label>
+              <label class="world-field"><span>About it</span><textarea id="world-description" rows="3" maxlength="200" placeholder="A line or two about the level"></textarea></label>
+              <img id="world-picture" class="world-picture" alt="The level's picture" hidden>
+              <p id="world-picture-none" class="helper">No picture taken: exporting it as a custom level takes one from Mario's start.</p>
+              <div class="world-row">
+                <button id="world-picture-take" class="subtle" title="The level's picture, as the 3D view shows it now">Take level picture</button>
+                <button id="world-picture-remove" class="subtle danger">Remove picture</button>
+              </div>
+            </div>
+            <div id="world-episodes" class="world-episodes">
+              <h3>Episode</h3>
+              <p class="helper">Every episode shares the map you build, and has its own name and objects: its own Shine, enemies, people and Mario's start. A custom level's episode select offers them in order, each once the Shine of the one before is got.</p>
+              <label class="world-field"><span>Name</span><input id="world-episode-name" type="text" maxlength="60" spellcheck="false"></label>
+              <label class="world-field" title="The Shine the episode select shows as got or not for this episode"><span>Its Shine</span><select id="world-episode-shine"></select></label>
+              <div class="world-row">
+                <button id="world-episode-new" class="subtle" title="A new episode with a copy of this one's objects">New episode</button>
+                <button id="world-episode-remove" class="subtle danger">Remove this episode</button>
+              </div>
+            </div>
           </div>
         </aside>
       </div>

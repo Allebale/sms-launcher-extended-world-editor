@@ -40,6 +40,9 @@ let pictureCounter = 0;
 const MODEL_PIECES = new Set(['prefab', 'model']);
 const BUILD = window.smsWorldBuild;
 let undoStack = [], redoStack = [], dirty = false, busy = false;
+// Editing one of the level's own levels (its sublevels, project.sublevels): the whole level as it was
+// when it was switched to, and which one; project is that sublevel then.
+let parentLevel = null;
 let filter = { text: '', category: 'all', world: 'all' };
 let booting = null;
 
@@ -92,8 +95,9 @@ async function boot() {
 }
 
 // Loads a stage, with a saved level's edits if given; false if it didn't.
-async function openLevel(scene, saved = null) {
+async function openLevel(scene, saved = null, part = false) {
   if (busy) return false;
+  if (!part) parentLevel = null; // another level: not a part of the one before
   busy = true;
   stopWalk();
   setStatus(`Loading ${sceneLabel(scene)}…`, true);
@@ -167,6 +171,42 @@ const fullProject = () => (numberShines(), {
   retextures: Object.fromEntries(Object.entries(project.retextures || {}).filter(([, t]) => texturePngs.has(t.id)).map(([key, t]) => [key, { png: texturePngs.get(t.id) }])),
 });
 
+
+// --- Parts: the level and its own levels (sublevels: an interior, a secret level) --------------------
+// The whole level, the part being edited in its place: what's saved, exported and played.
+function wholeProject() {
+  const full = fullProject();
+  if (!parentLevel) return full;
+  const whole = { ...parentLevel.project, sublevels: [...parentLevel.project.sublevels] };
+  const { file, playEpisode, ...part } = full;
+  whole.sublevels[parentLevel.index] = part;
+  return whole;
+}
+function renderParts() {
+  const subs = parentLevel ? parentLevel.project.sublevels : project?.sublevels || [];
+  $('world-part-row').hidden = !subs.length;
+  $('world-episode-row').hidden = Boolean(parentLevel);
+  $('world-episodes').hidden = Boolean(parentLevel);
+  $('world-level-panel').hidden = Boolean(parentLevel); // (the level's, not a part's)
+  if (!subs.length) return;
+  const select = $('world-part');
+  const main = parentLevel ? parentLevel.project.name : project.name;
+  select.replaceChildren(new Option(`${main} (the level)`, '-1'), ...subs.map((sub, i) => new Option(parentLevel?.index === i ? project.name : sub.name, String(i))));
+  select.value = String(parentLevel ? parentLevel.index : -1);
+}
+async function switchPart(index) {
+  if (index === (parentLevel ? parentLevel.index : -1)) return;
+  const wasDirty = dirty, whole = wholeProject(), file = parentLevel ? parentLevel.file : project.file;
+  const target = index < 0 ? whole : whole.sublevels[index];
+  if (!target) return;
+  const before = parentLevel;
+  parentLevel = index < 0 ? null : { project: whole, index, file };
+  if (!await openLevel(target.base, target, true)) { parentLevel = before; renderParts(); return; }
+  if (!parentLevel) project.file = file;
+  dirty = wasDirty;
+  syncButtons();
+}
+$('world-part').addEventListener('change', event => switchPart(Number(event.target.value)));
 
 // --- Episodes (a custom level's: one map, each with its own name and objects) ----------------------
 // The episode being edited keeps its objects in the project's own edits and added (so everything
@@ -628,8 +668,9 @@ $('world-save').addEventListener('click', save);
 async function save() {
   if (!project) return;
   try {
-    const result = await window.sms.worldSave(fullProject());
-    project.file = result.file;
+    const result = await window.sms.worldSave({ ...wholeProject(), file: parentLevel ? parentLevel.file : project.file });
+    if (parentLevel) parentLevel.file = result.file;
+    else project.file = result.file;
     dirty = false;
     syncButtons();
     flash(`Saved “${project.name}”.`);
@@ -695,8 +736,8 @@ for (const button of document.querySelectorAll('[data-world-export]'))
     if (!project) return;
     try {
       // a custom level's picture (Map Teleport's Custom levels page): the one taken, else from Mario's start
-      const full = fullProject();
-      if (button.dataset.worldExport === 'level' && !full.picture && view) full.picture = view.snapshot(marioStart());
+      const full = wholeProject();
+      if (button.dataset.worldExport === 'level' && !full.picture && view && !parentLevel) full.picture = view.snapshot(marioStart());
       const result = await window.sms.worldExport(full, button.dataset.worldExport);
       if (result) flash(result.message);
     } catch (error) { flash(error.message || String(error), true); }
@@ -709,7 +750,7 @@ $('world-play').addEventListener('click', async () => {
   if (tool === 'walk') setTool('select');
   $('world-play').disabled = true;
   flash(`Starting the game in “${project.name}”… It goes through the title and file select by itself, about half a minute.`);
-  try { await window.sms.worldPlay(fullProject()); }
+  try { await window.sms.worldPlay(wholeProject()); }
   catch (error) { flash(error.message || String(error), true); }
   finally { $('world-play').disabled = false; }
 });
@@ -718,6 +759,7 @@ $('world-undo').addEventListener('click', () => restore(undoStack, redoStack));
 $('world-redo').addEventListener('click', () => restore(redoStack, undoStack));
 
 function syncButtons() {
+  renderParts();
   renderEpisodes();
   renderLevelDetails();
   $('world-undo').disabled = !undoStack.length;
@@ -1233,7 +1275,7 @@ function renderInspector() {
     const wireCount = (project.wires || []).length;
     $('world-wires-info').hidden = !wireCount;
     $('world-wires-info').textContent = `${wireCount} hanging wire${wireCount === 1 ? '' : 's'} for Mario to grab (from the level file), drawn as dark lines.`;
-    if (level) $('world-level-info').textContent = `${sceneLabel(project.base)}${project.blank ? ' (emptied)' : ''} · ${level.objects.filter(o => o.transform).length} objects from the disc · ${project.added.length} added · ${Object.keys(project.edits).length} edited · ${project.pieces.length} pieces built or copied · ${Object.keys(project.texturePaint).length} faces retextured · ${Object.keys(project.paint).length} ground triangles painted${(project.sublevels || []).length ? ` · its own levels, played with it (edit them in their level file): ${project.sublevels.map(sub => `${sub.name} on ${sceneLabel(sub.base)}`).join(', ')}` : ''}`;
+    if (level) $('world-level-info').textContent = `${sceneLabel(project.base)}${project.blank ? ' (emptied)' : ''} · ${level.objects.filter(o => o.transform).length} objects from the disc · ${project.added.length} added · ${Object.keys(project.edits).length} edited · ${project.pieces.length} pieces built or copied · ${Object.keys(project.texturePaint).length} faces retextured · ${Object.keys(project.paint).length} ground triangles painted${(project.sublevels || []).length ? ` · its own levels, played with it (Part, above, to edit one): ${project.sublevels.map(sub => `${sub.name} on ${sceneLabel(sub.base)}`).join(', ')}` : ''}`;
     return;
   }
   $('world-inspector-title').textContent = object.label;
