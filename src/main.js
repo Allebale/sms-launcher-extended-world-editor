@@ -3140,6 +3140,7 @@ function registerHandlers() {
   ipcMain.handle('shared-levels-latest', () => sharedLevelsLatest());
   ipcMain.handle('shared-level-install', (_event, id) => exclusive('Download level', () => installSharedLevel(String(id))));
   ipcMain.handle('shared-level-remove', (_event, id) => { sharedLevels.remove(levelsDirectory(), String(id)); return sharedLevelsState(); });
+  ipcMain.handle('shared-level-picture', (_event, id) => sharedLevels.picture(levelsDirectory(), path.join(app.getPath('userData'), 'level-pictures'), String(id), (url, options) => net.fetch(url, options)));
   ipcMain.handle('open-shared-level-page', (_event, id) => {
     const url = sharedLevels.pageUrl(String(id));
     if (url) return shell.openExternal(url);

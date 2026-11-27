@@ -1274,3 +1274,5 @@ small.renderer-warning { color: #a8481a; }
 .dark .world-menu-item:hover { background: #163447; }
 .dark :is(.world-vector, .world-range, .world-check, .world-texture-pick) { color: #b8cdd2; }
 .dark .world-note { background: #3b3214; color: #f5d68a; }
+.shared-level-row { align-items: center; }
+.shared-level-picture { width: 160px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; flex: none; }

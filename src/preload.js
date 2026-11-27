@@ -100,6 +100,7 @@ contextBridge.exposeInMainWorld('sms', {
   installSharedLevel: id => ipcRenderer.invoke('shared-level-install', id),
   removeSharedLevel: id => ipcRenderer.invoke('shared-level-remove', id),
   openSharedLevelPage: id => ipcRenderer.invoke('open-shared-level-page', id),
+  sharedLevelPicture: id => ipcRenderer.invoke('shared-level-picture', id),
   openSharedLevels: () => ipcRenderer.invoke('open-shared-levels'),
   nativeMods: () => ipcRenderer.invoke('native-mods'),
   nativeModsLatest: () => ipcRenderer.invoke('native-mods-latest'),

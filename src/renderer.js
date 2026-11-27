@@ -2259,6 +2259,7 @@ $('open-native-mods').addEventListener('click', () => window.sms.openNativeMods(
 
 // --- Levels (src/shared-levels.js): custom levels to download, built from the player's own disc.
 let sharedLevelReleases = null; // each level's newest release, asked once a session (or on Check for updates)
+const sharedLevelPictures = new Map(); // each level's picture (a data URL), or null for none
 function renderSharedLevels({ levels }) {
   if (!levels.length) {
     const empty = document.createElement('p'); empty.className = 'save-state-empty'; empty.textContent = 'No levels to offer yet.';
@@ -2267,7 +2268,19 @@ function renderSharedLevels({ levels }) {
   }
   $('shared-level-list').replaceChildren(...levels.map(level => {
     const release = sharedLevelReleases?.[level.id], latest = release && !release.error ? release.version : null;
-    const row = document.createElement('div'); row.className = 'native-mod-row';
+    const row = document.createElement('div'); row.className = 'native-mod-row shared-level-row';
+    // its picture: the installed level's own, else its repository's (fetched by the launcher)
+    const shot = document.createElement('img'); shot.className = 'shared-level-picture'; shot.alt = ''; shot.hidden = true;
+    const known = sharedLevelPictures.get(level.id);
+    if (known) shot.src = known, shot.hidden = false;
+    else if (known === undefined && window.sms.sharedLevelPicture) {
+      sharedLevelPictures.set(level.id, null);
+      window.sms.sharedLevelPicture(level.id).then(url => {
+        sharedLevelPictures.set(level.id, url || null);
+        if (url) shot.src = url, shot.hidden = false;
+      }).catch(() => {});
+    }
+    row.append(shot);
     const text = document.createElement('span'); text.className = 'save-state-text native-mod-text';
     const title = document.createElement('strong'); title.textContent = level.name;
     const credit = nativeModCredit({ ...level, repository: level.repository });

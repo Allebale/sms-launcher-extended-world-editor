@@ -35,7 +35,9 @@ function normalizeCatalog(data, launcher) {
     if (!entry || typeof entry !== 'object' || !ID.test(entry.id) || seen.has(entry.id) || !REPOSITORY.test(entry.repository)) continue;
     if (entry.minLauncher !== undefined && (!VERSION.test(entry.minLauncher) || (check && (!VERSION.test(launcher) || newer(entry.minLauncher, launcher))))) continue;
     seen.add(entry.id);
-    entries.push({ id: entry.id, name: text(entry.name, 60) || entry.id, author: text(entry.author, 40), description: text(entry.description, 400), repository: entry.repository });
+    // its picture: a PNG in its repository (pictures/<id>.png unless the entry names another)
+    const picture = typeof entry.picture === 'string' && /^[A-Za-z0-9._/-]{1,200}\.png$/i.test(entry.picture) && !entry.picture.split('/').includes('..') ? entry.picture : `pictures/${entry.id}.png`;
+    entries.push({ id: entry.id, name: text(entry.name, 60) || entry.id, author: text(entry.author, 40), description: text(entry.description, 400), repository: entry.repository, picture });
     if (entries.length >= MAX_LEVELS) break;
   }
   return entries;
@@ -144,9 +146,31 @@ function list(levelsDir) {
   return { folder: levelsDir, levels: rows };
 }
 
+// A level's picture for the Levels page, as a data URL (the page shows no pictures from the web): the
+// installed level's own (picture.png in its folder), else its repository's, downloaded once and kept.
+async function picture(levelsDir, cacheDir, id, fetch) {
+  if (!ID.test(id)) return null;
+  const own = path.join(levelsDir, id, 'picture.png');
+  const asData = file => `data:image/png;base64,${fs.readFileSync(file).toString('base64')}`;
+  if (fs.existsSync(own)) return asData(own);
+  const entry = current.find(item => item.id === id);
+  if (!entry) return null;
+  const cached = path.join(cacheDir, `${id}.png`);
+  if (fs.existsSync(cached) && Date.now() - fs.statSync(cached).mtimeMs < 24 * 3600 * 1000) return asData(cached);
+  try {
+    const response = await fetch(`https://raw.githubusercontent.com/${entry.repository}/HEAD/${entry.picture}`, { cache: 'no-cache', signal: AbortSignal.timeout(15000) });
+    if (!response.ok) return fs.existsSync(cached) ? asData(cached) : null;
+    const data = Buffer.from(await response.arrayBuffer());
+    if (data.length > (4 << 20) || data.readUInt32BE(0) !== 0x89504e47) return null; // a PNG, not too large
+    fs.mkdirSync(cacheDir, { recursive: true });
+    fs.writeFileSync(cached, data);
+    return asData(cached);
+  } catch (_) { return fs.existsSync(cached) ? asData(cached) : null; }
+}
+
 function pageUrl(id) {
   const entry = current.find(item => item.id === id);
   return entry ? `https://github.com/${entry.repository}` : null;
 }
 
-module.exports = { catalogUrl, normalizeCatalog, catalog, refreshCatalog, latestRelease, downloadFile, install, installed, remove, list, pageUrl, newer };
+module.exports = { catalogUrl, normalizeCatalog, catalog, refreshCatalog, latestRelease, downloadFile, install, installed, remove, list, picture, pageUrl, newer };

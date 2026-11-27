@@ -16,7 +16,7 @@
       "World editor: give a level an author, a line about it and a picture under Stage. Take level picture uses what the editor shows; without one, exporting a custom level takes one from Mario's start. Map Teleport's Custom levels page shows them.",
       "World editor: switch to a level's own levels (its interiors and secret levels) with Part, next to the level name, to edit them. Save, Export and Play in game always take the whole level.",
       "World editor: the Level and Episode settings are now at the bottom of the right-hand panel, below In this stage, so Budget and In this stage are easier to reach.",
-      "Levels (Settings, Levels): download custom levels other players made with the World editor. Each one is built from your own game, so no game files are shared. Play them from Map Teleport's Custom levels page.",
+      "Levels (Settings, Levels): download custom levels other players made with the World editor, each shown with its picture. Each one is built from your own game, so no game files are shared. Play them from Map Teleport's Custom levels page.",
       "Levels: Christmas Mountain by Allebale is on the Levels page.",
       "World editor: list the mods a level needs, and the oldest version of each that works, under Level, Mods it needs. Players without them can't enter the level from Map Teleport's Custom levels page, which says what to download."
     ],
