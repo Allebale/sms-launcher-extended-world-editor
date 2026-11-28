@@ -20,7 +20,8 @@
       "Levels: Christmas Mountain by Allebale is on the Levels page.",
       "World editor: list the mods a level needs, and the oldest version of each that works, under Level, Mods it needs. Players without them can't enter the level from Map Teleport's Custom levels page, which says what to download.",
       "World editor: a new ground type, Ice. On its own it never slips; with Christmas Additions and an object named Icy ground in the level, Mario glides on it.",
-      "Fixed custom levels with a nozzle box crashing the game as they loaded: the World editor now brings the box's own model along with the nozzle in it."
+      "Fixed custom levels with a nozzle box crashing the game as they loaded: the World editor now brings the box's own model along with the nozzle in it.",
+      "World editor: a Water ground type for your own models, so a level can have a lake or pool Mario swims in."
     ],
     "game": [
       "Split-screen co-op: jumping while carrying the other player no longer pushes you sideways.",

@@ -135,6 +135,7 @@ const SURFACES = [
   { id: 'bouncy', label: 'Bouncy', detail: 'Mario bounces up when he lands, with no fall damage.', color: '#ff86d0', type: 0x0007, sound: 0x1e },
   { id: 'soft', label: 'Soft landing', detail: 'No fall damage from any height.', color: '#b99cff', type: 0x000a, sound: 0x1e },
   { id: 'hurt', label: 'Hurts', detail: 'Hurts Mario when he touches it, like hot or electric floors.', color: '#f0573a', type: 0x000b, sound: 0x1d },
+  { id: 'water', label: 'Water', detail: 'A water surface: Mario swims below it and FLUDD refills in it. Give the water a bed under it to swim down to.', color: '#2c7fd6', type: 0x0100, sound: 0x00 },
   { id: 'deadly', label: 'Out of bounds', detail: 'Mario loses a life if he stays on it.', color: '#3b3f44', type: 0x0600, sound: 0x00 },
 ];
 
