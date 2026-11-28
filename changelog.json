@@ -6,7 +6,7 @@
   },
   "releases": [
     {
-      "version": "1.2.1",
+      "version": "1.4.0",
       "date": "2026-11-28",
       "launcher": [
         "World editor: mods can show their own enemies in the editor, so Christmas Additions' gingerbread men and bauble Bob-ombs now appear where a level places them instead of as invisible coins.",
