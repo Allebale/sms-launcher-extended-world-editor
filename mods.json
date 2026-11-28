@@ -55,5 +55,23 @@
     "repository": "Allebale/christmas-additions",
     "api": "1.8",
     "minLauncher": "1.4.0"
+  },
+  {
+    "id": "extended-hud-control",
+    "name": "Extended HUD Control",
+    "author": "Allebale",
+    "description": "The health meter and water gauge show only when they matter: after Mario takes damage, or once FLUDD's water drops to the level you choose. Its settings are in the game's Mods menu (F1).",
+    "repository": "Allebale/extended-hud-control",
+    "api": "1.8",
+    "minLauncher": "1.4.0"
+  },
+  {
+    "id": "yoshi-unlocked",
+    "name": "Yoshi Unlocked",
+    "author": "Allebale",
+    "description": "Yoshi eggs placed in levels are there even before your save file has freed Yoshi in Delfino Plaza, so levels with an egg can be played with Yoshi at once. Your save file is not changed.",
+    "repository": "Allebale/yoshi-unlocked",
+    "api": "1.8",
+    "minLauncher": "1.4.0"
   }
 ]
