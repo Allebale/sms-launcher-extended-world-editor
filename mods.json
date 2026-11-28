@@ -31,5 +31,14 @@
     "description": "Open a map of Isle Delfino in any level and go straight to any level your save file has reached: N or D-pad up opens it, A teleports and B closes it. Works in Super Mario Sunshine and Super Mario Eclipse. Teleporting turns off achievements for that play, as the game's warp menu does.",
     "repository": "Allebale/map-teleport",
     "api": "1.5"
+  },
+  {
+    "id": "christmas-additions",
+    "name": "Christmas Additions",
+    "author": "Allebale",
+    "description": "Christmas in Isle Delfino: Piantas in Santa hats, snow and footprints, Yoshi as Rudolph, Mario as Santa or an elf, FLUDD wrapped as a present, coins as presents and Shines as stars. Levels can add Santa, his reindeer, elves, gingerbread men and gnomes. Each part can be switched off in the Mods menu (F1).",
+    "repository": "Allebale/christmas-additions",
+    "api": "1.8",
+    "minLauncher": "1.4.0"
   }
 ]
