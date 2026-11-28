@@ -223,7 +223,7 @@ test('a mod added to the published list is offered, downloaded and listed withou
 
   await assert.rejects(mods.refreshCatalog(async () => ({ ok: false, status: 503 }), { url: 'test://down' }), /503/);
   assert.ok(mods.catalog().some(item => item.id === 'new-mod'), 'a failed check keeps the last list');
-  assert.equal(mods.catalogUrl({}), 'https://raw.githubusercontent.com/chasem-dev/sms-launcher/main/mods.json');
+  assert.equal(mods.catalogUrl({}), 'https://raw.githubusercontent.com/Allebale/sms-launcher-extended-world-editor/main/mods.json');
 });
 
 test('a mod the game is too old for says what to update: the game, or the launcher when the game is its newest', t => {

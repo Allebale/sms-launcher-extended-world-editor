@@ -23,8 +23,9 @@ const REPOSITORY = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
 const MAX_MODS = 100;
 
+// (Allebale's fork reads its own list, which adds Christmas Additions: chasem-dev's for the pull request)
 function catalogUrl(env = process.env) {
-  return env.SMS_NATIVE_MODS_CATALOG_URL || 'https://raw.githubusercontent.com/chasem-dev/sms-launcher/main/mods.json';
+  return env.SMS_NATIVE_MODS_CATALOG_URL || 'https://raw.githubusercontent.com/Allebale/sms-launcher-extended-world-editor/main/mods.json';
 }
 
 function text(value, max) { return typeof value === 'string' ? value.trim().slice(0, max) : ''; }
