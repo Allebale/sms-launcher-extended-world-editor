@@ -32,6 +32,7 @@ const nat = require('./nat');
 const rooms = require('./rooms');
 const nativeMods = require('./native-mods');
 const sharedLevels = require('./shared-levels');
+const levelPatch = require('./level-patch');
 const iconStore = require('./achievement-icons');
 const eclipseDisc = require('./eclipse-disc');
 const { cleanOutputLine, createActivityReader } = require('./progress');
@@ -1379,6 +1380,13 @@ async function installSharedLevel(id) {
   const fetch = (url, options) => net.fetch(url, options);
   const release = await sharedLevels.latestRelease(entry, fetch);
   const input = await sharedLevels.downloadFile(entry, release, fetch);
+  if (levelPatch.isPatch(input)) {
+    // a level made as whole stage archives: built again from the player's own disc (only its maker's changes are in it)
+    function* discArchives() { for (const file of library.sceneFiles) yield library.read(file); }
+    sharedLevels.install(levelsDirectory(), entry.id, release, dir => levelPatch.build(input, discArchives(), dir));
+    log(`Levels: installed ${entry.name} ${release.version} in ${path.join(levelsDirectory(), entry.id)}.`);
+    return sharedLevelsState();
+  }
   const project = worldProject(await worldPremade({ ...input, stamp: undefined }));
   sharedLevels.install(levelsDirectory(), entry.id, release, dir => writeLevelFolder(library, project, slot, dir));
   log(`Levels: installed ${entry.name} ${release.version} in ${path.join(levelsDirectory(), entry.id)}.`);

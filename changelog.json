@@ -2,7 +2,8 @@
   "_instructions": "Players see this file in the launcher. Add each player-visible change here in the same commit: launcher changes to beta.launcher, game changes Beta now builds to beta.game. Releases move beta into a new entry (npm run update:game does it). One plain sentence for players per line, no commit hashes or PR numbers. See AGENTS.md.",
   "beta": {
     "launcher": [
-      "Mods: Extended HUD Control and Yoshi Unlocked by Allebale are on the Mods page."
+      "Mods: Extended HUD Control and Yoshi Unlocked by Allebale are on the Mods page.",
+      "Levels: levels made as whole stages with other tools can be on the Levels page too. Each is built from your own game disc, so only its maker's changes are downloaded."
     ],
     "game": []
   },

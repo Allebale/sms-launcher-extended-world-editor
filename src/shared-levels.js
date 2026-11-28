@@ -69,9 +69,11 @@ async function latestRelease(entry, fetch, { wait } = {}) {
   }, { wait });
   // <id>.smsworld (or <id>-<anything>.smsworld); a repository of one level may name it as it likes, but
   // one of many levels (one repository for a maker's levels, each release with all of them) must not
+  // (or a level patch, <id>.smslevel: a level made as whole stage archives, built from the player's disc: level-patch.js)
   const files = (release.assets || []).filter(asset => /\.smsworld$/i.test(asset.name));
+  if (!files.length) files.push(...(release.assets || []).filter(asset => /\.smslevel$/i.test(asset.name)));
   const lower = name => name.toLowerCase();
-  const asset = files.find(item => lower(item.name) === `${entry.id}.smsworld`) || files.find(item => lower(item.name).startsWith(`${entry.id}-`))
+  const asset = files.find(item => lower(item.name) === `${entry.id}.smsworld` || lower(item.name) === `${entry.id}.smslevel`) || files.find(item => lower(item.name).startsWith(`${entry.id}-`))
     || (files.length === 1 ? files[0] : null);
   if (!asset) throw new Error(`${entry.name}'s newest release has no level file named ${entry.id}.smsworld.`);
   return { tag: release.tag_name, version: String(release.tag_name || '').replace(/^v/i, ''), url: asset.browser_download_url, asset: asset.name, size: asset.size };
