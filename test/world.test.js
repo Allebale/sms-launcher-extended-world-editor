@@ -750,6 +750,14 @@ test('a Yoshi egg brings its balloon (the fruit it wants) along with its model',
   assert.ok(!got.includes('mapobj/fruitbanana.bmd'));
 });
 
+test('a nozzle box brings its box (by name) along with the nozzle in it', () => {
+  const files = new Map(['mapobj/rocket_nozzle_item.bmd', 'mapobj/nozzleitem.bmt', 'mapobj/nozzlebox.bmd', 'mapobj/nozzlebox.bmt', 'mapobj/nozzleboxalpha.bmd',
+    'mapobj/nozzleboxcrash.bmd', 'mapobj/nozzleboxcrash.bck', 'mapobj/coin.bmd'].map(f => [f, Buffer.alloc(1)]));
+  const got = world.resourcesFor(files, 'mapobj/rocket_nozzle_item.bmd', { info: { family: 'mapobj' }, variant: 'rocket_nozzle_item', type: 'NozzleBox' });
+  for (const f of ['mapobj/nozzlebox.bmd', 'mapobj/nozzlebox.bmt', 'mapobj/nozzleboxalpha.bmd', 'mapobj/nozzleboxcrash.bmd', 'mapobj/nozzleboxcrash.bck', 'mapobj/rocket_nozzle_item.bmd']) assert.ok(got.includes(f), f);
+  assert.ok(!got.includes('mapobj/coin.bmd'));
+});
+
 test('an added walker whose graph the stage lacks gets a ring of its own, not the world\'s middle', () => {
   const lib = library();
   const away = lib.sceneTree('away');

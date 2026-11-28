@@ -935,6 +935,10 @@ const COMMON_FOLDERS = { NPCMonteM: ['montemcommon'], NPCMonteW: ['montewcommon'
 // Files a map object loads by a name of their own, not its model's: the Yoshi egg's balloon showing
 // the fruit it wants (TEggYoshi::initMapObj, "eggYoshi_fukidashi" with its animations).
 const MAPOBJ_EXTRA = { eggyoshi: ['mapobj/eggyoshi_fukidashi'], eggyoshievent: ['mapobj/eggyoshi_fukidashi'] };
+// And by their type: a nozzle box (named for the nozzle in it) loads its box by name, "nozzlebox" with its
+// see-through and broken models, its animation and its material table (TNozzleBox, TMapObjBase::initMActor);
+// without them the stage stops as it loads.
+const TYPE_EXTRA = { NozzleBox: ['mapobj/nozzlebox'] };
 
 // Files a placed object needs from the stage it came from: its model and
 // everything named like it (animations, collision), or its whole folder.
@@ -947,7 +951,7 @@ function resourcesFor(files, modelFile, described) {
     for (const file of [].concat(entry.m || [], entry.c || [], entry.a || [], modelFile)) if (files.has(file)) out.add(file);
     // Files named after its model too: its animations, and parts' collision
     // the object loads by name (a tree's leaves, "palmnormalleaf01.col").
-    const stems = [...out].map(file => file.replace(/\.[^./]+$/, '')).concat(MAPOBJ_EXTRA[variant.toLowerCase()] || []);
+    const stems = [...out].map(file => file.replace(/\.[^./]+$/, '')).concat(MAPOBJ_EXTRA[variant.toLowerCase()] || [], TYPE_EXTRA[described.type] || []);
     for (const file of files.keys()) if (stems.some(stem => file.startsWith(stem))) out.add(file);
     // The material table its manager loads for its kind (MapObjManager's
     // loadMatTable): without it the game has none to put on it and stops.
