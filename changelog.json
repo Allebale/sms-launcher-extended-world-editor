@@ -1,38 +1,49 @@
 {
   "_instructions": "Players see this file in the launcher. Add each player-visible change here in the same commit: launcher changes to beta.launcher, game changes Beta now builds to beta.game. Releases move beta into a new entry (npm run update:game does it). One plain sentence for players per line, no commit hashes or PR numbers. See AGENTS.md.",
   "beta": {
-    "launcher": [
-      "World editor: mods can show their own enemies in the editor, so Christmas Additions' gingerbread men and bauble Bob-ombs now appear where a level places them instead of as invisible coins.",
-      "World editor: things you add can be given a name under Name, so a mod can find them, such as Santa for Christmas Additions.",
-      "World editor: Ctrl+A selects everything, Ctrl+click adds to the selection, and Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste; a selection moves, deletes and duplicates together.",
-      "World editor: fixed Mario dying at once on high ground in a level that starts from an empty stage, where the old stage's invisible death planes were still in the way.",
-      "World editor: Play puts your level in a stage slot of its own with a game that has custom levels, so Bianco Hills or whichever stage it is built on stays as it is, and its stage exits lead between the level and its other levels.",
-      "Special Shines on the HUD: a new switch under Settings, Gameplay shows or hides custom levels' special Shines on the HUD.",
-      "World editor: Export, Custom level installs your level in the game as a level of its own, with its own special Shines, to play from Map Teleport's Custom levels page.",
-      "World editor: an empty or plain level no longer keeps the base stage's model data, so its budget starts near 0% and the whole stage model is free for your own building.",
-      "World editor: custom levels can have up to 8 episodes. They share one map, and each has its own name, objects and Shine. Pick or add one next to the level name, and name it and choose its Shine under Stage (choosing one takes you to it), or select a Shine and press Make it this episode's Shine. Play in game starts in the episode you're editing. Each Shine keeps its own number, so progress in a level stays with the right Shine when you change the level.",
-      "World editor: a Shine you place is now there from the start in your level. Before, some only came out after something that never happens in your level, such as cleaning graffiti. Select a Shine to make it come out after 100 coins instead.",
-      "World editor: each episode of a custom level opens with a fly-in of its own instead of the camera path of the stage it's built on. Place Point A and Point B (under Markers & triggers) to make the camera fly from A to B, looking the way it goes. Without them, it comes down from high above to Mario's start. Its interiors start straight away.",
-      "World editor: give a level an author, a line about it and a picture under Stage. Take level picture uses what the editor shows; without one, exporting a custom level takes one from Mario's start. Map Teleport's Custom levels page shows them.",
-      "World editor: switch to a level's own levels (its interiors and secret levels) with Part, next to the level name, to edit them. Save, Export and Play in game always take the whole level.",
-      "World editor: the Level and Episode settings are now at the bottom of the right-hand panel, below In this stage, so Budget and In this stage are easier to reach.",
-      "Levels (Settings, Levels): download custom levels other players made with the World editor, each shown with its picture. Each one is built from your own game, so no game files are shared. Play them from Map Teleport's Custom levels page.",
-      "Levels: Christmas Mountain by Allebale is on the Levels page.",
-      "World editor: list the mods a level needs, and the oldest version of each that works, under Level, Mods it needs. Players without them can't enter the level from Map Teleport's Custom levels page, which says what to download.",
-      "World editor: a new ground type, Ice. On its own it never slips; with Christmas Additions and an object named Icy ground in the level, Mario glides on it.",
-      "Fixed custom levels with a nozzle box crashing the game as they loaded: the World editor now brings the box's own model along with the nozzle in it.",
-      "World editor: a Water ground type for your own models, so a level can have a lake or pool Mario swims in."
-    ],
-    "game": [
-      "Split-screen co-op: jumping while carrying the other player no longer pushes you sideways.",
-      "Split-screen co-op: talking to someone now stops only the player talking. Their camera goes in and their buttons read the text, while the other player keeps playing.",
-      "Mods: the game has mod API 1.8 beta 1. Mods can tell which episode the episode select's cursor is on, and show more about it over the select; know which blue coin is which and give coins another coin's look or a model of their own; and colour a single object, such as one blue coin, without colouring every object that shares its model.",
-      "Mods: the game has mod API 1.8 beta 3. Mods can give a coin a model with moving parts, such as the game's own Shine, and add the game's sparkles and other effects to an object. Colouring a coin as it loads no longer crashes the game. A key you are holding when a mod's menu opens no longer keeps Mario walking after the menu closes.",
-      "Custom levels: a level made in the World editor can play in a stage slot of its own instead of in place of a stage, with its own name on the title card and pause menu. Its Shines are special Shines: a silver Shine on a blue row under the HUD's counters shows how many you have, always in the pause menu and for a moment after you get one, and the pause menu's Shine tracker shows the level's own on a page of its own. They never count toward your save file's Shines. Special Shines on the HUD can be turned off under Settings, Gameplay.",
-      "Custom levels: mods can list the custom levels you have installed, with their Shines, and take you to one."
-    ]
+    "launcher": [],
+    "game": []
   },
   "releases": [
+    {
+      "version": "1.2.1",
+      "date": "2026-11-28",
+      "launcher": [
+        "World editor: mods can show their own enemies in the editor, so Christmas Additions' gingerbread men and bauble Bob-ombs now appear where a level places them instead of as invisible coins.",
+        "World editor: things you add can be given a name under Name, so a mod can find them, such as Santa for Christmas Additions.",
+        "World editor: Ctrl+A selects everything, Ctrl+click adds to the selection, and Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste; a selection moves, deletes and duplicates together.",
+        "World editor: fixed Mario dying at once on high ground in a level that starts from an empty stage, where the old stage's invisible death planes were still in the way.",
+        "World editor: Play puts your level in a stage slot of its own with a game that has custom levels, so Bianco Hills or whichever stage it is built on stays as it is, and its stage exits lead between the level and its other levels.",
+        "Special Shines on the HUD: a new switch under Settings, Gameplay shows or hides custom levels' special Shines on the HUD.",
+        "World editor: Export, Custom level installs your level in the game as a level of its own, with its own special Shines, to play from Map Teleport's Custom levels page.",
+        "World editor: an empty or plain level no longer keeps the base stage's model data, so its budget starts near 0% and the whole stage model is free for your own building.",
+        "World editor: custom levels can have up to 8 episodes. They share one map, and each has its own name, objects and Shine. Pick or add one next to the level name, and name it and choose its Shine under Stage (choosing one takes you to it), or select a Shine and press Make it this episode's Shine. Play in game starts in the episode you're editing. Each Shine keeps its own number, so progress in a level stays with the right Shine when you change the level.",
+        "World editor: a Shine you place is now there from the start in your level. Before, some only came out after something that never happens in your level, such as cleaning graffiti. Select a Shine to make it come out after 100 coins instead.",
+        "World editor: each episode of a custom level opens with a fly-in of its own instead of the camera path of the stage it's built on. Place Point A and Point B (under Markers & triggers) to make the camera fly from A to B, looking the way it goes. Without them, it comes down from high above to Mario's start. Its interiors start straight away.",
+        "World editor: give a level an author, a line about it and a picture under Stage. Take level picture uses what the editor shows; without one, exporting a custom level takes one from Mario's start. Map Teleport's Custom levels page shows them.",
+        "World editor: switch to a level's own levels (its interiors and secret levels) with Part, next to the level name, to edit them. Save, Export and Play in game always take the whole level.",
+        "World editor: the Level and Episode settings are now at the bottom of the right-hand panel, below In this stage, so Budget and In this stage are easier to reach.",
+        "Levels (Settings, Levels): download custom levels other players made with the World editor, each shown with its picture. Each one is built from your own game, so no game files are shared. Play them from Map Teleport's Custom levels page.",
+        "Levels: Christmas Mountain by Allebale is on the Levels page.",
+        "World editor: list the mods a level needs, and the oldest version of each that works, under Level, Mods it needs. Players without them can't enter the level from Map Teleport's Custom levels page, which says what to download.",
+        "World editor: a new ground type, Ice. On its own it never slips; with Christmas Additions and an object named Icy ground in the level, Mario glides on it.",
+        "Fixed custom levels with a nozzle box crashing the game as they loaded: the World editor now brings the box's own model along with the nozzle in it.",
+        "World editor: a Water ground type for your own models, so a level can have a lake or pool Mario swims in."
+      ],
+      "game": {
+        "version": "2026.11.28.1",
+        "commit": "247011d92ca46f75a5bfd5951e69674b4fd86b14",
+        "changes": [
+          "The launcher now builds the game from Allebale's Super Mario Sunshine Remastered fork (its snowman-enemy branch), which has everything Christmas Additions needs.",
+          "Split-screen co-op: jumping while carrying the other player no longer pushes you sideways.",
+          "Split-screen co-op: talking to someone now stops only the player talking. Their camera goes in and their buttons read the text, while the other player keeps playing.",
+          "Mods: the game has mod API 1.8 beta 1. Mods can tell which episode the episode select's cursor is on, and show more about it over the select; know which blue coin is which and give coins another coin's look or a model of their own; and colour a single object, such as one blue coin, without colouring every object that shares its model.",
+          "Mods: the game has mod API 1.8 beta 3. Mods can give a coin a model with moving parts, such as the game's own Shine, and add the game's sparkles and other effects to an object. Colouring a coin as it loads no longer crashes the game. A key you are holding when a mod's menu opens no longer keeps Mario walking after the menu closes.",
+          "Custom levels: a level made in the World editor can play in a stage slot of its own instead of in place of a stage, with its own name on the title card and pause menu. Its Shines are special Shines: a silver Shine on a blue row under the HUD's counters shows how many you have, always in the pause menu and for a moment after you get one, and the pause menu's Shine tracker shows the level's own on a page of its own. They never count toward your save file's Shines. Special Shines on the HUD can be turned off under Settings, Gameplay.",
+          "Custom levels: mods can list the custom levels you have installed, with their Shines, and take you to one."
+        ]
+      }
+    },
     {
       "version": "1.2.0",
       "date": "2026-11-20",

@@ -1,7 +1,7 @@
 {
-  "version": "2026.11.06.1",
-  "repository": "https://github.com/chasem-dev/sms-pc-port.git",
-  "branch": "main",
-  "commit": "9e02225f2fc85bfaf961f593bfb3b680985e66f8",
+  "version": "2026.11.28.1",
+  "repository": "https://github.com/Allebale/sms-pc-port-remastered.git",
+  "branch": "snowman-enemy",
+  "commit": "247011d92ca46f75a5bfd5951e69674b4fd86b14",
   "decomp": "967436b8c623834d38a57d34923775f45eca8861"
 }
