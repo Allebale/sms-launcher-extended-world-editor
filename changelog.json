@@ -1,13 +1,23 @@
 {
   "_instructions": "Players see this file in the launcher. Add each player-visible change here in the same commit: launcher changes to beta.launcher, game changes Beta now builds to beta.game. Releases move beta into a new entry (npm run update:game does it). One plain sentence for players per line, no commit hashes or PR numbers. See AGENTS.md.",
   "beta": {
-    "launcher": [
-      "World editor: fixed a level crashing the game as it loads when one of its models had a part with nothing left in it.",
-      "World editor: a new ground type, Climbable fence, that Mario grabs and climbs like the wire fences in Delfino Plaza."
-    ],
+    "launcher": [],
     "game": []
   },
   "releases": [
+    {
+      "version": "1.4.3",
+      "date": "2026-12-01",
+      "launcher": [
+        "World editor: fixed a level crashing the game as it loads when one of its models had a part with nothing left in it.",
+        "World editor: a new ground type, Climbable fence, that Mario grabs and climbs like the wire fences in Delfino Plaza."
+      ],
+      "game": {
+        "version": "2026.11.28.1",
+        "commit": "247011d92ca46f75a5bfd5951e69674b4fd86b14",
+        "changes": []
+      }
+    },
     {
       "version": "1.4.2",
       "date": "2026-12-01",
