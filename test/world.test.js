@@ -213,6 +213,22 @@ test('level files keep their pieces, retextured faces and emptied stage, checked
   assert.equal(clean.pieces[1].ref, 'prefab|home|-10,-10,10,10');
 });
 
+test('pieces in some episodes only: kept checked, and each episode builds with its own', () => {
+  const clean = world.cleanProject({
+    format: 'sms-world', base: 'home', editorHidden: ['a', 7],
+    episodes: [{ name: 'One' }, { name: 'Two', edits: {}, added: [] }],
+    pieces: [
+      { uid: 'a', kind: 'house', position: [0, 0, 0], textures: {}, episodes: [0, 0, 9, 'x'] },
+      { uid: 'b', kind: 'house', position: [0, 0, 0], textures: {}, episodes: [1] },
+      { uid: 'c', kind: 'house', position: [0, 0, 0], textures: {} },
+    ],
+  }, ['home']);
+  assert.deepEqual(clean.pieces.map(p => p.episodes), [[0], [1], undefined]);
+  assert.deepEqual(clean.editorHidden, ['a']);
+  assert.deepEqual(world.piecesInEpisode(clean, 0).map(p => p.uid), ['a', 'c']);
+  assert.deepEqual(world.piecesInEpisode(clean, 1).map(p => p.uid), ['b', 'c']);
+});
+
 test('stage models from a real disc take painted textures, built pieces and copied buildings', { skip: !process.env.SMS_TEST_DISC || !fs.existsSync(process.env.SMS_TEST_DISC) }, () => {
   const j3d = require('../src/j3d');
   const levelModel = require('../src/level-model');

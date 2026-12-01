@@ -1236,6 +1236,8 @@ function cleanProject(input, scenes, nested = false) {
     disc: String(input.disc || '').slice(0, 6), stamp: /^[0-9a-f]{16}$/.test(input.stamp) ? input.stamp : undefined,
     edits, added, ...flyIn && !nested ? { flyIn } : {}, paint, ...stage.cleanStage(input, scenes), ...start ? { start } : {}, ...input.emptyAll ? { emptyAll: true } : {},
     ...sublevels.length ? { sublevels } : {}, ...episodes.length ? { episodes } : {},
+    // what's hidden in the World editor only (its ids; the game still has them)
+    ...Array.isArray(input.editorHidden) && input.editorHidden.length ? { editorHidden: input.editorHidden.filter(id => typeof id === 'string' && id.length <= 120).slice(0, 5000) } : {},
     // who made it, a line about it and its picture (a custom level's, for Map Teleport's Custom levels page)
     ...!nested && typeof input.author === 'string' && input.author.trim() ? { author: input.author.replace(/[\r\n]+/g, ' ').trim().slice(0, 40) } : {},
     ...!nested && typeof input.description === 'string' && input.description.trim() ? { description: input.description.replace(/[\r\n]+/g, ' ').trim().slice(0, 200) } : {},
@@ -1721,6 +1723,11 @@ function shineAppears(node, added) {
   else if (!added.name) rename(node, SHINE_NAME);
 }
 
+// The pieces an episode's stage has: a piece may be in some episodes only (its episodes: their numbers; none, every one)
+function piecesInEpisode(project, episode) {
+  return (project.pieces || []).filter(piece => !Array.isArray(piece.episodes) || piece.episodes.includes(episode));
+}
+
 function rename(node, bytes) {
   node.nameBytes = bytes;
   delete node.nameKey;
@@ -1954,6 +1961,7 @@ function originalPath(tree, file) {
 }
 
 module.exports = {
+  piecesInEpisode,
   Library, WORLDS, CATEGORIES, SURFACES, GROUND_TYPES, CAMERA_TYPES, CATALOG_VERSION, PROJECT_FORMAT, FLOOR_NORMAL, worldOf, sceneLabel, buildCatalog, loadLevel, cleanProject,
   buildScene, buildCollision, buildModel, buildArchive, stageTable, stageStart, levelSlot, playTexts, setMessages, readTransform, writeTransform, describe, categoryOf, labelOf, humanize, fitManagers,
   paintNpc, parseNpcLook, NPC_TYPES, retexturable, applyRetextures, growCollisionPools, levelBudget, setSun, applyWires, wireCube, resolvePremade, applyMessages, resourcesFor,

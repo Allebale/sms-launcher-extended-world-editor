@@ -597,7 +597,7 @@ function cleanStage(input, scenes) {
     texturePaint[key] = String(id);
   }
   const models = userModels.cleanUserModels(input?.models);
-  const pieces = (Array.isArray(input?.pieces) ? input.pieces : []).slice(0, 4000).flatMap(piece => {
+  const cleanPiece = piece => {
     if (!piece || !Array.isArray(piece.position) || piece.position.length !== 3 || !piece.position.every(v => finite(v))) return [];
     const uid = String(piece.uid || '').slice(0, 80), yaw = finite(piece.yaw, 1e4) ? piece.yaw : 0;
     const label = String(piece.label || '').slice(0, 80);
@@ -617,7 +617,10 @@ function cleanStage(input, scenes) {
     if (!build.KIND[piece.kind]) return [];
     const textures = { top: ID.test(piece.textures?.top) ? piece.textures.top : 'delfino-tiles', side: ID.test(piece.textures?.side) ? piece.textures.side : 'delfino-white-wall' };
     return [{ uid, kind: piece.kind, label, position: [...piece.position], yaw, size: build.cleanSize(piece.kind, piece.size), textures, ground: ID.test(piece.ground) ? piece.ground : null }];
-  });
+  };
+  // each with the episodes it's in, when not every one (their numbers, 0 to 7)
+  const episodesOf = list => Array.isArray(list) ? { episodes: [...new Set(list.filter(n => Number.isInteger(n) && n >= 0 && n < 8))].sort((a, b) => a - b) } : {};
+  const pieces = (Array.isArray(input?.pieces) ? input.pieces : []).slice(0, 4000).flatMap(piece => cleanPiece(piece).map(clean => ({ ...clean, ...episodesOf(piece.episodes) })));
   // Hanging wires Mario can grab: two ends each, in game units
   const wires = (Array.isArray(input?.wires) ? input.wires : []).slice(0, MAX_WIRES).flatMap(wire => {
     const ok = v => Array.isArray(v) && v.length === 3 && v.every(x => finite(x));

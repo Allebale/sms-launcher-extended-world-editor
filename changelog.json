@@ -3,7 +3,9 @@
   "beta": {
     "launcher": [
       "Mods: Extended HUD Control and Yoshi Unlocked by Allebale are on the Mods page.",
-      "Levels: levels made as whole stages with other tools can be on the Levels page too. Each is built from your own game disc, so only its maker's changes are downloaded."
+      "Levels: levels made as whole stages with other tools can be on the Levels page too. Each is built from your own game disc, so only its maker's changes are downloaded.",
+      "World editor: a piece can be left out of some episodes. Select it and untick episodes under In episodes.",
+      "World editor: Hide leaves something out of the editor's view only, and Not shown here, under In this stage, lists what's hidden with a Show button."
     ],
     "game": []
   },

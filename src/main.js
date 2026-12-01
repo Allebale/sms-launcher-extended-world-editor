@@ -1770,7 +1770,8 @@ async function worldPlay(input) {
 // which is each episode's own (the first it has), for the episode select.
 function writeLevelFolder(library, project, slot, dir) {
   const episodes = project.episodes?.length ? project.episodes : [{ name: project.name }];
-  const main = episodes.map((episode, i) => i === 0 ? project : { ...project, edits: episode.edits, added: episode.added, flyIn: episode.flyIn });
+  const piecesOf = i => world.piecesInEpisode(project, i);
+  const main = episodes.map((episode, i) => i === 0 ? { ...project, pieces: piecesOf(0) } : { ...project, edits: episode.edits, added: episode.added, flyIn: episode.flyIn, pieces: piecesOf(i) });
   const sublevels = project.sublevels || [];
   const stages = [...main, ...sublevels];
   if (stages.length > slot.episodes) throw new Error(`A level has room for ${slot.episodes} stages (its episodes and the levels its stage exits lead to), not ${stages.length}.`);

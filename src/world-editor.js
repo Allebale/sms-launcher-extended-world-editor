@@ -148,7 +148,7 @@ async function openPlainLevel() {
 function normalizeProject(saved, scene) {
   return {
     ...newProject(scene), ...saved, base: scene, edits: { ...saved.edits }, added: [...(saved.added || [])], paint: { ...saved.paint },
-    pieces: (saved.pieces || []).map(piece => ({ ...piece })), texturePaint: { ...saved.texturePaint }, blank: Boolean(saved.blank || saved.plain), plain: Boolean(saved.plain),
+    pieces: (saved.pieces || []).map(piece => ({ ...piece })), editorHidden: [...(saved.editorHidden || [])], texturePaint: { ...saved.texturePaint }, blank: Boolean(saved.blank || saved.plain), plain: Boolean(saved.plain),
     textures: (saved.textures || []).flatMap(({ png, ...texture }) => {
       if (png) texturePngs.set(texture.id, png);
       return texturePngs.has(texture.id) ? [texture] : [];
@@ -283,6 +283,8 @@ function newEpisode() {
     // a copy of this one's objects, the added ones with new ids
     const copy = { name: `Episode ${project.episodes.length + 1}`, edits: JSON.parse(JSON.stringify(project.edits)), added: project.added.map(a => { const { shine, ...rest } = JSON.parse(JSON.stringify(a)); return { ...rest, uid: uid() }; }), ...project.flyIn ? { flyIn: JSON.parse(JSON.stringify(project.flyIn)) } : {} };
     project.episodes.push(copy);
+    // the copy has this episode's pieces too
+    for (const piece of project.pieces) if (Array.isArray(piece.episodes) && piece.episodes.includes(from)) piece.episodes.push(project.episodes.length - 1);
     project.episodes[from] = { name: project.episodes[from].name, ...Number.isInteger(project.episodes[from].shine) ? { shine: project.episodes[from].shine } : {} };
     project.episode = from;
     switchEpisode(project.episodes.length - 1);
@@ -297,6 +299,15 @@ function removeEpisode() {
     const to = at === 0 ? 1 : at - 1;
     switchEpisode(to);
     project.episodes.splice(at, 1);
+    // pieces' episode numbers after it move down one; a piece in that episode only is then in none
+    for (const piece of project.pieces) if (Array.isArray(piece.episodes)) piece.episodes = piece.episodes.filter(i => i !== at).map(i => i > at ? i - 1 : i);
+    // down to one episode: a piece that was only in the removed one goes with it
+    if (project.episodes.length === 1) project.pieces = project.pieces.flatMap(piece => {
+      if (!Array.isArray(piece.episodes)) return [piece];
+      if (!piece.episodes.length) return [];
+      const { episodes, ...rest } = piece;
+      return [rest];
+    });
     project.episode = to > at ? to - 1 : to;
     if (project.episodes.length === 1) { delete project.episodes; project.episode = 0; }
     selected = null; group = [];
@@ -514,6 +525,15 @@ function objects() {
   return out;
 }
 
+// Pieces may be in some episodes only (piece.episodes: their numbers; none: every episode), and anything
+// may be hidden in the editor only (project.editorHidden: ids; the game still has it).
+const inEpisode = (piece, i = currentEpisode()) => !Array.isArray(piece.episodes) || piece.episodes.includes(i);
+const hiddenIds = () => new Set(project.editorHidden || []);
+function shownInEditor(object) {
+  if (hiddenIds().has(object.id)) return false;
+  return !object.piece || inEpisode(object.piece);
+}
+
 // Built and copied pieces show up like objects: selectable, movable, turnable.
 const paletteById = id => levels.palette.find(entry => entry.id === id) || userPalette.find(entry => entry.id === id) || null;
 const paletteIn = group => [...levels.palette, ...userPalette].filter(entry => entry.group === group);
@@ -668,8 +688,9 @@ function withModMarker(object) {
 
 function syncScene() {
   if (!view || !level) return;
-  view.syncObjects(objects().map(withModMarker), selected, group);
-  view.setStage(project, texturePaintVersion);
+  view.syncObjects(objects().filter(shownInEditor).map(withModMarker), selected, group);
+  const hidden = hiddenIds();
+  view.setStage({ ...project, pieces: project.pieces.filter(piece => inEpisode(piece) && !hidden.has(piece.uid)) }, texturePaintVersion);
 }
 
 let uidCounter = 0;
@@ -1243,11 +1264,12 @@ function copiedItem(box) {
 function renderOutline() {
   if (!level) return;
   const list = $('world-outline');
-  const all = objects().filter(object => object.transform);
+  const every = objects().filter(object => object.transform), all = every.filter(shownInEditor);
   $('world-outline-count').textContent = `${all.length} objects`;
   const text = $('world-outline-search').value.trim().toLowerCase();
   const shown = all.filter(object => !text || `${object.label} ${object.type} ${object.name}`.toLowerCase().includes(text)).slice(0, 400);
   const fragment = document.createDocumentFragment();
+  renderHidden(every.filter(object => !shownInEditor(object)));
   for (const object of shown) {
     const row = document.createElement('button');
     row.className = 'world-outline-row';
@@ -1262,6 +1284,74 @@ function renderOutline() {
   list.replaceChildren(fragment);
 }
 $('world-outline-search').addEventListener('input', renderOutline);
+
+// What the 3D view leaves out: hidden in the editor (Show brings it back), and pieces in other episodes only
+function renderHidden(list) {
+  const box = $('world-hidden');
+  box.hidden = !list.length;
+  $('world-hidden-count').textContent = `${list.length}`;
+  const hidden = hiddenIds(), rows = $('world-hidden-list'), fragment = document.createDocumentFragment();
+  for (const object of list) {
+    const row = document.createElement('div');
+    row.className = 'world-hidden-row';
+    row.innerHTML = '<button class="world-outline-row"><span class="world-item-dot"></span><span></span><small></small></button>';
+    const pick = row.querySelector('button');
+    pick.classList.toggle('active', object.id === selected);
+    pick.querySelector('.world-item-dot').style.background = categoryColor(object.category);
+    pick.querySelector('span:nth-child(2)').textContent = object.label;
+    const elsewhere = object.piece && !inEpisode(object.piece);
+    pick.querySelector('small').textContent = elsewhere ? `episode ${object.piece.episodes.map(i => i + 1).join(', ') || 'none'}` : 'hidden';
+    pick.title = elsewhere ? 'Only in other episodes: select it to choose its episodes' : 'Hidden in the editor only: the game still has it';
+    pick.addEventListener('click', () => select(object.id));
+    if (hidden.has(object.id)) {
+      const show = document.createElement('button');
+      show.className = 'subtle world-hidden-show';
+      show.textContent = 'Show';
+      show.addEventListener('click', () => setHidden([object.id], false));
+      row.append(show);
+    }
+    fragment.append(row);
+  }
+  rows.replaceChildren(fragment);
+  $('world-hidden-all').hidden = !list.some(object => hidden.has(object.id));
+}
+// Hiding is part of the level file (so it stays hidden next time) but not of the game's stage, and not undoable
+function setHidden(ids, hide) {
+  const set = hiddenIds();
+  for (const id of ids) hide ? set.add(id) : set.delete(id);
+  project.editorHidden = [...set];
+  dirty = true;
+  if (hide && ids.includes(selected)) { selected = null; group = []; }
+  syncScene(); renderOutline(); renderInspector(); syncButtons();
+}
+$('world-hidden-all').addEventListener('click', () => setHidden([...hiddenIds()], false));
+$('world-hide').addEventListener('click', () => { if (selected) setHidden([selected, ...group], true); });
+
+// The episodes a piece is in (with more than one episode): a box each
+function renderPieceEpisodes(object) {
+  const row = $('world-piece-episodes'), piece = object?.piece;
+  row.hidden = !piece || episodeCount() < 2;
+  if (row.hidden) return;
+  const names = project.episodes.map(e => e.name), boxes = $('world-piece-episodes-list');
+  boxes.replaceChildren(...names.map((name, i) => {
+    const label = document.createElement('label');
+    label.className = 'world-check';
+    label.innerHTML = '<input type="checkbox"><span></span>';
+    const box = label.querySelector('input');
+    box.checked = inEpisode(piece, i);
+    label.querySelector('span').textContent = `${i + 1}. ${name}`;
+    box.addEventListener('change', () => change('Choose its episodes', () => {
+      for (const id of [object.id, ...group]) {
+        const p = project.pieces.find(x => x.uid === id);
+        if (!p) continue;
+        const now = new Set(Array.isArray(p.episodes) ? p.episodes : names.map((_, k) => k));
+        box.checked ? now.add(i) : now.delete(i);
+        if (now.size === names.length) delete p.episodes; else p.episodes = [...now].sort((a, b) => a - b);
+      }
+    }));
+    return label;
+  }));
+}
 
 function select(id, keepGroup = false) {
   if (!keepGroup) group = [];
@@ -1330,6 +1420,9 @@ function renderInspector() {
   $('world-reset').disabled = Boolean(object.added) || !object.edited;
   // Pieces turn about the vertical only; built ones have a size and textures instead of a scale.
   renderRetextures(object);
+  renderPieceEpisodes(object);
+  $('world-hide').textContent = hiddenIds().has(object.id) ? 'Hidden' : 'Hide';
+  $('world-hide').disabled = hiddenIds().has(object.id);
   const built = object.piece && !MODEL_PIECES.has(object.piece.kind), own = object.piece?.kind === 'model';
   $('world-scale-row').hidden = Boolean(object.piece) && !own;
   // A name of its own (added objects): what a mod finds it by, and what its editor model shows
@@ -1545,7 +1638,7 @@ function paste(offset = 200) {
                                                : { added: { ...entry.added, transform: { ...entry.added.transform, position: [entry.added.transform.position[0] + offset, ...entry.added.transform.position.slice(1)] } } });
 }
 function selectAll() {
-  const all = objects().filter(object => object.transform && !isStart(object)).map(object => object.id);
+  const all = objects().filter(object => object.transform && !isStart(object) && shownInEditor(object)).map(object => object.id);
   if (!all.length) return;
   selected = all[0], group = all.slice(1);
   syncHelp(), syncScene(), renderOutline(), renderInspector();

@@ -1251,6 +1251,12 @@ small.renderer-warning { color: #a8481a; }
 .world-outline-head { display: flex; align-items: baseline; justify-content: space-between; }
 .world-outline-head small { color: #849297; font-size: 11px; }
 .world-outline { flex: 1; min-height: 120px; overflow: auto; }
+.world-hidden { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #dde6e8; padding-top: 8px; }
+.world-hidden-list { max-height: 160px; overflow: auto; }
+.world-hidden-row { display: flex; align-items: center; gap: 4px; }
+.world-hidden-row .world-outline-row { flex: 1; min-width: 0; }
+.world-hidden-show { padding: 2px 8px; font-size: 10px; }
+.world-piece-episodes { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
 .world-outline-row { display: flex; align-items: center; gap: 7px; width: 100%; padding: 4px 6px; border-radius: 6px; background: transparent; color: #2f4a50; font-size: 11px; font-weight: 600; text-align: left; }
 .world-outline-row span:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 .world-outline-row small { color: #c08a1e; font-size: 9px; text-transform: uppercase; }

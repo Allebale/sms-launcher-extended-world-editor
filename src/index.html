@@ -269,6 +269,10 @@
                 <label class="world-texture-pick"><img id="world-piece-top-swatch" alt=""><span>Top</span><select id="world-piece-top" aria-label="Texture on top"></select></label>
                 <label class="world-texture-pick"><img id="world-piece-side-swatch" alt=""><span>Sides</span><select id="world-piece-side" aria-label="Texture on the sides"></select></label>
               </div>
+              <div id="world-piece-episodes" class="world-piece-episodes" hidden title="The episodes it's in: in the others the stage doesn't have it at all, not even its ground">
+                <h3>In episodes</h3>
+                <div id="world-piece-episodes-list"></div>
+              </div>
               <div id="world-model-fields" class="world-model-fields" hidden>
                 <label class="world-check"><input id="world-model-solid" type="checkbox"><span>Solid: Mario stands on it and bumps into it</span></label>
                 <label class="world-field"><span>Footsteps</span><select id="world-model-ground"></select></label>
@@ -281,13 +285,19 @@
                 <p class="helper">Give its textures your own pictures. Everything in this level that uses the same model changes too, such as every Pianta of that kind. Save a texture first to paint over it, so your picture lines up.</p>
                 <div id="world-retexture-list" class="world-retexture-list"></div>
               </div>
-              <div class="world-actions"><button id="world-focus" class="subtle" title="Look at it (F)">Look at</button><button id="world-drop" class="subtle" title="Put it on the ground below">Drop to ground</button><button id="world-duplicate" class="subtle" title="Duplicate (Ctrl+D)">Duplicate</button><button id="world-reset" class="subtle" title="Put it back where the game had it">Reset</button><button id="world-episode-own" class="subtle" title="The episode select shows this episode as done once this Shine is got" hidden>Make it this episode's Shine</button><button id="world-delete" class="subtle danger" title="Delete (Del); Ctrl+A selects everything, Ctrl+C copies, Ctrl+X cuts, Ctrl+V pastes">Delete</button></div>
+              <div class="world-actions"><button id="world-focus" class="subtle" title="Look at it (F)">Look at</button><button id="world-drop" class="subtle" title="Put it on the ground below">Drop to ground</button><button id="world-duplicate" class="subtle" title="Duplicate (Ctrl+D)">Duplicate</button><button id="world-reset" class="subtle" title="Put it back where the game had it">Reset</button><button id="world-hide" class="subtle" title="Hide it here in the editor only: the game still has it. Hidden things are listed under In this stage">Hide</button><button id="world-episode-own" class="subtle" title="The episode select shows this episode as done once this Shine is got" hidden>Make it this episode's Shine</button><button id="world-delete" class="subtle danger" title="Delete (Del); Ctrl+A selects everything, Ctrl+C copies, Ctrl+X cuts, Ctrl+V pastes">Delete</button></div>
             </div>
           </div>
           <div class="world-panel world-outline-panel">
             <div class="world-outline-head"><h2>In this stage</h2><small id="world-outline-count"></small></div>
             <input id="world-outline-search" class="world-search" type="search" placeholder="Find in this stage" spellcheck="false" aria-label="Find an object in this stage">
             <div id="world-outline" class="world-outline"></div>
+            <div id="world-hidden" class="world-hidden" hidden>
+              <div class="world-outline-head"><h3>Not shown here</h3><small id="world-hidden-count"></small></div>
+              <p class="helper">Hidden in the editor, or pieces in other episodes only. The game still has what's hidden.</p>
+              <div id="world-hidden-list" class="world-hidden-list"></div>
+              <button id="world-hidden-all" class="subtle">Show all hidden</button>
+            </div>
           </div>
           <div id="world-level-panel" class="world-panel world-level-panel">
             <div class="world-episodes">
@@ -308,7 +318,7 @@
             </div>
             <div id="world-episodes" class="world-episodes">
               <h3>Episode</h3>
-              <p class="helper">Every episode shares the map you build, and has its own name and objects: its own Shine, enemies, people and Mario's start. A custom level's episode select offers them in order, each once the Shine of the one before is got.</p>
+              <p class="helper">Every episode shares the map you build (a piece can be left out of some: select it, In episodes), and has its own name and objects: its own Shine, enemies, people and Mario's start. A custom level's episode select offers them in order, each once the Shine of the one before is got.</p>
               <label class="world-field"><span>Name</span><input id="world-episode-name" type="text" maxlength="60" spellcheck="false"></label>
               <label class="world-field" title="The Shine the episode select shows as got or not for this episode"><span>Its Shine</span><select id="world-episode-shine"></select></label>
               <div class="world-row">
