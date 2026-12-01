@@ -184,6 +184,9 @@ function cleanUserModels(input) {
     const parts = model.parts.map(part => part && ['png', 'position', 'normal', 'uv', 'color', 'index'].every(k => typeof part[k] === 'string')
       ? { png: part.png, cutout: Boolean(part.cutout), ...(part.unlit ? { unlit: true } : {}), wrap: wrapOk(part.wrap) ? part.wrap.slice() : [1, 1], position: part.position, normal: part.normal, uv: part.uv, color: part.color, index: part.index } : null);
     if (parts.some(p => !p)) continue;
+    // a part with no triangles left has a material and no shape, which crashes the game as the stage loads
+    for (let i = parts.length - 1; i >= 0; i--) if (Buffer.from(parts[i].index, 'base64').length < 12) parts.splice(i, 1);
+    if (!parts.length) continue;
     const triangles = parts.reduce((n, p) => n + Buffer.from(p.index, 'base64').length / 12, 0);
     if (!(triangles > 0) || triangles > MAX_TRIANGLES) continue;
     seen.add(model.id);
