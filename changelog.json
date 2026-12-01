@@ -1,15 +1,25 @@
 {
   "_instructions": "Players see this file in the launcher. Add each player-visible change here in the same commit: launcher changes to beta.launcher, game changes Beta now builds to beta.game. Releases move beta into a new entry (npm run update:game does it). One plain sentence for players per line, no commit hashes or PR numbers. See AGENTS.md.",
   "beta": {
-    "launcher": [
-      "Mods: Extended HUD Control and Yoshi Unlocked by Allebale are on the Mods page.",
-      "Levels: levels made as whole stages with other tools can be on the Levels page too. Each is built from your own game disc, so only its maker's changes are downloaded.",
-      "World editor: a piece can be left out of some episodes. Select it and untick episodes under In episodes.",
-      "World editor: Hide leaves something out of the editor's view only, and Not shown here, under In this stage, lists what's hidden with a Show button."
-    ],
+    "launcher": [],
     "game": []
   },
   "releases": [
+    {
+      "version": "1.4.2",
+      "date": "2026-12-01",
+      "launcher": [
+        "Mods: Extended HUD Control and Yoshi Unlocked by Allebale are on the Mods page.",
+        "Levels: levels made as whole stages with other tools can be on the Levels page too. Each is built from your own game disc, so only its maker's changes are downloaded.",
+        "World editor: a piece can be left out of some episodes. Select it and untick episodes under In episodes.",
+        "World editor: Hide leaves something out of the editor's view only, and Not shown here, under In this stage, lists what's hidden with a Show button."
+      ],
+      "game": {
+        "version": "2026.11.28.1",
+        "commit": "247011d92ca46f75a5bfd5951e69674b4fd86b14",
+        "changes": []
+      }
+    },
     {
       "version": "1.4.1",
       "date": "2026-11-28",
