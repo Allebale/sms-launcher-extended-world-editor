@@ -595,7 +595,7 @@ async function refreshBudget() {
   if (!project) return;
   const run = ++budgetRun;
   let budget;
-  try { budget = await window.sms.worldBudget(fullProject()); } catch (error) { budget = { error: error.message || String(error) }; }
+  try { budget = await window.sms.worldBudget(fullProject(), currentEpisode()); } catch (error) { budget = { error: error.message || String(error) }; }
   if (run === budgetRun) renderBudget(budget);
 }
 function renderBudget(budget) {
@@ -619,7 +619,7 @@ function renderBudget(budget) {
   const corners = m => Math.max(m.positions, m.normals, m.colors, m.uvs);
   const detail = m => `Positions ${m.positions.toLocaleString()} · normals ${m.normals.toLocaleString()} · colours ${m.colors.toLocaleString()} · texture coordinates ${m.uvs.toLocaleString()}`;
   if (budget.model) row('Stage model corners', corners(budget.model), detail(budget.model));
-  if (budget.ground !== undefined) row('Ground corners', budget.ground || 0, '', budget.groundLimit || 32767);
+  if (budget.ground !== undefined) row('Stage model ground corners', budget.ground || 0, '', budget.groundLimit || 32767);
   for (const own of budget.separate || []) {
     row(`${own.label} (own file, drawn)`, corners(own), detail(own));
     if (own.ground) row(`${own.label} (own file, ground)`, own.ground, '', budget.groundLimit || 32767);
