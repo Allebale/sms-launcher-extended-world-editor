@@ -106,6 +106,9 @@ async function openLevel(scene, saved = null, part = false) {
     texturePngs.clear();
     modelData.clear();
     project = saved ? normalizeProject(saved, scene) : newProject(scene);
+    // a stage emptied of all its objects (a plain level's sublevel): none of them shown or exported, as a
+    // new plain level does (the export's emptyAll leaves some kinds, Bianco Hills' poles and palms)
+    if (project.emptyAll) for (const object of level.objects) if (object.transform && object.type !== 'Mario' && !project.edits[object.id]) project.edits[object.id] = { removed: true };
     undoStack = []; redoStack = []; dirty = false; selected = null;
     $('world-level').value = project.plain ? PLAIN : scene;
     $('world-name').value = project.name;
