@@ -1638,6 +1638,9 @@ async function worldOpen(file) {
 async function worldPremade(input) {
   // its own levels too
   if (Array.isArray(input?.sublevels)) input = { ...input, sublevels: await Promise.all(input.sublevels.map(sub => worldPremade(sub))) };
+  // its episodes' too
+  if (Array.isArray(input?.episodes) && input.episodes.some(e => Array.isArray(e?.added) && !e.added.every(entry => entry?.source?.scene && (entry.label || entry.model))))
+    input = { ...input, episodes: await Promise.all(input.episodes.map(async e => Array.isArray(e?.added) ? { ...e, added: (await worldPremade({ added: e.added })).added } : e)) };
   if (!Array.isArray(input?.added) || input.added.every(entry => entry?.source?.scene && (entry.label || entry.model))) return input;
   const resolved = world.resolvePremade(await worldCatalog(), input);
   if (resolved.unresolved) log(`World editor: this level places things this disc doesn't have, left out: ${resolved.unresolved.join(', ')}.`);
