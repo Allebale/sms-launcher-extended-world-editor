@@ -941,17 +941,19 @@ const MAPOBJ_EXTRA = { eggyoshi: ['mapobj/eggyoshi_fukidashi'], eggyoshievent: [
 // And by their type: a nozzle box (named for the nozzle in it) loads its box by name, "nozzlebox" with its
 // see-through and broken models, its animation and its material table (TNozzleBox, TMapObjBase::initMActor);
 // without them the stage stops as it loads.
-const TYPE_EXTRA = { NozzleBox: ['mapobj/nozzlebox'] };
+// The surfing Bloopers share one model the manager loads by name, "surfgeso" with its animations (TMapObjManager,
+// TSurfGesoObj::initMapObj); their table names no model of their own, so without these the stage stops as it loads.
+const TYPE_EXTRA = { NozzleBox: ['mapobj/nozzlebox'], SurfGesoRed: ['mapobj/surfgeso'], SurfGesoYellow: ['mapobj/surfgeso'], SurfGesoGreen: ['mapobj/surfgeso'] };
 
 // Files a placed object needs from the stage it came from: its model and
 // everything named like it (animations, collision), or its whole folder.
 function resourcesFor(files, modelFile, described) {
-  if (!modelFile) return [];
   const { info, variant } = described;
+  if (!modelFile && !TYPE_EXTRA[described.type]) return [];
   const out = new Set();
   if (info.family === 'mapobj' || info.family === 'static') {
     const entry = (info.family === 'mapobj' ? DATA.mapobj : DATA.static)[variant.toLowerCase()] || {};
-    for (const file of [].concat(entry.m || [], entry.c || [], entry.a || [], modelFile)) if (files.has(file)) out.add(file);
+    for (const file of [].concat(entry.m || [], entry.c || [], entry.a || [], modelFile || [])) if (files.has(file)) out.add(file);
     // Files named after its model too: its animations, and parts' collision
     // the object loads by name (a tree's leaves, "palmnormalleaf01.col").
     const stems = [...out].map(file => file.replace(/\.[^./]+$/, '')).concat(MAPOBJ_EXTRA[variant.toLowerCase()] || [], TYPE_EXTRA[described.type] || []);
