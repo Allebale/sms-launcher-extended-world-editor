@@ -1219,8 +1219,10 @@ function cleanProject(input, scenes, nested = false) {
   // Its episodes (a custom level's): one map, each with a name and objects of its own. The first is
   // the level's own objects above; each after it keeps its own edits and added objects.
   const episodeName = (value, n) => String(value ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, 60) || `Episode ${n}`;
-  const episodes = nested || !Array.isArray(input.episodes) ? [] : input.episodes.slice(0, EPISODES_MAX).map((episode, i) =>
-    ({ name: episodeName(episode?.name, i + 1), ...i === 0 ? {} : objectsOf(episode || {}),
+  // A sublevel's episodes too (the level's, by number: what it has in each of them); one with no objects of its
+  // own has the first one's
+  const episodes = !Array.isArray(input.episodes) ? [] : input.episodes.slice(0, EPISODES_MAX).map((episode, i) =>
+    ({ name: episodeName(episode?.name, i + 1), ...i === 0 || (nested && !episode?.added && !episode?.edits) ? {} : objectsOf(episode || {}),
       // the Shine that is its own (its number), which the episode select shows as got or not
       ...Number.isInteger(episode?.shine) && episode.shine >= 0 && episode.shine < 120 ? { shine: episode.shine } : {} }));
   const paint = {};

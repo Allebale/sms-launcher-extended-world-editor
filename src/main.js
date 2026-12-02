@@ -1772,11 +1772,22 @@ function writeLevelFolder(library, project, slot, dir) {
   const episodes = project.episodes?.length ? project.episodes : [{ name: project.name }];
   const piecesOf = i => world.piecesInEpisode(project, i);
   const main = episodes.map((episode, i) => i === 0 ? { ...project, pieces: piecesOf(0) } : { ...project, edits: episode.edits, added: episode.added, flyIn: episode.flyIn, pieces: piecesOf(i) });
+  // A sublevel as each episode has it: its objects and pieces in that episode (one with none of its own has the
+  // first's); episodes that have it the same share one stage
   const sublevels = project.sublevels || [];
-  const stages = [...main, ...sublevels];
+  const variantOf = (sub, k) => { const { episodes: subEpisodes, ...rest } = sub, e = subEpisodes?.[k];
+    return k > 0 && e && (e.added || e.edits) ? { ...rest, edits: e.edits || {}, added: e.added || [], pieces: world.piecesInEpisode(sub, k) } : { ...rest, pieces: world.piecesInEpisode(sub, 0) }; };
+  const subStages = [], subStageOf = sublevels.map(() => []), usedBy = [];
+  sublevels.forEach((sub, s) => { const seen = new Map();
+    episodes.forEach((_, k) => { const v = variantOf(sub, k), key = JSON.stringify([v.edits, v.added, v.pieces.map(p => p.uid)]);
+      if (!seen.has(key)) { seen.set(key, main.length + subStages.length); subStages.push(v); usedBy.push([]); }
+      subStageOf[s][k] = seen.get(key); usedBy[seen.get(key) - main.length].push(k); }); });
+  const stages = [...main, ...subStages];
   if (stages.length > slot.episodes) throw new Error(`A level has room for ${slot.episodes} stages (its episodes and the levels its stage exits lead to), not ${stages.length}.`);
-  // the main stage's exits lead to its first episode (the game takes Mario back to the one he came from)
-  const exits = Object.fromEntries([[project.base, { area: slot.area, episode: 0 }], ...sublevels.map((sub, i) => [sub.base, { area: slot.area, episode: main.length + i }])]);
+  // each stage's exits: an episode's lead to its own copy of each sublevel; a sublevel's lead back to the episode
+  // that has it (one shared by several: to the first, and the game takes Mario back to the one he came from)
+  const exitsFor = s => { const k = s < main.length ? s : usedBy[s - main.length].length === 1 ? usedBy[s - main.length][0] : 0, kk = s < main.length ? s : usedBy[s - main.length][0];
+    return Object.fromEntries([[project.base, { area: slot.area, episode: k }], ...sublevels.map((sub, i) => [sub.base, { area: slot.area, episode: subStageOf[i][kk] }])]); };
   // each Shine its number as the editor gave it (kept from export to export), or the first free one
   // where it has none or another stage's has it (a sublevel's, edited in a file of its own)
   const used = new Set();
@@ -1786,7 +1797,7 @@ function writeLevelFolder(library, project, slot, dir) {
     return null;
   }));
   let free = 0;
-  const numbered = stages.map((stage, s) => ({ ...stage, levelExits: exits, levelFlyIn: s < main.length ? 'fly' : 'none', added: (stage.added || []).map((added, a) => {
+  const numbered = stages.map((stage, s) => ({ ...stage, levelExits: exitsFor(s), levelFlyIn: s < main.length ? 'fly' : 'none', added: (stage.added || []).map((added, a) => {
     if (added.type !== 'Shine') return added;
     let shine = stageShines[s][a];
     if (shine === null) {

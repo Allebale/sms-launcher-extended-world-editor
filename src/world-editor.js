@@ -188,7 +188,8 @@ function wholeProject() {
 function renderParts() {
   const subs = parentLevel ? parentLevel.project.sublevels : project?.sublevels || [];
   $('world-part-row').hidden = !subs.length;
-  $('world-episode-row').hidden = Boolean(parentLevel);
+  // (a part: the level's episodes, to edit what it has in each)
+  $('world-episode-row').hidden = parentLevel ? !(parentLevel.project.episodes?.length > 1) : false;
   $('world-episodes').hidden = Boolean(parentLevel);
   $('world-level-panel').hidden = Boolean(parentLevel); // (the level's, not a part's)
   if (!subs.length) return;
@@ -206,6 +207,14 @@ async function switchPart(index) {
   parentLevel = index < 0 ? null : { project: whole, index, file };
   if (!await openLevel(target.base, target, true)) { parentLevel = before; renderParts(); return; }
   if (!parentLevel) project.file = file;
+  // a part of a level with episodes: the level's episodes (by name), shown in the one the level was in
+  if (parentLevel && parentLevel.project.episodes?.length > 1) {
+    const names = parentLevel.project.episodes.map(e => e.name);
+    project.episodes = names.map((name, i) => ({ ...(project.episodes?.[i] || {}), name }));
+    const at = Math.min(Number(parentLevel.project.playEpisode) || 0, names.length - 1);
+    if (at) switchEpisode(at);
+    renderEpisodes(); syncScene(); renderOutline(); renderInspector(); scheduleBudget();
+  }
   dirty = wasDirty;
   syncButtons();
 }
@@ -221,10 +230,12 @@ function withEpisodesInPlace(p) {
   const { episode = 0, ...rest } = p;
   if (!rest.episodes?.length) return rest;
   const objectsOf = i => i === episode ? { edits: rest.edits, added: rest.added, flyIn: rest.flyIn } : { edits: rest.episodes[i].edits || {}, added: rest.episodes[i].added || [], flyIn: rest.episodes[i].flyIn };
+  // (a part's episode it has nothing of its own in: none saved, it has the first's)
+  const own = i => i === episode || rest.episodes[i].added || rest.episodes[i].edits;
   const first = objectsOf(0);
   return {
     ...rest, edits: first.edits, added: first.added, flyIn: first.flyIn, playEpisode: episode,
-    episodes: rest.episodes.map((e, i) => ({ name: e.name, ...Number.isInteger(e.shine) ? { shine: e.shine } : {}, ...i === 0 ? {} : objectsOf(i) })),
+    episodes: rest.episodes.map((e, i) => ({ name: e.name, ...Number.isInteger(e.shine) ? { shine: e.shine } : {}, ...i === 0 || !own(i) ? {} : objectsOf(i) })),
   };
 }
 // Every Shine of the level its own number (0..119), kept once given (saved with the level), so a
@@ -252,7 +263,9 @@ function switchEpisode(to) {
   const from = currentEpisode();
   if (to === from || !project.episodes?.[to]) return;
   project.episodes[from] = { ...project.episodes[from], edits: project.edits, added: project.added, flyIn: project.flyIn };
-  const next = project.episodes[to];
+  let next = project.episodes[to];
+  // a part's episode with nothing of its own yet: the first episode's to start from
+  if (parentLevel && !next.added && !next.edits) { const first = project.episodes[0]; next = { ...next, edits: JSON.parse(JSON.stringify(first.edits || {})), added: JSON.parse(JSON.stringify(first.added || [])) }; }
   project.edits = next.edits || {};
   project.added = next.added || [];
   project.flyIn = next.flyIn;
@@ -263,7 +276,8 @@ function renderEpisodes() {
   const select = $('world-episode');
   if (!project) return;
   const names = project.episodes?.length ? project.episodes.map(e => e.name) : [project.name];
-  select.replaceChildren(...names.map((name, i) => new Option(`${i + 1}. ${name}`, String(i))), new Option('+ New episode', 'new'));
+  // (a part: the level's episodes only, made and named on the level)
+  select.replaceChildren(...names.map((name, i) => new Option(`${i + 1}. ${name}`, String(i))), ...parentLevel ? [] : [new Option('+ New episode', 'new')]);
   select.value = String(currentEpisode());
   $('world-episode-name').value = names[currentEpisode()];
   // its own Shine: the one named, else its first
@@ -353,8 +367,8 @@ function chooseEpisodeShine(shine) {
 function syncEpisodeOwn() {
   const object = selected && objectById(selected), button = $('world-episode-own');
   const added = object?.added && object.type === 'Shine' ? project.added.find(a => a.uid === object.id) : null;
-  button.hidden = !added;
-  if (!added) return;
+  button.hidden = !added || Boolean(parentLevel); // (the level's episodes' Shines, not a part's)
+  if (!added || parentLevel) return;
   numberShines();
   const chosen = project.episodes?.[currentEpisode()]?.shine, first = project.added.find(a => a.type === 'Shine');
   const isOwn = Number.isInteger(chosen) && project.added.some(a => a.type === 'Shine' && a.shine === chosen) ? chosen === added.shine : first === added;

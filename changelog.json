@@ -11,7 +11,8 @@
       "launcher": [
         "World editor: the budget counts the episode shown, so pieces kept for another episode no longer fill it or make it say the stage model is too big, and the stage model's own ground is named as such.",
         "World editor: a new ground type, Snowy slopes: soft snow footsteps, and Mario slides down slopes steeper than 30 degrees.",
-        "World editor: a plain level's sublevels no longer show or keep the objects of the stage they were made on, like Bianco Hills' poles and palm trees."
+        "World editor: a plain level's sublevels no longer show or keep the objects of the stage they were made on, like Bianco Hills' poles and palm trees.",
+        "World editor: a level's sublevels follow its episodes. Pick the episode while editing a sublevel to give it different objects, Shines and pieces in each episode, and Mario finds that episode's version when he goes in."
       ],
       "game": {
         "version": "2026.11.28.1",
