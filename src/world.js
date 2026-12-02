@@ -128,6 +128,7 @@ const SURFACES = [
   { id: 'metal', label: 'Metal', detail: 'Ordinary ground with metal footsteps.', color: '#8ea1ad', type: 0x0000, sound: 0x0d },
   { id: 'sand', label: 'Sand', detail: 'Leaves footprints; Mario sinks in for a moment after a big fall.', color: '#ecd27c', type: 0x0701, sound: 0x05 },
   { id: 'snow', label: 'Snow', detail: 'Ordinary ground with soft, crunchy footsteps (sand\'s, without its footprints).', color: '#f2f6fb', type: 0x0000, sound: 0x05 },
+  { id: 'snowslope', label: 'Snowy slopes', detail: 'Snow\'s soft footsteps; Mario slides down slopes steeper than 30 degrees, like a snowy hill.', color: '#e4eef8', type: 0x0002, sound: 0x05 },
   { id: 'wet', label: 'Wet ground', detail: 'Splashy footsteps and ripples, slippery on slopes.', color: '#43aecb', type: 0x0004, sound: 0x00 },
   { id: 'slippery', label: 'Slippery', detail: 'Mario always slides and can\'t grab ledges.', color: '#bfe8f7', type: 0x0001, sound: 0x02 },
   { id: 'ice', label: 'Ice', detail: 'Never slips on its own. With Christmas Additions, in a level with an object named Icy ground, Mario glides on it.', color: '#d9f3ff', type: 0x0003, sound: 0x02 },
