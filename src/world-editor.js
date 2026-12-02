@@ -247,6 +247,9 @@ function numberShines() {
   const lists = project.episodes?.length ? project.episodes.map((e, i) => i === currentEpisode() ? project.added : (e.added || [])) : [project.added];
   const shines = lists.flat().filter(a => a.type === 'Shine');
   const used = new Set(), redo = [];
+  // (in a part: the numbers the rest of the level has are taken)
+  if (parentLevel) { const whole = parentLevel.project, rest = [whole.added || [], ...(whole.episodes || []).map(e => e.added || []), ...(whole.sublevels || []).filter((_, i) => i !== parentLevel.index).flatMap(sub => [sub.added || [], ...(sub.episodes || []).map(e => e.added || [])])];
+    for (const a of rest.flat()) if (a.type === 'Shine' && Number.isInteger(a.shine)) used.add(a.shine); }
   for (const a of shines) {
     if (Number.isInteger(a.shine) && a.shine >= 0 && a.shine < 120 && !used.has(a.shine)) used.add(a.shine);
     else redo.push(a);
@@ -359,19 +362,22 @@ $('world-episode-shine').addEventListener('change', event => {
 });
 function chooseEpisodeShine(shine) {
   change('Choose the episode\'s Shine', () => {
-    if (!project.episodes?.length) project.episodes = [{ name: project.name }];
-    project.episodes[currentEpisode()].shine = shine;
+    if (!parentLevel && !project.episodes?.length) project.episodes = [{ name: project.name }];
+    // (in a part: the level's episode's, a Shine of this part)
+    const eps = parentLevel ? parentLevel.project.episodes : project.episodes;
+    if (eps?.[currentEpisode()]) eps[currentEpisode()].shine = shine;
   });
 }
 // a Shine selected in the stage: made the episode's own from its inspector
 function syncEpisodeOwn() {
   const object = selected && objectById(selected), button = $('world-episode-own');
   const added = object?.added && object.type === 'Shine' ? project.added.find(a => a.uid === object.id) : null;
-  button.hidden = !added || Boolean(parentLevel); // (the level's episodes' Shines, not a part's)
-  if (!added || parentLevel) return;
+  // (in a part: a Shine of it can be the level's episode's own, Allebale)
+  button.hidden = !added || (parentLevel && !(parentLevel.project.episodes?.length > 1));
+  if (button.hidden) return;
   numberShines();
-  const chosen = project.episodes?.[currentEpisode()]?.shine, first = project.added.find(a => a.type === 'Shine');
-  const isOwn = Number.isInteger(chosen) && project.added.some(a => a.type === 'Shine' && a.shine === chosen) ? chosen === added.shine : first === added;
+  const chosen = (parentLevel ? parentLevel.project.episodes : project.episodes)?.[currentEpisode()]?.shine, first = project.added.find(a => a.type === 'Shine');
+  const isOwn = parentLevel ? chosen === added.shine : Number.isInteger(chosen) && project.added.some(a => a.type === 'Shine' && a.shine === chosen) ? chosen === added.shine : first === added;
   button.disabled = isOwn;
   button.textContent = isOwn ? 'This episode\'s Shine' : 'Make it this episode\'s Shine';
 }

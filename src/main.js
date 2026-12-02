@@ -1815,7 +1815,9 @@ function writeLevelFolder(library, project, slot, dir) {
   const count = type => numbered.reduce((n, stage) => n + stage.added.filter(a => a.type === type).length, 0);
   const episodeLines = main.length > 1 ? `episodes = ${main.length}\n` + numbered.slice(0, main.length).map((stage, i) => {
     // the Shine the editor names as the episode's own, else its first
-    const own = stage.added.filter(a => a.type === 'Shine' && Number.isInteger(a.shine)).map(a => a.shine);
+    // (its sublevels' Shines too, as that episode has them: one there may be the episode's own)
+    const theirs = numbered.slice(main.length).filter((_, j) => usedBy[j].includes(i)).flatMap(sub => sub.added);
+    const own = [...stage.added, ...theirs].filter(a => a.type === 'Shine' && Number.isInteger(a.shine)).map(a => a.shine);
     const shine = own.includes(episodes[i].shine) ? episodes[i].shine : own.length ? own[0] : -1;
     return `episode${i} = ${line(episodes[i].name)}\nepisode${i}_shine = ${shine}\n`;
   }).join('') : '';
