@@ -2,7 +2,8 @@
   "_instructions": "Players see this file in the launcher. Add each player-visible change here in the same commit: launcher changes to beta.launcher, game changes Beta now builds to beta.game. Releases move beta into a new entry (npm run update:game does it). One plain sentence for players per line, no commit hashes or PR numbers. See AGENTS.md.",
   "beta": {
     "launcher": [
-      "Fixed the game crashing in a level built on Bianco Hills once its Gatekeeper is removed in the World editor."
+      "Fixed the game crashing in a level built on Bianco Hills once its Gatekeeper is removed in the World editor.",
+      "World editor: each stage in the Stage list now also comes as \"ground only\", with its ground and scenery but none of its objects, so its own enemies and objects work when you place them."
     ],
     "game": [
       "Fixed the game crashing as it loads a custom level built on a Bianco Hills stage."

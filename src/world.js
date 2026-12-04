@@ -1297,6 +1297,7 @@ const SUBLEVELS_MAX = 4;
 const EPISODES_MAX = 8;  // the episode select shows up to 8
 const exitName = (area, episode) => `Exit to ${area} ${episode}`;
 const GOOP_EVENTS = new Set(['MapEventSinkInPollution', 'MapEventSinkInPollutionReset', 'MapEventSinkBianco']);
+const STAGE_EVENTS = new Set([...GOOP_EVENTS, 'MapEventSinkShadowMario', 'MapEventSirenaSink']);
 const OLD_SCENERY = /^(Reflect|BiancoRiver$|SoundObjRiver$)/;
 function removeWhere(tree, test) {
   const go = node => { if (node.children) node.children = node.children.filter(child => { if (test(child)) return false; go(child); return true; }); };
@@ -1399,6 +1400,9 @@ function buildScene(library, project) {
   // A blank stage's own scenery that stays drawn without its map: the mirror's copy of the old ground and
   // sky (Bianco Hills' lake showed its hills over the new level), its river and the river's sounds
   if (project.blank) removeWhere(tree, node => !node.children && node.type === 'MapStaticObj' && OLD_SCENERY.test(describe(node).variant || ''));
+  // The stage's events move and sink its buildings, Shadow Mario's too, and find them by name as they
+  // load and play: with every object gone they would crash, and TMarDirector goes on without them.
+  if (project.emptyAll) removeWhere(tree, node => !node.children && STAGE_EVENTS.has(node.type));
   if (project.emptyAll) removeWhere(tree, node => {
     if (node.children || node.type === 'Mario') return false;
     const described = describe(node);

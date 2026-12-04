@@ -717,6 +717,15 @@ test('Bianco Hills\' windmill event goes with its Gatekeeper (it watches it and 
   assert.deepEqual(tree.children[0].children.map(n => n.type), ['Sky']);
 });
 
+test('a stage with its ground only drops its events, which find its removed buildings by name', () => {
+  const leaf = type => ({ type, nameBytes: Buffer.from(type), data: Buffer.alloc(4), children: null });
+  const root = { type: 'GroupObj', nameBytes: Buffer.from('r'), data: Buffer.alloc(0),
+    children: [{ type: 'IdxGroup', nameBytes: Buffer.from('g'), data: Buffer.alloc(4), children: [leaf('MapEventSirenaSink'), leaf('MapEventSinkShadowMario'), leaf('GateKeeper'), leaf('MapEventSinkBianco'), leaf('Sky')] }] };
+  const library = { sceneTree: () => root, files: () => new Map(), scenes: () => ['bianco0'] };
+  const tree = world.buildScene(library, { base: 'bianco0', edits: {}, added: [], paint: {}, pieces: [], emptyAll: true }).tree;
+  assert.deepEqual(tree.children[0].children.map(n => n.type), ['GateKeeper', 'Sky']);
+});
+
 test('a level\'s own files keep only safe paths and stay out of the editor\'s own', () => {
   const b64 = Buffer.from('x').toString('base64');
   const p = world.cleanProject({ format: 'sms-world', base: 'bianco0', files: { 'hamukuri/head.bmd': b64, 'map/params/enemy/bossdangohamukuri.prm': b64,

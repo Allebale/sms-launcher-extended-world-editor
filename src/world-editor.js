@@ -110,7 +110,7 @@ async function openLevel(scene, saved = null, part = false) {
     // new plain level does (the export's emptyAll leaves some kinds, Bianco Hills' poles and palms)
     if (project.emptyAll) for (const object of level.objects) if (object.transform && object.type !== 'Mario' && !project.edits[object.id]) project.edits[object.id] = { removed: true };
     undoStack = []; redoStack = []; dirty = false; selected = null;
-    $('world-level').value = project.plain ? PLAIN : scene;
+    $('world-level').value = pickerValue();
     $('world-name').value = project.name;
     await syncTextures();
     await syncModels();
@@ -717,6 +717,21 @@ function syncScene() {
 }
 
 let uidCounter = 0;
+// A stage with its ground and scenery but none of its objects (only Mario's start): its own enemies and
+// objects still work when placed, as the stage's managers and files stay (the export's emptyAll).
+const GROUND = '__ground__:';
+const pickerValue = () => project.plain ? PLAIN : project.emptyAll && !project.blank && !parentLevel ? GROUND + project.base : project.base;
+async function openGroundOnly(scene) {
+  if (!await openLevel(scene)) return;
+  project.name = `My ${sceneLabel(scene)} (ground only)`;
+  project.emptyAll = true;
+  for (const object of level.objects) if (object.transform && object.type !== 'Mario') project.edits[object.id] = { removed: true };
+  $('world-name').value = project.name;
+  $('world-level').value = pickerValue();
+  dirty = false;
+  syncScene(); renderOutline(); renderInspector(); syncButtons(); scheduleBudget();
+}
+
 const uid = () => `new-${Date.now().toString(36)}-${(uidCounter++).toString(36)}`;
 
 // --- Toolbar ----------------------------------------------------------------------
@@ -731,15 +746,16 @@ function renderLevelPicker() {
   for (const world of levels.worlds) {
     const group = document.createElement('optgroup');
     group.label = world.name;
-    for (const scene of world.scenes) group.append(new Option(levels.scenes[scene].label, scene));
+    for (const scene of world.scenes) group.append(new Option(levels.scenes[scene].label, scene), new Option(`${levels.scenes[scene].label} (ground only)`, GROUND + scene));
     select.append(group);
   }
 }
 
 $('world-level').addEventListener('change', async event => {
   const scene = event.target.value;
-  if (dirty && !confirm('Load this stage? Changes you haven\'t saved will be lost.')) { event.target.value = project.plain ? PLAIN : project.base; return; }
+  if (dirty && !confirm('Load this stage? Changes you haven\'t saved will be lost.')) { event.target.value = pickerValue(); return; }
   if (scene === PLAIN) await openPlainLevel();
+  else if (scene.startsWith(GROUND)) await openGroundOnly(scene.slice(GROUND.length));
   else await openLevel(scene);
 });
 $('world-name').addEventListener('change', event => { project.name = event.target.value.trim() || project.name; event.target.value = project.name; dirty = true; syncButtons(); });
