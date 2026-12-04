@@ -1833,12 +1833,53 @@ function buildArchive(library, project) {
       copied++;
     }
   }
+  raiseActiveEnemies(library, project, tree, scene);
   applyRetextures(tree, project.retextures);
   applyWires(tree, project.wires, Boolean(project.blank || project.emptyAll));
   applyMessages(tree, project.messages);
   // The level's own files (a character's model, a parameter file), over anything copied above
   for (const [file, data] of Object.entries(project.files || {})) archive.treePut(tree, originalPath(tree, file), Buffer.from(data, 'base64'));
   return { data: archive.yaz0Encode(archive.writeTree(tree)), copied };
+}
+
+// An enemy kind's parameters cap how many of it act at once (TEnemyManager::getActiveObjNum, the .prm's
+// mSLActiveEnemyNum: Bianco Hills' Strollin' Stus 6); the rest stand still, never coming out of the ground.
+// A level that places more of a kind than that gets its own copy of the parameters with the cap raised
+// to how many there are (in the stage's map/params, which the game reads before params.szs).
+function prmEntries(file) {
+  const out = [];
+  for (let at = 4, n = file.readUInt32BE(0), i = 0; i < n && at + 4 <= file.length; i++) {
+    const length = file.readUInt16BE(at + 2), name = file.toString('latin1', at + 4, at + 4 + length), size = file.readUInt32BE(at + 4 + length);
+    out.push({ name, at: at + 8 + length, size });
+    at += 8 + length + size;
+  }
+  return out;
+}
+function raiseActiveEnemies(library, project, tree, scene) {
+  const placed = new Set(project.added.map(a => String(a.type || '').toLowerCase()));
+  if (!placed.size) return;
+  const counts = new Map();
+  sceneBin.walk(scene, node => { if (!node.children) counts.set(node.type.toLowerCase(), (counts.get(node.type.toLowerCase()) || 0) + 1); });
+  let common = null;
+  try { common = archive.rarc(library.read('data/params.szs')); } catch (_) { /* none to raise */ }
+  const names = new Map();  // lower case -> as params.szs names it
+  if (common) for (const file of common.keys()) if (/^enemy\/[^/]+\.prm$/i.test(file)) names.set(file.toLowerCase(), file);
+  for (const [name, original] of names) {
+    const stem = name.slice(6, -4);
+    // the kinds placed that this file is for (hamukuri.prm: HamuKuri, HaneHamuKuri…), counted in the stage
+    let count = 0;
+    for (const [type, n] of counts) if (placed.has(type) && type.includes(stem)) count += n;
+    if (!count) continue;
+    const own = archive.treeFile(tree, `map/params/${name}`);
+    const data = Buffer.from(own ? own.file.data : common.get(original));
+    const entry = prmEntries(data).find(e => e.name === 'mSLActiveEnemyNum');
+    if (!entry) continue;
+    const read = { 1: () => data.readUInt8(entry.at), 2: () => data.readUInt16BE(entry.at), 4: () => data.readUInt32BE(entry.at) }[entry.size];
+    if (!read || read() >= count) continue;
+    const value = Math.min(count, 255);
+    ({ 1: () => data.writeUInt8(value, entry.at), 2: () => data.writeUInt16BE(value, entry.at), 4: () => data.writeUInt32BE(value, entry.at) })[entry.size]();
+    archive.treePut(tree, own ? originalPath(tree, `map/params/${name}`) : `map/params/${name}`, data);
+  }
 }
 
 // How much of the game's limits the level uses: the stage model's vertex arrays and its ground hold
@@ -1979,6 +2020,7 @@ function originalPath(tree, file) {
 }
 
 module.exports = {
+  raiseActiveEnemies,
   piecesInEpisode,
   Library, WORLDS, CATEGORIES, SURFACES, GROUND_TYPES, CAMERA_TYPES, CATALOG_VERSION, PROJECT_FORMAT, FLOOR_NORMAL, worldOf, sceneLabel, buildCatalog, loadLevel, cleanProject,
   buildScene, buildCollision, buildModel, buildArchive, stageTable, stageStart, levelSlot, playTexts, setMessages, readTransform, writeTransform, describe, categoryOf, labelOf, humanize, fitManagers,

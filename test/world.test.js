@@ -884,3 +884,25 @@ test('a level keeps the mods it needs', () => {
     { id: 'christmas-additions', name: 'Christmas Additions', version: '1.8.1' }, { id: '../x', name: 'Bad' }, { id: 'fludd-weapons', name: 'FLUDD|Weapons', version: 'new' }] }, ['home']);
   assert.deepEqual(level.requires, [{ id: 'christmas-additions', name: 'Christmas Additions', version: '1.8.1' }, { id: 'fludd-weapons', name: 'FLUDD Weapons', version: '' }]);
 });
+
+test('a level placing more of an enemy than its parameters let act at once raises the cap in its own copy', () => {
+  const archive = require('../src/archive');
+  const prm = value => {
+    const name = Buffer.from('mSLActiveEnemyNum', 'latin1'), b = Buffer.alloc(13 + name.length);
+    b.writeUInt32BE(1, 0); b.writeUInt16BE(0, 4); b.writeUInt16BE(name.length, 6); name.copy(b, 8);
+    b.writeUInt32BE(1, 8 + name.length); b.writeUInt8(value, 12 + name.length);
+    return b;
+  };
+  const common = { root: { name: 'params', entries: [] } };
+  archive.treePut(common, 'enemy/hamukuri.prm', prm(6));
+  const library = { read: () => archive.writeTree(common) };
+  const leaf = type => ({ type, nameBytes: Buffer.from(type), data: Buffer.alloc(4), children: null });
+  const scene = { type: 'GroupObj', nameBytes: Buffer.from('r'), data: Buffer.alloc(0), children: Array.from({ length: 16 }, () => leaf('HamuKuri')) };
+  const stage = { root: { name: 'scene', entries: [] } };
+  world.raiseActiveEnemies(library, { added: [{ type: 'HamuKuri' }] }, stage, scene);
+  const file = archive.treeFile(stage, 'map/params/enemy/hamukuri.prm').file.data;
+  assert.equal(file.readUInt8(file.length - 1), 16);
+  const untouched = { root: { name: 'scene', entries: [] } };
+  world.raiseActiveEnemies(library, { added: [] }, untouched, scene);  // (none placed: the stage as it is)
+  assert.equal(archive.treeFile(untouched, 'map/params/enemy/hamukuri.prm'), null);
+});
