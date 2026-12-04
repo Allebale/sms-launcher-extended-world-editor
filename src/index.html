@@ -311,6 +311,11 @@
                 <button id="world-picture-take" class="subtle" title="The level's picture, as the 3D view shows it now">Take level picture</button>
                 <button id="world-picture-remove" class="subtle danger">Remove picture</button>
               </div>
+              <div id="world-built-on-row" hidden>
+                <label class="world-field" title="The stage the plain level is built on: its enemies and objects are the ones that work when placed"><span>Built on</span><select id="world-built-on"></select></label>
+              </div>
+              <label class="world-check" title="Off unless you need it"><input id="world-stage-objects" type="checkbox"><span>Make the stage's own objects work</span></label>
+              <p class="helper">Loads what this stage's objects need in a custom level (Bianco Hills' windmills and other objects of its own) and leaves out its events whose objects you removed (its Gatekeeper). Needs the game from December 4 or newer.</p>
               <h3>Mods it needs</h3>
               <p class="helper">A player without these mods (or with an older version than the one given) can't enter the level from Map Teleport's Custom levels page, which says what's missing. Leave the version empty for any version.</p>
               <div id="world-requires" class="world-requires"></div>

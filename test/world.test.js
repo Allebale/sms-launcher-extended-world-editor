@@ -708,12 +708,14 @@ test('an emptied stage drops the events that sink buildings into its goop', () =
   assert.equal(full.children[0].children.length, 3);
 });
 
-test('Bianco Hills\' windmill event goes with its Gatekeeper (it watches it and crashed without it)', () => {
+test('Bianco Hills\' windmill event goes with its Gatekeeper in a level using the stage\'s own objects (it crashed without it)', () => {
   const leaf = type => ({ type, nameBytes: Buffer.from(type), data: Buffer.alloc(4), children: null });
   const root = { type: 'GroupObj', nameBytes: Buffer.from('r'), data: Buffer.alloc(0),
     children: [{ type: 'IdxGroup', nameBytes: Buffer.from('g'), data: Buffer.alloc(4), children: [leaf('MapEventSinkBianco'), leaf('Sky')] }] };
   const library = { sceneTree: () => root, files: () => new Map(), scenes: () => ['bianco0'] };
-  const tree = world.buildScene(library, { base: 'bianco0', edits: {}, added: [], paint: {}, pieces: [], blank: false }).tree;
+  const kept = world.buildScene(library, { base: 'bianco0', edits: {}, added: [], paint: {}, pieces: [], blank: false }).tree;
+  assert.deepEqual(kept.children[0].children.map(n => n.type), ['MapEventSinkBianco', 'Sky']);  // (only when the level asks)
+  const tree = world.buildScene(library, { base: 'bianco0', edits: {}, added: [], paint: {}, pieces: [], blank: false, stageObjects: true }).tree;
   assert.deepEqual(tree.children[0].children.map(n => n.type), ['Sky']);
 });
 

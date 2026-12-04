@@ -2,11 +2,12 @@
   "_instructions": "Players see this file in the launcher. Add each player-visible change here in the same commit: launcher changes to beta.launcher, game changes Beta now builds to beta.game. Releases move beta into a new entry (npm run update:game does it). One plain sentence for players per line, no commit hashes or PR numbers. See AGENTS.md.",
   "beta": {
     "launcher": [
-      "Fixed the game crashing in a level built on Bianco Hills once its Gatekeeper is removed in the World editor.",
-      "World editor: each stage in the Stage list now also comes as \"ground only\", with its ground and scenery but none of its objects, so its own enemies and objects work when you place them."
+      "World editor: each stage in the Stage list now also comes as \"ground only\", with its ground and scenery but none of its objects, so its own enemies and objects work when you place them.",
+      "World editor: \"Make the stage's own objects work\", under Level, makes a custom level load what its stage's own objects need, such as Bianco Hills' windmills, and leaves out events whose objects you removed. It's off unless you turn it on.",
+      "World editor: a plain level now has \"Built on\" under Level, to choose the stage whose enemies and objects work in it."
     ],
     "game": [
-      "Fixed the game crashing as it loads a custom level built on a Bianco Hills stage."
+      "Fixed the game crashing as it loads a custom level built on a Bianco Hills stage, for levels with \"Make the stage's own objects work\" turned on."
     ]
   },
   "releases": [

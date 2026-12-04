@@ -397,7 +397,30 @@ function renderLevelDetails() {
   if (project.picture) $('world-picture').src = project.picture;
   $('world-picture-none').hidden = Boolean(project.picture);
   $('world-picture-remove').disabled = !project.picture;
+  $('world-stage-objects').checked = Boolean(project.stageObjects);
+  // a plain level: the stage it's built on, its enemies and objects the ones that work when placed
+  $('world-built-on-row').hidden = !project.plain || Boolean(parentLevel);
+  if (project.plain && !parentLevel) {
+    const select = $('world-built-on');
+    if (select.options.length !== Object.keys(levels.scenes).length) select.replaceChildren(...levels.worlds.flatMap(world => world.scenes.map(scene => new Option(levels.scenes[scene].label, scene))));
+    select.value = project.base;
+  }
 }
+$('world-stage-objects').addEventListener('change', event => {
+  const on = event.target.checked;
+  change(on ? 'Stage objects work' : 'Stage objects as they are', () => { if (on) project.stageObjects = true; else delete project.stageObjects; });
+});
+$('world-built-on').addEventListener('change', async event => {
+  const scene = event.target.value;
+  if (!project?.plain || scene === project.base) return;
+  if ((project.sublevels || []).some(sub => sub.base === scene)) { flash('One of the level\'s own levels is built on that stage already.', true); event.target.value = project.base; return; }
+  if (!confirm(`Build this plain level on ${sceneLabel(scene)}? What you built and placed stays; its enemies and objects are the ones that work.`)) { event.target.value = project.base; return; }
+  const saved = { ...fullProject(), base: scene, edits: {} };
+  if (!await openLevel(scene, saved)) return;
+  for (const object of level.objects) if (object.transform && object.type !== 'Mario') project.edits[object.id] = { removed: true };
+  dirty = true;
+  syncScene(); renderOutline(); renderInspector(); syncButtons(); scheduleBudget();
+});
 // The mods the level needs (project.requires): each with the oldest version that will do.
 let installedMods = null; // the launcher's Mods page's mods, asked once
 function renderRequires() {

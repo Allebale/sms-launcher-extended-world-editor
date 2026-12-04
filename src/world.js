@@ -1243,6 +1243,9 @@ function cleanProject(input, scenes, nested = false) {
     format: PROJECT_FORMAT, version: 1, name: String(input.name || 'Untitled level').slice(0, 60), base: input.base,
     disc: String(input.disc || '').slice(0, 6), stamp: /^[0-9a-f]{16}$/.test(input.stamp) ? input.stamp : undefined,
     edits, added, ...flyIn && !nested ? { flyIn } : {}, paint, ...stage.cleanStage(input, scenes), ...start ? { start } : {}, ...input.emptyAll ? { emptyAll: true } : {},
+    // its stage's own objects made to work (the World editor's choice): what the game loads for them only in
+    // their own world is loaded in the level too (level.ini's stage_objects), and their events left out with them
+    ...input.stageObjects ? { stageObjects: true } : {},
     ...sublevels.length ? { sublevels } : {}, ...episodes.length ? { episodes } : {},
     // what's hidden in the World editor only (its ids; the game still has them)
     ...Array.isArray(input.editorHidden) && input.editorHidden.length ? { editorHidden: input.editorHidden.filter(id => typeof id === 'string' && id.length <= 120).slice(0, 5000) } : {},
@@ -1395,8 +1398,8 @@ function buildScene(library, project) {
   // name and goes on without them.
   if (project.blank) removeWhere(tree, node => !node.children && GOOP_EVENTS.has(node.type));
   // Bianco Hills' windmill event watches its Gatekeeper (TMapEventSinkBianco::watch) and crashed once the
-  // Gatekeeper was removed: without one the event goes too (the windmill stays as the stage has it).
-  if (!findId(tree, node => !node.children && node.type === 'GateKeeper')) removeWhere(tree, node => !node.children && node.type === 'MapEventSinkBianco');
+  // Gatekeeper was removed: in a level using the stage's own objects (its choice), without one the event goes too.
+  if (project.stageObjects && !findId(tree, node => !node.children && node.type === 'GateKeeper')) removeWhere(tree, node => !node.children && node.type === 'MapEventSinkBianco');
   // A blank stage's own scenery that stays drawn without its map: the mirror's copy of the old ground and
   // sky (Bianco Hills' lake showed its hills over the new level), its river and the river's sounds
   if (project.blank) removeWhere(tree, node => !node.children && node.type === 'MapStaticObj' && OLD_SCENERY.test(describe(node).variant || ''));

@@ -1829,7 +1829,9 @@ function writeLevelFolder(library, project, slot, dir) {
   // the mods it needs: modN = id|oldest version|name (Map Teleport checks them before letting a player in)
   const modLines = (project.requires || []).map((mod, i) => `mod${i} = ${mod.id}|${mod.version || ''}|${mod.name}\n`).join('');
   fs.writeFileSync(path.join(dir, 'level.ini'), `id = ${id}\nname = ${line(project.name)}\nauthor = ${line(project.author)}\ndescription = ${line(project.description)}\n`
-    + `shines = ${count('Shine')}\nblue_coins = ${count('CoinBlue')}\n` + episodeLines + modLines);
+    + `shines = ${count('Shine')}\nblue_coins = ${count('CoinBlue')}\n` + episodeLines + modLines
+    // its stages' own objects made to work (the World editor's choice): the game loads what they need
+    + ([project, ...(project.sublevels || [])].some(stage => stage.stageObjects) ? 'stage_objects = 1\n' : ''));
   return { stages: stages.length, episodes: main.length };
 }
 
