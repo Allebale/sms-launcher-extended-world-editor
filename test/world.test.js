@@ -699,13 +699,22 @@ test('a premade level\'s things named by kind are found in the catalog', () => {
 test('an emptied stage drops the events that sink buildings into its goop', () => {
   const fs = require('node:fs');
   const leaf = type => ({ type, nameBytes: Buffer.from(type), data: Buffer.alloc(4), children: null });
-  const group = { type: 'IdxGroup', nameBytes: Buffer.from('g'), data: Buffer.alloc(4), children: [leaf('MapEventSinkBianco'), leaf('Sky')] };
+  const group = { type: 'IdxGroup', nameBytes: Buffer.from('g'), data: Buffer.alloc(4), children: [leaf('MapEventSinkBianco'), leaf('GateKeeper'), leaf('Sky')] };
   const root = { type: 'GroupObj', nameBytes: Buffer.from('r'), data: Buffer.alloc(0), children: [group] };
   const library = { sceneTree: () => root, files: () => new Map(), scenes: () => ['bianco0'] };
   const kept = world.buildScene(library, { base: 'bianco0', edits: {}, added: [], paint: {}, pieces: [], blank: true }).tree;
-  assert.deepEqual(kept.children[0].children.map(n => n.type), ['Sky']);
+  assert.deepEqual(kept.children[0].children.map(n => n.type), ['GateKeeper', 'Sky']);
   const full = world.buildScene(library, { base: 'bianco0', edits: {}, added: [], paint: {}, pieces: [], blank: false }).tree;
-  assert.equal(full.children[0].children.length, 2);
+  assert.equal(full.children[0].children.length, 3);
+});
+
+test('Bianco Hills\' windmill event goes with its Gatekeeper (it watches it and crashed without it)', () => {
+  const leaf = type => ({ type, nameBytes: Buffer.from(type), data: Buffer.alloc(4), children: null });
+  const root = { type: 'GroupObj', nameBytes: Buffer.from('r'), data: Buffer.alloc(0),
+    children: [{ type: 'IdxGroup', nameBytes: Buffer.from('g'), data: Buffer.alloc(4), children: [leaf('MapEventSinkBianco'), leaf('Sky')] }] };
+  const library = { sceneTree: () => root, files: () => new Map(), scenes: () => ['bianco0'] };
+  const tree = world.buildScene(library, { base: 'bianco0', edits: {}, added: [], paint: {}, pieces: [], blank: false }).tree;
+  assert.deepEqual(tree.children[0].children.map(n => n.type), ['Sky']);
 });
 
 test('a level\'s own files keep only safe paths and stay out of the editor\'s own', () => {

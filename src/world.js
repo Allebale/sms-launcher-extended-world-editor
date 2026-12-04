@@ -1393,6 +1393,9 @@ function buildScene(library, project) {
   // others): they'd crash, and there's nothing left for them to sink. TMarDirector looks for them by
   // name and goes on without them.
   if (project.blank) removeWhere(tree, node => !node.children && GOOP_EVENTS.has(node.type));
+  // Bianco Hills' windmill event watches its Gatekeeper (TMapEventSinkBianco::watch) and crashed once the
+  // Gatekeeper was removed: without one the event goes too (the windmill stays as the stage has it).
+  if (!findId(tree, node => !node.children && node.type === 'GateKeeper')) removeWhere(tree, node => !node.children && node.type === 'MapEventSinkBianco');
   // A blank stage's own scenery that stays drawn without its map: the mirror's copy of the old ground and
   // sky (Bianco Hills' lake showed its hills over the new level), its river and the river's sounds
   if (project.blank) removeWhere(tree, node => !node.children && node.type === 'MapStaticObj' && OLD_SCENERY.test(describe(node).variant || ''));
