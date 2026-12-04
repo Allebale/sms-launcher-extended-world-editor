@@ -1342,12 +1342,46 @@ function writeRail(graphs) {
   });
   return out;
 }
-function wanderGraph(name, [x, y, z]) {
+// A test of whether there's a floor at (x, z) about level with y (within 150 units) in the given ground files.
+function groundTest(files) {
+  const cell = 512, buckets = new Map();
+  for (const file of files) {
+    const { position: p } = collisionFile.parse(file);
+    for (let t = 0; t < p.length; t += 9) {
+      const ux = p[t + 3] - p[t], uy = p[t + 4] - p[t + 1], uz = p[t + 5] - p[t + 2], vx = p[t + 6] - p[t], vy = p[t + 7] - p[t + 1], vz = p[t + 8] - p[t + 2];
+      const ny = uz * vx - ux * vz, len = Math.hypot(uy * vz - uz * vy, ny, ux * vy - uy * vx);
+      if (!len || Math.abs(ny) / len < 0.5) continue;  // (floors only)
+      const xs = [p[t], p[t + 3], p[t + 6]], zs = [p[t + 2], p[t + 5], p[t + 8]];
+      for (let i = Math.floor(Math.min(...xs) / cell); i <= Math.floor(Math.max(...xs) / cell); i++)
+        for (let j = Math.floor(Math.min(...zs) / cell); j <= Math.floor(Math.max(...zs) / cell); j++) {
+          const key = `${i},${j}`;
+          if (!buckets.has(key)) buckets.set(key, []);
+          buckets.get(key).push(p.subarray(t, t + 9));
+        }
+    }
+  }
+  return (x, z, y) => (buckets.get(`${Math.floor(x / cell)},${Math.floor(z / cell)}`) || []).some(q => {
+    const d = (q[5] - q[8]) * (q[0] - q[6]) + (q[6] - q[3]) * (q[2] - q[8]);
+    if (!d) return false;
+    const a = ((q[5] - q[8]) * (x - q[6]) + (q[6] - q[3]) * (z - q[8])) / d, b = ((q[8] - q[2]) * (x - q[6]) + (q[0] - q[6]) * (z - q[8])) / d;
+    if (a < -1e-4 || b < -1e-4 || a + b > 1 + 1e-4) return false;
+    const h = a * q[1] + b * q[4] + (1 - a - b) * q[7];
+    return Math.abs(h - y) <= 150;
+  });
+}
+function wanderGraph(name, [x, y, z], onGround = null) {
   const count = WANDER_POINTS + 1, nodes = Buffer.alloc(count * RAIL_NODE);
   const points = [[x, z]];
   for (let k = 0; k < WANDER_POINTS; k++) {
     const a = 2 * Math.PI * k / WANDER_POINTS;
-    points.push([x + WANDER_RADIUS * Math.sin(a), z + WANDER_RADIUS * Math.cos(a)]);
+    // as far out as there's ground all the way (checked every 40 units), else close in
+    let r = WANDER_RADIUS;
+    if (onGround) {
+      let reach = 0;
+      for (let d = 40; d <= WANDER_RADIUS + 40; d += 40) { if (!onGround(x + d * Math.sin(a), z + d * Math.cos(a), y)) break; reach = d; }
+      r = Math.max(20, Math.min(WANDER_RADIUS, reach - 80));
+    }
+    points.push([x + r * Math.sin(a), z + r * Math.cos(a)]);
   }
   const clamp = v => Math.max(-32767, Math.min(32767, Math.round(v)));
   points.forEach(([px, pz], i) => {
@@ -1437,7 +1471,7 @@ function buildScene(library, project) {
         const name = `wander${wanderers.length}`, bytes = sceneBin.encodeName(name), field = Buffer.alloc(2 + bytes.length);
         field.writeUInt16BE(bytes.length, 0), bytes.copy(field, 2);
         node.data = Buffer.concat([node.data.subarray(0, graph.at), field, node.data.subarray(graph.end)]);
-        wanderers.push(wanderGraph(name, added.transform.position));
+        wanderers.push({ name, position: added.transform.position });
       }
     }
     if (added.exit && EXITS.has(node.type)) {
@@ -1475,7 +1509,11 @@ function buildScene(library, project) {
   const separate = stage.hasStageEdits(project) ? stage.buildSeparate(library, project, SURFACES) : [];
   if (separate.length) addSeparateObjects(library, tree, separate);
   if (Object.keys(project.paint).length || stage.hasStageEdits(project)) growCollisionPools(library, project, tree, buildCollision(library, project), separate);
-  const rail = wanderers.length ? writeRail([...stageGraphs, ...wanderers]) : null;
+  // each one's wandering points on ground it can stand on (a 500-unit circle reached past narrow
+  // bridges and walkways, and the enemies walked off them toward points over nothing)
+  let onGround = null;
+  if (wanderers.length) try { onGround = groundTest([buildCollision(library, project), ...stage.separateGround(separate)]); } catch (_) { /* as they are */ }
+  const rail = wanderers.length ? writeRail([...stageGraphs, ...wanderers.map(w => wanderGraph(w.name, w.position, onGround))]) : null;
   return { tree, needs, raised, separate, rail };
 }
 
@@ -2020,7 +2058,7 @@ function originalPath(tree, file) {
 }
 
 module.exports = {
-  raiseActiveEnemies,
+  raiseActiveEnemies, groundTest, wanderGraph,
   piecesInEpisode,
   Library, WORLDS, CATEGORIES, SURFACES, GROUND_TYPES, CAMERA_TYPES, CATALOG_VERSION, PROJECT_FORMAT, FLOOR_NORMAL, worldOf, sceneLabel, buildCatalog, loadLevel, cleanProject,
   buildScene, buildCollision, buildModel, buildArchive, stageTable, stageStart, levelSlot, playTexts, setMessages, readTransform, writeTransform, describe, categoryOf, labelOf, humanize, fitManagers,

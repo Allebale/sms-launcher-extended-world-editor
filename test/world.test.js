@@ -906,3 +906,21 @@ test('a level placing more of an enemy than its parameters let act at once raise
   world.raiseActiveEnemies(library, { added: [] }, untouched, scene);  // (none placed: the stage as it is)
   assert.equal(archive.treeFile(untouched, 'map/params/enemy/hamukuri.prm'), null);
 });
+
+test('a placed walker\'s wandering points stay on the ground it can stand on (a narrow walkway)', () => {
+  const collision = require('../src/collision');
+  const empty = Buffer.alloc(16); empty.writeUInt32BE(16, 4); empty.writeUInt32BE(16, 12);
+  const code = 0x0100 * 0;  // (any ground)
+  // a walkway 300 wide (z -150..150) and 4000 long, at height 0
+  const strip = [[[-2000, 0, -150], [2000, 0, 150], [2000, 0, -150]], [[-2000, 0, -150], [-2000, 0, 150], [2000, 0, 150]]];
+  const col = collision.compose(empty, { add: strip.map(p => ({ p, code })) });
+  const onGround = world.groundTest([col]);
+  assert.ok(onGround(0, 0, 0) && !onGround(0, 400, 0) && !onGround(0, 0, 500));
+  const { nodes, count } = world.wanderGraph('wander0', [0, 0, 0], onGround);
+  for (let i = 0; i < count; i++) {
+    const z = nodes.readInt16BE(i * 0x44 + 4);
+    assert.ok(Math.abs(z) <= 150, `point ${i} at z ${z} is off the walkway`);
+  }
+  // along the walkway they reach out as far as before
+  assert.ok(Math.abs(nodes.readInt16BE(0x44 * 3)) >= 400);
+});
