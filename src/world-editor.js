@@ -910,7 +910,8 @@ $('world-brush-size').addEventListener('input', event => { brush.radius = Number
 function renderSurfaceSwatches() {
   const box = $('world-surfaces');
   box.replaceChildren();
-  for (const surface of surfaces) {
+  // (not a ground that is the walls' too, an enemy wall: painted on a floor, Mario would fall through it)
+  for (const surface of surfaces.filter(s => !s.walls)) {
     const button = document.createElement('button');
     button.className = 'world-surface';
     button.classList.toggle('active', brush.id === surface.id);
@@ -1030,7 +1031,7 @@ function renderUserTexture() {
   if (!group.options.length) for (const g of levels.paletteGroups) group.append(new Option(g.label, g.id));
   group.value = texture.group;
   const ground = $('world-texture-ground');
-  if (!ground.options.length) for (const s of surfaces) ground.append(new Option(s.label, s.id));
+  if (!ground.options.length) for (const s of surfaces.filter(x => !x.walls)) ground.append(new Option(s.label, s.id));
   ground.value = texture.ground;
   $('world-texture-tile').value = texture.tile;
   $('world-texture-tile-value').textContent = `${(texture.tile / 100).toFixed(texture.tile % 100 ? 1 : 0)} m`;

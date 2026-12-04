@@ -888,6 +888,8 @@ const STATIC_PLACED_UNDER = 350;
 function buildSeparate(library, project, SURFACES) {
   const out = [];
   const codeOf = id => { const s = SURFACES.find(x => x.id === id) || SURFACES[0]; return s.type * 256 + s.sound; };
+  // a ground that is the walls' too (an enemy wall), not only the floors'
+  const wallsToo = id => Boolean((SURFACES.find(x => x.id === id) || {}).walls);
   const apart = groundApart(library, project);
   for (const { model, slot, pieces } of separateModels(library, project)) {
     const stats = {};
@@ -898,7 +900,7 @@ function buildSeparate(library, project, SURFACES) {
       const faces = where => {
         const add = [];
         for (const part of userModels.decodeModel(stored).parts)
-          for (const face of userModelFaces(part, where)) add.push({ p: face.p, code: build.isFloor(face.n) ? codeOf(piece.ground) : codeOf('stone') });
+          for (const face of userModelFaces(part, where)) add.push({ p: face.p, code: build.isFloor(face.n) || wallsToo(piece.ground) ? codeOf(piece.ground) : codeOf('stone') });
         return add;
       };
       const placedAdd = faces(piece);
@@ -1035,6 +1037,8 @@ function buildGround(library, project, surfaces, defaults) {
   const add = [];
   const codeOf = id => { const s = surfaces.find(x => x.id === id) || surfaces[0]; return s.type * 256 + s.sound; };
   const stone = codeOf('stone');
+  // a ground that is the walls' too (an enemy wall), not only the floors'
+  const wallsToo = id => Boolean((surfaces.find(x => x.id === id) || {}).walls);
   const apart = groundApart(library, project);
   for (const piece of project.pieces || []) {
     if (piece.kind === 'prefab') {
@@ -1059,13 +1063,13 @@ function buildGround(library, project, surfaces, defaults) {
       const stored = piece.solid && (project.models || []).find(m => m.id === piece.ref);
       if (!stored) continue;
       for (const part of userModels.decodeModel(stored).parts)
-        for (const face of userModelFaces(part, piece)) add.push({ p: face.p, code: build.isFloor(face.n) ? codeOf(piece.ground) : stone });
+        for (const face of userModelFaces(part, piece)) add.push({ p: face.p, code: build.isFloor(face.n) || wallsToo(piece.ground) ? codeOf(piece.ground) : stone });
       continue;
     }
     if (!build.solid(piece)) continue;
     const groundId = piece.ground || palette(library).find(p => p.id === piece.textures.top)?.ground
       || (project.textures || []).find(t => t.id === piece.textures.top)?.ground || 'stone';
-    for (const face of build.faces(piece)) add.push({ p: face.p, code: build.isFloor(face.n) ? codeOf(groundId) : stone });
+    for (const face of build.faces(piece)) add.push({ p: face.p, code: build.isFloor(face.n) || wallsToo(groundId) ? codeOf(groundId) : stone });
   }
   if (project.plain) {
     // A plain level: no sea, and a floor that ends a fall well below everything (the stage's own are

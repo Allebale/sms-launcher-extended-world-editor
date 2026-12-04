@@ -139,6 +139,8 @@ const SURFACES = [
   { id: 'water', label: 'Water', detail: 'A water surface: Mario swims below it and FLUDD refills in it. Give the water a bed under it to swim down to.', color: '#2c7fd6', type: 0x0100, sound: 0x00 },
   { id: 'climb', label: 'Climbable fence', detail: 'Mario grabs it and climbs about on it, and hangs from it overhead, like the wire fences in Delfino Plaza.', color: '#7f8c96', type: 0x010A, sound: 0x0d },
   { id: 'deadly', label: 'Out of bounds', detail: 'Mario loses a life if he stays on it.', color: '#3b3f44', type: 0x0600, sound: 0x00 },
+  // walls too: the game's BG_TYPE_ONLY_MARIO_PHASES_THROUGH, a wall only Mario walks through
+  { id: 'enemy-wall', label: 'Enemy wall', detail: 'Enemies, and anything else but Mario, are kept out by it, walls and all; Mario walks through it. Make it invisible round a pit to keep enemies out of it.', color: '#d6d6d6', type: 0x0400, sound: 0x00, walls: true },
 ];
 
 // Every ground type the stages use, for colouring the ground by type
