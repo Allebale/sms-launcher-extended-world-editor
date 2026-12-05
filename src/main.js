@@ -1781,10 +1781,15 @@ function writeLevelFolder(library, project, slot, dir) {
   const variantOf = (sub, k) => { const { episodes: subEpisodes, ...rest } = sub, e = subEpisodes?.[k];
     return k > 0 && e && (e.added || e.edits) ? { ...rest, edits: e.edits || {}, added: e.added || [], pieces: world.piecesInEpisode(sub, k) } : { ...rest, pieces: world.piecesInEpisode(sub, 0) }; };
   const subStages = [], subStageOf = sublevels.map(() => []), usedBy = [];
+  // (only as the episodes that lead to it have it: one an episode has no way into needs no stage of its own, as
+  // when the World editor kept its objects for every episode; when no episode leads to it, or another of the
+  // level's own levels does, every episode's, as before)
+  const leadsTo = (stage, base) => (stage.added || []).some(a => a.exit?.scene === base);
   sublevels.forEach((sub, s) => { const seen = new Map();
-    episodes.forEach((_, k) => { const v = variantOf(sub, k), key = JSON.stringify([v.edits, v.added, v.pieces.map(p => p.uid)]);
+    const reached = sublevels.some(other => other !== sub && leadsTo(other, sub.base)) ? [] : main.map((stage, k) => leadsTo(stage, sub.base) ? k : -1).filter(k => k >= 0);
+    episodes.forEach((_, k) => { const v = variantOf(sub, reached.length && !reached.includes(k) ? reached[0] : k), key = JSON.stringify([v.edits, v.added, v.pieces.map(p => p.uid)]);
       if (!seen.has(key)) { seen.set(key, main.length + subStages.length); subStages.push(v); usedBy.push([]); }
-      subStageOf[s][k] = seen.get(key); usedBy[seen.get(key) - main.length].push(k); }); });
+      subStageOf[s][k] = seen.get(key); if (!reached.length || reached.includes(k)) usedBy[seen.get(key) - main.length].push(k); }); });
   const stages = [...main, ...subStages];
   if (stages.length > slot.episodes) throw new Error(`A level has room for ${slot.episodes} stages (its episodes and the levels its stage exits lead to), not ${stages.length}.`);
   // each stage's exits: an episode's lead to its own copy of each sublevel; a sublevel's lead back to the episode
