@@ -9,7 +9,8 @@
       "World editor: enemies you place now wander only where there's ground to stand on, instead of walking off narrow bridges and walkways."
     ],
     "game": [
-      "Fixed the game crashing as it loads a custom level built on a Bianco Hills stage, for levels with \"Make the stage's own objects work\" turned on."
+      "Fixed the game crashing as it loads a custom level built on a Bianco Hills stage, for levels with \"Make the stage's own objects work\" turned on.",
+      "Fixed Mario being stopped or pushed by enemy walls in custom levels: he now walks through them, while enemies are still kept out."
     ]
   },
   "releases": [
