@@ -14,8 +14,7 @@
     ],
     "game": [
       "Fixed the game crashing as it loads a custom level built on a Bianco Hills stage, for levels with \"Make the stage's own objects work\" turned on.",
-      "Fixed Mario being stopped or pushed by enemy walls in custom levels: he now walks through them, while enemies are still kept out.",
-      "Custom levels: no more dark circle round Mario when the camera is behind a wall or a block stands between it and him."
+      "Fixed Mario being stopped or pushed by enemy walls in custom levels: he now walks through them, while enemies are still kept out."
     ]
   },
   "releases": [
