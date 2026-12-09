@@ -8,7 +8,8 @@
       "World editor: enemies you place beyond how many of a kind the stage lets act at once now come out and move too (only 6 of Bianco Hills' Strollin' Stus did).",
       "World editor: enemies you place now wander only where there's ground to stand on, instead of walking off narrow bridges and walkways.",
       "World editor: a level's own level, such as a secret level, is now built only for the episodes that lead to it, so editing it in one episode no longer takes up a second stage and stops the level from playing.",
-      "Custom levels: each blue coin now has a number of its own, so taking one no longer takes every copy of it; the same coin in several episodes stays one coin."
+      "Custom levels: each blue coin now has a number of its own, so taking one no longer takes every copy of it; the same coin in several episodes stays one coin.",
+      "Custom levels: the camera stops at the walls of imported models as it does at the game's own, instead of going through them and dimming the picture round Mario in a circle."
     ],
     "game": [
       "Fixed the game crashing as it loads a custom level built on a Bianco Hills stage, for levels with \"Make the stage's own objects work\" turned on.",

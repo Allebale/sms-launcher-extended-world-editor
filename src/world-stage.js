@@ -885,9 +885,18 @@ function groundApart(library, project) {
   return out;
 }
 const STATIC_PLACED_UNDER = 350;
+// A surface's ground code (its type x 256 plus its sound) for the ground and walls of built pieces and models: the
+// camera's own variant of the type (bit 0x8000) where the game has one, as its stages' ground has it, so the camera
+// stops at them instead of going through them (behind a wall the game took Mario for hidden and dimmed the picture
+// round him in a circle). Not for an enemy wall, which only stops enemies.
+const CAMERA_BUMPS = new Set([0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0006, 0x0007, 0x0008, 0x0009, 0x000a, 0x000b, 0x000c, 0x0701]);
+function groundCode(surfaces, id) {
+  const s = surfaces.find(x => x.id === id) || surfaces[0];
+  return (CAMERA_BUMPS.has(s.type) && !s.walls ? s.type | 0x8000 : s.type) * 256 + s.sound;
+}
 function buildSeparate(library, project, SURFACES) {
   const out = [];
-  const codeOf = id => { const s = SURFACES.find(x => x.id === id) || SURFACES[0]; return s.type * 256 + s.sound; };
+  const codeOf = id => groundCode(SURFACES, id);
   // a ground that is the walls' too (an enemy wall), not only the floors'
   const wallsToo = id => Boolean((SURFACES.find(x => x.id === id) || {}).walls);
   const apart = groundApart(library, project);
@@ -1035,7 +1044,7 @@ function buildGround(library, project, surfaces, defaults) {
   const col = library.files(project.base).get(COL);
   if (!col && !project.blank && !(project.pieces || []).length) throw new Error('This stage has no ground file.');
   const add = [];
-  const codeOf = id => { const s = surfaces.find(x => x.id === id) || surfaces[0]; return s.type * 256 + s.sound; };
+  const codeOf = id => groundCode(surfaces, id);
   const stone = codeOf('stone');
   // a ground that is the walls' too (an enemy wall), not only the floors'
   const wallsToo = id => Boolean((surfaces.find(x => x.id === id) || {}).walls);
