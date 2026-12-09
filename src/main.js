@@ -1815,6 +1815,16 @@ function writeLevelFolder(library, project, slot, dir) {
     }
     return { ...added, shine };
   }) }));
+  // each blue coin a number of its own in the level (0..49, the flags the game keeps for a level's blue coins):
+  // copied coins keep the number of the one they were copied from, so one taken took them all. The same place
+  // in another episode of the same stage is the same coin (its number the same)
+  const blueIds = new Map();
+  for (const stage of numbered) stage.added = stage.added.map(added => {
+    if (added.type !== 'CoinBlue') return added;
+    const key = `${stage.base}|${added.transform.position.map(v => Math.round(v)).join(',')}`;
+    if (!blueIds.has(key) && blueIds.size < 50) blueIds.set(key, blueIds.size);
+    return blueIds.has(key) ? { ...added, blue: blueIds.get(key) } : added;
+  });
   fs.mkdirSync(dir, { recursive: true });
   numbered.forEach((stage, index) => fs.writeFileSync(path.join(dir, `stage${index}.szs`), world.buildArchive(library, stage).data));
   const id = project.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-level';
@@ -1834,7 +1844,7 @@ function writeLevelFolder(library, project, slot, dir) {
   // the mods it needs: modN = id|oldest version|name (Map Teleport checks them before letting a player in)
   const modLines = (project.requires || []).map((mod, i) => `mod${i} = ${mod.id}|${mod.version || ''}|${mod.name}\n`).join('');
   fs.writeFileSync(path.join(dir, 'level.ini'), `id = ${id}\nname = ${line(project.name)}\nauthor = ${line(project.author)}\ndescription = ${line(project.description)}\n`
-    + `shines = ${count('Shine')}\nblue_coins = ${count('CoinBlue')}\n` + episodeLines + modLines
+    + `shines = ${count('Shine')}\nblue_coins = ${blueIds.size}\n` + episodeLines + modLines
     // its stages' own objects made to work (the World editor's choice): the game loads what they need
     + ([project, ...(project.sublevels || [])].some(stage => stage.stageObjects) ? 'stage_objects = 1\n' : ''));
   return { stages: stages.length, episodes: main.length };

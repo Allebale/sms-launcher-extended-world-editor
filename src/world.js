@@ -1464,6 +1464,11 @@ function buildScene(library, project) {
     // a custom level's Shine numbered for its episode (writeLevelFolder): its event id, before the last word
     if (Number.isInteger(added.shine) && node.type === 'Shine' && node.data.length >= 8) node.data.writeInt32BE(added.shine, node.data.length - 8);
     if (node.type === 'Shine') shineAppears(node, added);
+    // a custom level's blue coin numbered (writeLevelFolder): its event id, right after its strings
+    if (Number.isInteger(added.blue) && node.type === 'CoinBlue') {
+      const at = actorNamesEnd(node.data, 2);
+      if (at >= 0 && at + 4 <= node.data.length) node.data.writeInt32BE(added.blue, at);
+    }
     if (classOf(node.type).family === 'spine') {
       const graph = graphNameAt(node.data);
       // ("(null)" asks for none: a character standing still, as many NPCs are, is left so)
