@@ -339,7 +339,12 @@ class BmdEdit {
   // cut away (grass fringes), as GX_GEQUAL 128 AND GX_LEQUAL 255.
   cloneMaterial(template, { texture = null, name = null, cutout = false } = {}) {
     const row = this.materialRow(template);
-    if (cutout) row.writeUInt16BE(this.alphaCompare([6, 128, 0, 3, 255]), 0x146);
+    if (cutout) {
+      row.writeUInt16BE(this.alphaCompare([6, 128, 0, 3, 255]), 0x146);
+      // and the depth test after the texture (z comp loc off): before it, the cut-away pixels still
+      // wrote their depth, hiding what is drawn behind them later (a slit of sky behind a vine)
+      row[0x05] = this.zCompLoc(0);
+    }
     if (texture !== null) {
       const table = this.matTables[15];
       const slot = Math.floor(table.bytes.length / 2) + table.extra.length;
@@ -360,6 +365,18 @@ class BmdEdit {
 
   // An alpha compare entry (comp0, ref0, op, comp1, ref1): the table's own if
   // it has one, else one added.
+  // MAT3's z comp loc table: one byte an entry (1 depth test before texturing, 0 after), then padding
+  zCompLoc(value) {
+    const table = this.matTables[27];
+    if (!table) return 0;
+    let count = 0;
+    while (count < table.bytes.length && table.bytes[count] <= 1) count++;
+    for (let i = 0; i < count; i++) if (table.bytes[i] === value) return i;
+    const known = table.extra.indexOf(value);
+    if (known >= 0) return count + known;
+    table.extra.push(value);
+    return count + table.extra.length - 1;
+  }
   alphaCompare(entry) {
     const table = this.matTables[24], count = Math.floor(table.bytes.length / 8);
     for (let i = 0; i < count; i++) if (entry.every((v, k) => table.bytes[i * 8 + k] === v)) return i;
@@ -546,6 +563,12 @@ class BmdEdit {
     if (alphas.length) {
       const own = this.matTables[24].bytes.subarray(0, Math.floor(this.matTables[24].bytes.length / 8) * 8);
       tables[24] = Buffer.concat([own, ...alphas.map(e => { const b = Buffer.alloc(8, 0xff); e.forEach((v, k) => { b[k] = v; }); return b; })]);
+    }
+    const locs = this.matTables[27]?.extra || [];
+    if (locs.length) {
+      let count = 0;
+      while (count < this.matTables[27].bytes.length && this.matTables[27].bytes[count] <= 1) count++;
+      tables[27] = Buffer.concat([this.matTables[27].bytes.subarray(0, count), Buffer.from(locs)]);
     }
     const head = Buffer.from(this.mat.subarray(0, 0x84));
     head.writeUInt16BE(count, 8);
