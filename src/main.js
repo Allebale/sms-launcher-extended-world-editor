@@ -609,7 +609,7 @@ function makeSaveBackup(reason) {
     return { skipped: true };
   }
   const result = saves.backupSaves(currentSaveDirectory(), saves.backupRoot(), reason);
-  log(result.empty ? result.message : `Saved ${result.count} memory card file(s)${result.mods ? ` and ${result.mods} mod save file(s)` : ''} to ${result.directory}`);
+  log(result.empty ? result.message : `Saved ${result.count} memory card file(s)${result.mods ? ` and ${result.mods} mod save file(s)${result.levels ? ` (${result.levels} of them custom levels' Shines)` : ''}` : ''} to ${result.directory}`);
   return result;
 }
 
