@@ -33,7 +33,7 @@ contextBridge.exposeInMainWorld('sms', {
   worldProjects: () => ipcRenderer.invoke('world-projects'),
   worldOpen: file => ipcRenderer.invoke('world-open', file),
   worldDelete: file => ipcRenderer.invoke('world-delete', file),
-  worldImport: () => ipcRenderer.invoke('world-import'),
+  worldImport: kind => ipcRenderer.invoke('world-import', kind),
   worldExport: (project, kind) => ipcRenderer.invoke('world-export', project, kind),
   worldBudget: (project, episode) => ipcRenderer.invoke('world-budget', project, episode),
   worldPlay: project => ipcRenderer.invoke('world-play', project),

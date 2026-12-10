@@ -43,6 +43,7 @@ const displayScale = require('./display-scale');
 const marioModel = require('./mario-model');
 const characterModel = require('./character-model');
 const characterRoster = require('./character-roster');
+const bspImport = require('./bsp-import');
 const outfitPortraits = require('./outfit-portraits');
 const { Worker } = require('node:worker_threads');
 const world = require('./world');
@@ -1986,7 +1987,35 @@ async function worldSavePicture(event, png, name) {
   return { file: chosen.filePath };
 }
 
-async function worldImport(event) {
+// A Source engine map (.bsp) as a World editor level (bsp-import.js), off the main thread (here when a worker can't start).
+function convertBsp(file) {
+  const options = { name: path.basename(file).replace(/\.bsp$/i, '').replace(/[^\w .,()'-]+/g, ' ').trim().slice(0, 40) || 'Source map',
+    source: path.basename(file) };
+  return new Promise((resolve, reject) => {
+    let started = false;
+    const here = () => { try { resolve(bspImport.convert(fs.readFileSync(file), options)); } catch (error) { reject(error); } };
+    let worker;
+    try { worker = new Worker(path.join(__dirname, 'bsp-import-worker.js'), { workerData: { file, options } }); } catch (_) { here(); return; }
+    worker.on('message', message => {
+      started = true;
+      if (message.error) reject(new Error(message.error));
+      else resolve(message);
+    });
+    worker.on('error', error => (started ? reject(error) : here()));
+  });
+}
+
+async function worldImport(event, kind) {
+  if (kind === 'bsp') {
+    const chosen = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), { title: 'Import a Source map', properties: ['openFile'],
+      filters: [{ name: 'Source engine map (TF2, CS:S, HL2)', extensions: ['bsp'] }] });
+    if (chosen.canceled || !chosen.filePaths[0]) return null;
+    if (fs.statSync(chosen.filePaths[0]).size > 512 << 20) throw new Error('That map is too large to bring over.');
+    const started = Date.now();
+    const { level, stats } = await convertBsp(chosen.filePaths[0]);
+    log(`World editor: brought ${path.basename(chosen.filePaths[0])} over in ${((Date.now() - started) / 1000).toFixed(1)} s: ${stats.models} models, ${stats.textures} textures, ${stats.teleports} teleports${stats.dropped ? `; ${stats.dropped} of its smallest models left out (a level holds 16)` : ''}.`);
+    return worldProject(await worldPremade(level));
+  }
   const chosen = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), { title: 'Import a level', properties: ['openFile'], filters: [{ name: 'World editor level', extensions: ['smsworld'] }] });
   if (chosen.canceled || !chosen.filePaths[0]) return null;
   const stat = fs.statSync(chosen.filePaths[0]);
@@ -2918,7 +2947,7 @@ function registerHandlers() {
   ipcMain.handle('world-projects', () => worldProjects());
   ipcMain.handle('world-open', (_event, file) => worldOpen(file));
   ipcMain.handle('world-delete', (_event, file) => { fs.rmSync(worldLevelFile(file), { force: true }); });
-  ipcMain.handle('world-import', event => worldImport(event));
+  ipcMain.handle('world-import', (event, kind) => worldImport(event, kind));
   ipcMain.handle('world-release', () => worldLibrary?.release());
   ipcMain.handle('world-texture-import', event => worldTextureImport(event));
   ipcMain.handle('world-model-import', event => worldModelImport(event));

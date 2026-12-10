@@ -845,7 +845,19 @@ $('world-open').addEventListener('click', async () => {
       if (saved) await openLevel(saved.base, saved);
     } catch (error) { flash(error.message || String(error), true); }
   });
-  menu.append(importButton);
+  // a Source engine map (Team Fortress 2, Counter-Strike: Source, Half-Life 2) brought over as a level
+  const bspButton = document.createElement('button');
+  bspButton.className = 'world-menu-item world-menu-import';
+  bspButton.textContent = 'Import a Source map (.bsp)…';
+  bspButton.addEventListener('click', async () => {
+    menu.hidePopover();
+    try {
+      flash('Bringing the map over…');
+      const saved = await window.sms.worldImport('bsp');
+      if (saved) await openLevel(saved.base, saved);
+    } catch (error) { flash(error.message || String(error), true); }
+  });
+  menu.append(importButton, bspButton);
   menu.showPopover();
 });
 

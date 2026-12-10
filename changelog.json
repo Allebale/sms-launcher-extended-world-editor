@@ -12,7 +12,8 @@
       "Custom levels: the camera stops at the walls of imported models as it does at the game's own, instead of going through them and dimming the picture round Mario in a circle.",
       "World editor: a Death plane ground for pits, where Mario loses a life as he falls onto it. Out of bounds ground makes the game dim the picture round Mario in a circle while the camera is over it, so pits are better made of Death plane.",
       "Custom levels: see-through parts of imported models, such as a vine's leaves, no longer cut a slit through what is behind them.",
-      "Saves: the launcher's backups say how many of the files are custom levels' Shines (they were already backed up with the mods' saves)."
+      "Saves: the launcher's backups say how many of the files are custom levels' Shines (they were already backed up with the mods' saves).",
+      "World editor: Import a Source map (.bsp) in the level menu brings over a Team Fortress 2, Counter-Strike: Source or Half-Life 2 map as a new level, with its own textures, decals, sprites and teleports."
     ],
     "game": [
       "Fixed the game crashing as it loads a custom level built on a Bianco Hills stage, for levels with \"Make the stage's own objects work\" turned on.",
