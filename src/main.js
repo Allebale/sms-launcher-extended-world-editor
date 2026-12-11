@@ -2019,7 +2019,7 @@ async function worldImport(event, kind) {
   const chosen = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), { title: 'Import a level', properties: ['openFile'], filters: [{ name: 'World editor level', extensions: ['smsworld'] }] });
   if (chosen.canceled || !chosen.filePaths[0]) return null;
   const stat = fs.statSync(chosen.filePaths[0]);
-  if (stat.size > 64 << 20) throw new Error('That file is too large to be a level.');
+  if (stat.size > 256 << 20) throw new Error('That file is too large to be a level.');
   let input;
   try { input = JSON.parse(fs.readFileSync(chosen.filePaths[0], 'utf8')); } catch (_) { throw new Error('That file isn\'t a level from the world editor.'); }
   return worldProject(await worldPremade(input));

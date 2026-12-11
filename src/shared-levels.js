@@ -14,7 +14,7 @@ const BUILT_IN = require('./levels.json');
 const { retrying, httpError } = require('./retry');
 const { newer } = require('./native-mods');
 
-const MAX_SIZE = 64 << 20; // a level file with its models and pictures: far beyond is not one
+const MAX_SIZE = 256 << 20; // a level file with its models and pictures: far beyond is not one
 const ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const REPOSITORY = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
