@@ -286,13 +286,18 @@ function modelPiece(model, group) {
   const parts = m.parts.flatMap((part, i) => {
     const list = piece.byPart[i];
     if (!list.length) return [];
-    const index = new Uint32Array(list.length * 3);
-    list.forEach((t, k) => { index[k * 3] = part.index[t * 3]; index[k * 3 + 1] = part.index[t * 3 + 1]; index[k * 3 + 2] = part.index[t * 3 + 2]; });
-    // (its corners moved so it stands on its own middle, where it's placed: not where it was in the whole model)
-    const position = Float32Array.from(part.position);
+    // only its own corners (the part's others left out: a preview framed them all, the piece a speck in it), moved so it
+    // stands on its own middle where it's placed, not where it was in the whole model
     const at = [(piece.lo[0] + piece.hi[0]) / 2, piece.lo[1], (piece.lo[2] + piece.hi[2]) / 2];
-    for (let v = 0; v < position.length; v += 3) { position[v] -= at[0]; position[v + 1] -= at[1]; position[v + 2] -= at[2]; }
-    return [{ ...part, position, index }];
+    const remap = new Map(), index = new Uint32Array(list.length * 3);
+    list.forEach((t, k) => { for (let c = 0; c < 3; c++) { const v = part.index[t * 3 + c]; if (!remap.has(v)) remap.set(v, remap.size); index[k * 3 + c] = remap.get(v); } });
+    const n = remap.size, position = new Float32Array(n * 3), normal = new Float32Array(n * 3), uv = new Float32Array(n * 2), color = new Uint8Array(n * 4);
+    for (const [v, w] of remap) {
+      for (let a = 0; a < 3; a++) { position[w * 3 + a] = part.position[v * 3 + a] - at[a]; normal[w * 3 + a] = part.normal[v * 3 + a]; }
+      uv[w * 2] = part.uv[v * 2]; uv[w * 2 + 1] = part.uv[v * 2 + 1];
+      for (let a = 0; a < 4; a++) color[w * 4 + a] = part.color[v * 4 + a];
+    }
+    return [{ ...part, position, normal, uv, color, index }];
   });
   return { ...m, parts };
 }

@@ -11,6 +11,18 @@
   },
   "releases": [
     {
+      "version": "1.4.12",
+      "date": "2026-12-16",
+      "launcher": [
+        "World editor: a piece of your model now fills its picture in the catalog's preview, instead of being a speck in its whole model's space."
+      ],
+      "game": {
+        "version": "2026.12.16.1",
+        "commit": "0c1bca07193a0b6ac981442f1e3f335323b28d03",
+        "changes": []
+      }
+    },
+    {
       "version": "1.4.11",
       "date": "2026-12-16",
       "launcher": [
