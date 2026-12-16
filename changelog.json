@@ -4,7 +4,9 @@
     "launcher": [],
     "game": [
       "Fixed custom levels with more than 10 stages crashing as their eleventh stage or later loaded.",
-      "A custom level's Shine set to come out after the 8 red coins now comes out when the eighth is taken."
+      "A custom level's Shine set to come out after the 8 red coins now comes out when the eighth is taken.",
+      "Fixed a custom level's Shines showing as not got after going to another custom level and back.",
+      "Fixed a custom level's next episode, started after a Shine, being named as the first episode."
     ]
   },
   "releases": [
