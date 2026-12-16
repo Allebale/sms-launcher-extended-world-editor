@@ -11,6 +11,18 @@
   },
   "releases": [
     {
+      "version": "1.4.11",
+      "date": "2026-12-16",
+      "launcher": [
+        "World editor: a model's pieces under Your models are now each thing on its own (a carpet with its pattern is one piece), one item for things the model has several of, placed where you click, and named after the model; name a piece in the panel once it's placed."
+      ],
+      "game": {
+        "version": "2026.12.16.1",
+        "commit": "0c1bca07193a0b6ac981442f1e3f335323b28d03",
+        "changes": []
+      }
+    },
+    {
       "version": "1.4.10",
       "date": "2026-12-16",
       "launcher": [

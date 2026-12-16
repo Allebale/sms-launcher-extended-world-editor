@@ -2973,16 +2973,15 @@ function registerHandlers() {
   });
   ipcMain.handle('world-save-picture', (event, png, name) => worldSavePicture(event, png, name));
   ipcMain.handle('world-models', (_event, base, models) => worldStage.setUserModels(worldLib(), String(base || ''), models));
-  // A model's pieces (its triangles that don't touch the rest), biggest first: how many triangles, how big; at most 64
+  // A model's pieces (its triangles that don't touch the rest, with what lies inside them), biggest first: how many
+  // triangles, how big; at most 5000
   ipcMain.handle('world-model-pieces', (_event, id) => {
     const stored = worldStage.userModelStored(worldLib(), String(id || ''));
     if (!stored) return [];
     const model = require('./world-model'), decoded = model.decodeModel(stored);
-    return model.modelPieces(stored).slice(0, 64).map(piece => {
-      const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-      piece.byPart.forEach((list, i) => { const part = decoded.parts[i]; for (const t of list) for (let k = 0; k < 3; k++) { const v = part.index[t * 3 + k]; for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], part.position[v * 3 + a]); hi[a] = Math.max(hi[a], part.position[v * 3 + a]); } } });
-      return { triangles: piece.triangles, size: hi.map((v, a) => Math.round(v - lo[a])) };
-    });
+    void decoded;
+    // each, with the first piece of the same kind (the same thing elsewhere in the model): the catalog lists one a kind
+    return model.modelPieces(stored).slice(0, 5000).map(piece => ({ triangles: piece.triangles, size: piece.hi.map((v, a) => Math.round(v - piece.lo[a])), same: piece.same }));
   });
   // The level's own textures, for the editor to draw them (palette|user-… models) and list them.
   ipcMain.handle('world-textures', (_event, base, textures) => worldStage.setUserTextures(worldLib(), String(base || ''), textures));

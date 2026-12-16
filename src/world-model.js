@@ -192,7 +192,10 @@ function cleanUserModels(input) {
     seen.add(model.id);
     const size = Array.isArray(model.size) && model.size.length === 3 && model.size.every(v => Number.isFinite(v)) ? model.size.map(v => Math.round(v)) : [0, 0, 0];
     // `separate`: exported as a model file of its own (world-stage.js, SEPARATE_SLOTS), not into the stage's
-    out.push({ id: model.id, label: String(model.label || 'My model').slice(0, 40), triangles: Math.round(triangles), size, parts, ...(model.separate ? { separate: true } : {}) });
+    // `pieceNames`: names given to its pieces (by piece number) in the catalog
+    const names = model.pieceNames && typeof model.pieceNames === 'object' ? Object.entries(model.pieceNames)
+      .filter(([g, n]) => /^\d{1,5}$/.test(g) && typeof n === 'string' && n.trim()).slice(0, 4000).map(([g, n]) => [g, n.replace(/[\r\n]+/g, ' ').trim().slice(0, 60)]) : [];
+    out.push({ id: model.id, label: String(model.label || 'My model').slice(0, 40), triangles: Math.round(triangles), size, parts, ...(model.separate ? { separate: true } : {}), ...names.length ? { pieceNames: Object.fromEntries(names) } : {} });
     if (out.length >= MAX_MODELS) break;
   }
   return out;
@@ -237,8 +240,42 @@ function modelPieces(model) {
     if (!groups.has(root)) groups.set(root, m.parts.map(() => []));
     groups.get(root)[pi].push(t / 3);
   } });
-  const out = [...groups.values()].map(byPart => ({ triangles: byPart.reduce((n, l) => n + l.length, 0), byPart }))
+  // Bits that make one thing together without touching (a carpet's pattern laid on it, a window's frame round its
+  // glass) are one piece: a bit mostly inside another's box (grown by 10) goes with it, the smaller into the bigger
+  const bits = [...groups.values()].map(byPart => {
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    byPart.forEach((list, i) => { const part = m.parts[i]; for (const t of list) for (let k = 0; k < 3; k++) { const v = part.index[t * 3 + k]; for (let a = 0; a < 3; a++) { const x = part.position[v * 3 + a]; if (x < lo[a]) lo[a] = x; if (x > hi[a]) hi[a] = x; } } });
+    return { byPart, lo, hi, size: (hi[0] - lo[0] + 20) * (hi[1] - lo[1] + 20) * (hi[2] - lo[2] + 20) };
+  }).sort((a, b) => b.size - a.size);
+  const owner = bits.map((_, i) => i);
+  const top = i => { while (owner[i] !== i) i = owner[i]; return i; };
+  const GROW = 10, MOSTLY = 0.6;
+  if (bits.length <= 4000) for (let i = 1; i < bits.length; i++) {
+    const a = bits[i];
+    for (let j = 0; j < i; j++) {
+      const b = bits[j];
+      let shared = 1;
+      for (let k = 0; k < 3 && shared > 0; k++) shared *= Math.max(0, Math.min(a.hi[k] + GROW, b.hi[k] + GROW) - Math.max(a.lo[k] - GROW, b.lo[k] - GROW));
+      if (shared >= MOSTLY * a.size) { owner[i] = top(j); break; }
+    }
+  }
+  const merged = new Map();
+  bits.forEach((bit, i) => {
+    const r = top(i);
+    if (!merged.has(r)) merged.set(r, m.parts.map(() => []));
+    bit.byPart.forEach((list, p) => merged.get(r)[p].push(...list));
+  });
+  const out = [...merged.values()].map(byPart => {
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    byPart.forEach((list, i) => { const part = m.parts[i]; for (const t of list) for (let k = 0; k < 3; k++) { const v = part.index[t * 3 + k]; for (let a = 0; a < 3; a++) { const x = part.position[v * 3 + a]; if (x < lo[a]) lo[a] = x; if (x > hi[a]) hi[a] = x; } } });
+    // the same thing again elsewhere in the model (as many triangles of each picture, as big each way): one kind
+    const size = hi.map((x, a) => x - lo[a]);
+    const kind = `${byPart.map(l => l.length).join(',')}|${size.map(x => Math.round(x / 10)).sort((a, b) => a - b).join(',')}`;
+    return { triangles: byPart.reduce((n, l) => n + l.length, 0), byPart, lo, hi, kind };
+  })
     .sort((a, b) => b.triangles - a.triangles || a.byPart.findIndex(l => l.length) - b.byPart.findIndex(l => l.length) || (a.byPart.find(l => l.length)[0] - b.byPart.find(l => l.length)[0]));
+  const first = new Map();
+  out.forEach((piece, g) => { if (!first.has(piece.kind)) first.set(piece.kind, g); piece.same = first.get(piece.kind); });
   pieceCache.set(m.id, out);
   return out;
 }
@@ -251,7 +288,11 @@ function modelPiece(model, group) {
     if (!list.length) return [];
     const index = new Uint32Array(list.length * 3);
     list.forEach((t, k) => { index[k * 3] = part.index[t * 3]; index[k * 3 + 1] = part.index[t * 3 + 1]; index[k * 3 + 2] = part.index[t * 3 + 2]; });
-    return [{ ...part, index }];
+    // (its corners moved so it stands on its own middle, where it's placed: not where it was in the whole model)
+    const position = Float32Array.from(part.position);
+    const at = [(piece.lo[0] + piece.hi[0]) / 2, piece.lo[1], (piece.lo[2] + piece.hi[2]) / 2];
+    for (let v = 0; v < position.length; v += 3) { position[v] -= at[0]; position[v + 1] -= at[1]; position[v + 2] -= at[2]; }
+    return [{ ...part, position, index }];
   });
   return { ...m, parts };
 }

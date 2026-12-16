@@ -1369,14 +1369,33 @@ function withStagePieces(list) {
 
 // The level's own models in the catalog, to place like the stage pieces.
 const modelPieceList = new Map(); // model id -> its pieces ([{ triangles, size }]), from the launcher
+// A piece's name in the catalog: the one given to it, else the model's (what's after "Workshop:" and before any
+// brackets), one of a kind with its number (Christmas carpets: "Christmas carpet 2"), a list of things with "piece"
+function pieceName(model, g, n) {
+  const given = model.pieceNames?.[g];
+  if (given) return given;
+  const short = (model.label.split(': ').pop() || model.label).replace(/\s*\(.*$/, '').trim() || model.label;
+  if (/,| and /.test(short)) return `${short}, piece ${n + 1}`;
+  const one = /ss$/.test(short) ? short : short.replace(/ies$/, 'y').replace(/s$/, '');
+  return `${one} ${n + 1}`;
+}
 function withUserModels(list) {
   const models = project?.models || [];
-  const pieceItems = models.flatMap(model => (modelPieceList.get(model.id) || []).length > 1 ? modelPieceList.get(model.id).map((piece, g) => ({
-    key: `usermodel:${model.id}:g${g}`, type: 'Piece of your 3D model', variant: '', label: `${model.label}, piece ${g + 1}`, category: 'yours', piece: 'model', userModel: model.id, group: g,
-    worlds: [], scenes: [], count: 1, model: `usermodel|${model.id}|g${g}`, source: null, scale: [1, 1, 1],
-    note: `One piece of ${model.label} (its triangles that don't touch the rest): ${piece.triangles.toLocaleString()} triangles, ${piece.size.map(v => (v / 100).toFixed(1)).join(' × ')} m. It stands where it is in the whole model.`,
-    search: `${model.label} piece ${g + 1} your model 3d`.toLowerCase(),
-  })) : []);
+  // its pieces, one of each kind (copies of one thing are one item), bits under 40 units and shadows left out
+  const pieceItems = models.flatMap(model => {
+    const pieces = modelPieceList.get(model.id) || [];
+    if (pieces.length < 2 || /shadow/i.test(model.label)) return [];
+    const kinds = pieces.map((piece, g) => ({ piece, g, copies: pieces.filter(p => p.same === g).length })).filter(({ piece, g }) => piece.same === g && Math.max(...piece.size) >= 40);
+    return kinds.map(({ piece, g, copies }, n) => {
+      const label = pieceName(model, g, n);
+      return {
+        key: `usermodel:${model.id}:g${g}`, type: 'Piece of your 3D model', variant: '', label, category: 'yours', piece: 'model', userModel: model.id, group: g,
+        worlds: [], scenes: [], count: copies, model: `usermodel|${model.id}|g${g}`, source: null, scale: [1, 1, 1],
+        note: `One piece of ${model.label}${copies > 1 ? ` (it has ${copies} like it)` : ''}: ${piece.triangles.toLocaleString()} triangles, ${piece.size.map(v => (v / 100).toFixed(1)).join(' × ')} m. Name it in the panel once it's placed.`,
+        search: `${label} ${model.label} piece your model 3d`.toLowerCase(),
+      };
+    });
+  });
   const items = models.map(model => ({
     key: `usermodel:${model.id}`, type: 'Your 3D model', variant: '', label: model.label, category: 'yours', piece: 'model', userModel: model.id,
     worlds: [], scenes: [], count: 1, model: `usermodel|${model.id}`, source: null, scale: [1, 1, 1],
@@ -1677,6 +1696,13 @@ function renderInspector() {
     ground.value = object.piece.ground || 'stone';
     ground.disabled = object.piece.solid === false;
     const model = project.models.find(m => m.id === object.piece.ref);
+    // a piece of a model: its name in the catalog (the first of its kind's)
+    const pieces = modelPieceList.get(object.piece.ref) || [], g = Number.isInteger(object.piece.group) ? pieces[object.piece.group]?.same ?? object.piece.group : null;
+    $('world-piece-name-row').hidden = g === null;
+    if (g !== null && model && document.activeElement !== $('world-piece-name')) {
+      const kinds = pieces.filter((p, i) => p.same === i && Math.max(...p.size) >= 40);
+      $('world-piece-name').value = pieceName(model, g, Math.max(0, kinds.indexOf(pieces[g])));
+    }
     $('world-model-separate').checked = Boolean(model?.separate);
     $('world-model-separate-note').textContent = model?.separate ? 'Every copy of this model is drawn from its own file. Its ground, when solid, is still in the stage\'s ground.' : '';
     $('world-model-separate-note').hidden = !model?.separate;
@@ -1786,6 +1812,17 @@ async function replaceTexture(texture) {
 
 const selectedPiece = () => { const object = selected && objectById(selected); return object?.piece && !MODEL_PIECES.has(object.piece.kind) ? object.piece : null; };
 const selectedModel = () => { const object = selected && objectById(selected); return object?.piece?.kind === 'model' ? object.piece : null; };
+$('world-piece-name').addEventListener('change', event => {
+  const piece = selectedModel(), model = piece && project.models.find(m => m.id === piece.ref);
+  if (!model || !Number.isInteger(piece.group)) return;
+  const g = (modelPieceList.get(model.id) || [])[piece.group]?.same ?? piece.group, name = event.target.value.replace(/[\r\n]+/g, ' ').trim().slice(0, 60);
+  change('Name a piece', () => {
+    const names = { ...model.pieceNames || {} };
+    if (name) names[g] = name; else delete names[g];
+    if (Object.keys(names).length) model.pieceNames = names; else delete model.pieceNames;
+  });
+  if (catalogBase) { catalog = withUserModels(catalogBase); renderCatalog(); }
+});
 $('world-model-solid').addEventListener('change', event => { const piece = selectedModel(); if (piece) change('Make solid', () => { piece.solid = event.target.checked; }); });
 $('world-model-ground').addEventListener('change', event => { const piece = selectedModel(); if (piece) change('Change footsteps', () => { piece.ground = event.target.value; }); });
 $('world-model-separate').addEventListener('change', event => {
