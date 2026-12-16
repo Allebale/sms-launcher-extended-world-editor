@@ -14,7 +14,13 @@
       "Custom levels: see-through parts of imported models, such as a vine's leaves, no longer cut a slit through what is behind them.",
       "Saves: the launcher's backups say how many of the files are custom levels' Shines (they were already backed up with the mods' saves).",
       "World editor: Import a Source map (.bsp) in the level menu brings over a Team Fortress 2, Counter-Strike: Source or Half-Life 2 map as a new level, with its own textures, decals, sprites and teleports.",
-      "World editor and Levels page: level files up to 256 MB can be imported and downloaded (the limit was 64 MB)."
+      "World editor and Levels page: level files up to 256 MB can be imported and downloaded (the limit was 64 MB).",
+      "World editor: Move earlier and Move later, under Level, change an episode's place in the episode select, taking its objects, pieces and versions of the level's parts with it.",
+      "World editor: Parts, under Level, adds a part to the level (an interior or secret level built on another stage) or removes one.",
+      "World editor: Stages, under Level, lists the stages the level is played as and how many it has room for, and can give an episode its own version of a part or merge one back into the first episode's.",
+      "World editor: your own models' pictures can be replaced: select a placed model and choose Replace beside a part under Textures.",
+      "World editor: a model of yours made of pieces that don't touch, such as a whole room of furniture, also offers each piece on its own under Your models, to place just the ones you want.",
+      "World editor: No FLUDD here takes Mario's FLUDD away in an episode or a part of a custom level, as in the secret levels. It needs a game that supports it."
     ],
     "game": [
       "Fixed the game crashing as it loads a custom level built on a Bianco Hills stage, for levels with \"Make the stage's own objects work\" turned on.",

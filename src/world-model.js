@@ -218,4 +218,42 @@ function decodeModel(model) {
   return out;
 }
 
-module.exports = { MODEL_ID, MAX_MODELS, MAX_TRIANGLES, isUserModel, readGlb, encodeModel, cleanUserModels, decodeModel };
+
+// A model's pieces: its triangles that touch (share a corner's place, across its parts) together, biggest first.
+// [{ triangles, parts: [{ part, index }] }], each a piece that can be placed on its own (a piece's `group`).
+const pieceCache = new Map();
+function modelPieces(model) {
+  const m = decodeModel(model);
+  if (pieceCache.has(m.id)) return pieceCache.get(m.id);
+  if (pieceCache.size > 32) pieceCache.delete(pieceCache.keys().next().value);
+  const ids = new Map(), parent = [];
+  const idOf = (P, v) => { const key = `${Math.round(P[v * 3] * 10)},${Math.round(P[v * 3 + 1] * 10)},${Math.round(P[v * 3 + 2] * 10)}`; if (!ids.has(key)) { ids.set(key, parent.length); parent.push(parent.length); } return ids.get(key); };
+  const find = a => { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; };
+  const corner = m.parts.map(part => Array.from(part.index, v => idOf(part.position, v)));
+  corner.forEach(c => { for (let t = 0; t < c.length; t += 3) { const a = find(c[t]); parent[find(c[t + 1])] = a; parent[find(c[t + 2])] = find(a); } });
+  const groups = new Map();
+  corner.forEach((c, pi) => { for (let t = 0; t < c.length; t += 3) {
+    const root = find(c[t]);
+    if (!groups.has(root)) groups.set(root, m.parts.map(() => []));
+    groups.get(root)[pi].push(t / 3);
+  } });
+  const out = [...groups.values()].map(byPart => ({ triangles: byPart.reduce((n, l) => n + l.length, 0), byPart }))
+    .sort((a, b) => b.triangles - a.triangles || a.byPart.findIndex(l => l.length) - b.byPart.findIndex(l => l.length) || (a.byPart.find(l => l.length)[0] - b.byPart.find(l => l.length)[0]));
+  pieceCache.set(m.id, out);
+  return out;
+}
+// The model with only one of its pieces (its parts without that piece's triangles left out).
+function modelPiece(model, group) {
+  const m = decodeModel(model), piece = modelPieces(model)[group];
+  if (!piece) return m;
+  const parts = m.parts.flatMap((part, i) => {
+    const list = piece.byPart[i];
+    if (!list.length) return [];
+    const index = new Uint32Array(list.length * 3);
+    list.forEach((t, k) => { index[k * 3] = part.index[t * 3]; index[k * 3 + 1] = part.index[t * 3 + 1]; index[k * 3 + 2] = part.index[t * 3 + 2]; });
+    return [{ ...part, index }];
+  });
+  return { ...m, parts };
+}
+
+module.exports = { modelPieces, modelPiece, MODEL_ID, MAX_MODELS, MAX_TRIANGLES, isUserModel, readGlb, encodeModel, cleanUserModels, decodeModel };

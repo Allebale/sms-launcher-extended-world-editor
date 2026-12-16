@@ -251,6 +251,7 @@
                 <div id="world-budget-rows" class="world-budget-rows"></div>
                 <p id="world-budget-note" class="helper world-note" hidden></p>
               </div>
+              <label class="world-check" title="Mario has no FLUDD here, as in the secret levels; he has it back leaving. In a level with episodes, for the episode shown (a part: every episode's). Needs a game with custom levels' no_fludd"><input id="world-no-fludd" type="checkbox"><span>No FLUDD here</span></label>
               <label class="world-field"><span>Sun</span><select id="world-sun" aria-label="Where the sun stands"><option value="">As the stage has it</option><option value="morning">Morning</option><option value="noon">Noon</option><option value="afternoon">Afternoon (3 pm)</option><option value="evening">Evening</option></select></label>
               <p id="world-wires-info" class="helper" hidden></p>
               <label class="switch world-switch"><span><strong>Show ground types</strong><small>Colours the ground by type. Always on while painting.</small></span><input id="world-show-ground" type="checkbox"><i></i></label>
@@ -329,6 +330,28 @@
               <div class="world-row">
                 <button id="world-episode-new" class="subtle" title="A new episode with a copy of this one's objects">New episode</button>
                 <button id="world-episode-remove" class="subtle danger">Remove this episode</button>
+              </div>
+              <div class="world-row">
+                <button id="world-episode-earlier" class="subtle" title="Swap this episode with the one before it in the episode select: its objects, pieces and parts go with it">Move earlier</button>
+                <button id="world-episode-later" class="subtle" title="Swap this episode with the one after it in the episode select: its objects, pieces and parts go with it">Move later</button>
+              </div>
+            </div>
+            <div id="world-parts-section" class="world-episodes">
+              <h3>Parts</h3>
+              <p class="helper">The level's own levels, such as an interior or a secret level, each built on a stage of its own. A stage exit leads into one: Part, at the top, edits it.</p>
+              <div id="world-parts-list" class="world-parts-list"></div>
+              <label class="world-field"><span>New part on</span><select id="world-part-base" aria-label="The stage a new part is built on"></select></label>
+              <label class="world-field"><span>Its name</span><input id="world-part-name" type="text" maxlength="40" spellcheck="false" placeholder="Name of the new part"></label>
+              <label class="world-check" title="Its ground, buildings and objects gone (its sea and sky stay), to build your own"><input id="world-part-plain" type="checkbox"><span>Start from an empty stage</span></label>
+              <button id="world-part-add" class="subtle">Add part</button>
+            </div>
+            <div id="world-stages" class="world-episodes">
+              <h3>Stages</h3>
+              <p class="helper">What the game plays the level as: each episode, then each different version of its parts (the episodes that have a part the same share one). <span id="world-stages-room"></span></p>
+              <div id="world-stages-list" class="world-stages-list"></div>
+              <div class="world-row">
+                <label class="world-field"><span>Own version of</span><select id="world-stage-part" aria-label="The part this episode gets its own version of"></select></label>
+                <button id="world-stage-own" class="subtle" title="This episode gets its own version of the part, to change without changing the other episodes'. One more stage">For this episode</button>
               </div>
             </div>
           </div>

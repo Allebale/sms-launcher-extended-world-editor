@@ -1585,7 +1585,7 @@ function worldModel(ref) {
   const library = worldLib(), [scene, file, extra] = String(ref).split('|');
   if (scene === 'modmodel') return worldStage.modModel(library, String(ref), modModelFile(file, extra));
   if (scene === 'palette' && /^[a-z0-9-]{1,40}$/.test(file || '') && extra === undefined) return library.model(ref);
-  if (scene === 'usermodel' && /^model-[0-9a-f]{12}$/.test(file || '') && extra === undefined) return library.model(ref);
+  if (scene === 'usermodel' && /^model-[0-9a-f]{12}$/.test(file || '') && (extra === undefined || /^g\d{1,4}$/.test(extra))) return library.model(ref);
   if (scene === 'prefab' && library.scenes().includes(file) && /^-?\d+,-?\d+,-?\d+,-?\d+$/.test(extra || '')) return library.model(ref);
   if (!file || file.includes('..') || (extra && !/^(npc:\d+:-?\d+,-?\d+:-?\d+,-?\d+,-?\d+:\d+|tint:\d{1,3},\d{1,3},\d{1,3})$/.test(extra))
     || !(scene === 'mario' || scene === 'common' || library.scenes().includes(scene))) throw new Error('That model isn\'t on your disc.');
@@ -1773,24 +1773,7 @@ async function worldPlay(input) {
 // each episode's after the one before (the game keeps them as the level's own), and level.ini says
 // which is each episode's own (the first it has), for the episode select.
 function writeLevelFolder(library, project, slot, dir) {
-  const episodes = project.episodes?.length ? project.episodes : [{ name: project.name }];
-  const piecesOf = i => world.piecesInEpisode(project, i);
-  const main = episodes.map((episode, i) => i === 0 ? { ...project, pieces: piecesOf(0) } : { ...project, edits: episode.edits, added: episode.added, flyIn: episode.flyIn, pieces: piecesOf(i) });
-  // A sublevel as each episode has it: its objects and pieces in that episode (one with none of its own has the
-  // first's); episodes that have it the same share one stage
-  const sublevels = project.sublevels || [];
-  const variantOf = (sub, k) => { const { episodes: subEpisodes, ...rest } = sub, e = subEpisodes?.[k];
-    return k > 0 && e && (e.added || e.edits) ? { ...rest, edits: e.edits || {}, added: e.added || [], pieces: world.piecesInEpisode(sub, k) } : { ...rest, pieces: world.piecesInEpisode(sub, 0) }; };
-  const subStages = [], subStageOf = sublevels.map(() => []), usedBy = [];
-  // (only as the episodes that lead to it have it: one an episode has no way into needs no stage of its own, as
-  // when the World editor kept its objects for every episode; when no episode leads to it, or another of the
-  // level's own levels does, every episode's, as before)
-  const leadsTo = (stage, base) => (stage.added || []).some(a => a.exit?.scene === base);
-  sublevels.forEach((sub, s) => { const seen = new Map();
-    const reached = sublevels.some(other => other !== sub && leadsTo(other, sub.base)) ? [] : main.map((stage, k) => leadsTo(stage, sub.base) ? k : -1).filter(k => k >= 0);
-    episodes.forEach((_, k) => { const v = variantOf(sub, reached.length && !reached.includes(k) ? reached[0] : k), key = JSON.stringify([v.edits, v.added, v.pieces.map(p => p.uid)]);
-      if (!seen.has(key)) { seen.set(key, main.length + subStages.length); subStages.push(v); usedBy.push([]); }
-      subStageOf[s][k] = seen.get(key); if (!reached.length || reached.includes(k)) usedBy[seen.get(key) - main.length].push(k); }); });
+  const { episodes, main, sublevels, subStages, subStageOf, usedBy } = world.stagePlan(project);
   const stages = [...main, ...subStages];
   if (stages.length > slot.episodes) throw new Error(`A level has room for ${slot.episodes} stages (its episodes and the levels its stage exits lead to), not ${stages.length}.`);
   // each stage's exits: an episode's lead to its own copy of each sublevel; a sublevel's lead back to the episode
@@ -1847,7 +1830,10 @@ function writeLevelFolder(library, project, slot, dir) {
   fs.writeFileSync(path.join(dir, 'level.ini'), `id = ${id}\nname = ${line(project.name)}\nauthor = ${line(project.author)}\ndescription = ${line(project.description)}\n`
     + `shines = ${count('Shine')}\nblue_coins = ${blueIds.size}\n` + episodeLines + modLines
     // its stages' own objects made to work (the World editor's choice): the game loads what they need
-    + ([project, ...(project.sublevels || [])].some(stage => stage.stageObjects) ? 'stage_objects = 1\n' : ''));
+    + ([project, ...(project.sublevels || [])].some(stage => stage.stageObjects) ? 'stage_objects = 1\n' : '')
+    // the stages where Mario has no FLUDD (an episode's, a sublevel's every version)
+    + (() => { const none = stages.map((stage, s) => s < main.length ? (project.episodes?.length ? project.episodes[s]?.noFludd : project.noFludd) : stage.noFludd).flatMap((on, s) => on ? [s] : []);
+      return none.length ? `no_fludd = ${none.join(',')}\n` : ''; })());
   return { stages: stages.length, episodes: main.length };
 }
 
@@ -2952,6 +2938,12 @@ function registerHandlers() {
   ipcMain.handle('world-texture-import', event => worldTextureImport(event));
   ipcMain.handle('world-model-import', event => worldModelImport(event));
   // The textures a placed thing shows that can be given another picture, as PNGs.
+  // The stages the level is played as, and how many the custom levels' slot has room for (the World editor's Stages list)
+  ipcMain.handle('world-stage-plan', (_event, project) => {
+    const plan = world.stagePlan(project || {}), room = (() => { try { return world.levelSlot(worldLib())?.episodes || null; } catch (_) { return null; } })();
+    return { room, stages: [...plan.main.map((_, k) => ({ kind: 'episode', episode: k, name: plan.episodes[k]?.name || project.name })),
+      ...plan.subStages.map((stage, i) => ({ kind: 'part', part: plan.partOf[i], name: stage.name, episodes: plan.usedBy[i] }))] };
+  });
   ipcMain.handle('world-retexturable', (_event, ref) => {
     if (String(ref).startsWith('modmodel|')) return [];  // a mod's own: changed in the mod
     worldModel(ref);  // checks the ref
@@ -2960,6 +2952,17 @@ function registerHandlers() {
   });
   ipcMain.handle('world-save-picture', (event, png, name) => worldSavePicture(event, png, name));
   ipcMain.handle('world-models', (_event, base, models) => worldStage.setUserModels(worldLib(), String(base || ''), models));
+  // A model's pieces (its triangles that don't touch the rest), biggest first: how many triangles, how big; at most 64
+  ipcMain.handle('world-model-pieces', (_event, id) => {
+    const stored = worldStage.userModelStored(worldLib(), String(id || ''));
+    if (!stored) return [];
+    const model = require('./world-model'), decoded = model.decodeModel(stored);
+    return model.modelPieces(stored).slice(0, 64).map(piece => {
+      const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      piece.byPart.forEach((list, i) => { const part = decoded.parts[i]; for (const t of list) for (let k = 0; k < 3; k++) { const v = part.index[t * 3 + k]; for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], part.position[v * 3 + a]); hi[a] = Math.max(hi[a], part.position[v * 3 + a]); } } });
+      return { triangles: piece.triangles, size: hi.map((v, a) => Math.round(v - lo[a])) };
+    });
+  });
   // The level's own textures, for the editor to draw them (palette|user-… models) and list them.
   ipcMain.handle('world-textures', (_event, base, textures) => worldStage.setUserTextures(worldLib(), String(base || ''), textures));
   ipcMain.handle('world-export', (event, project, kind) => worldExport(event, project, kind));

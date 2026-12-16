@@ -1282,3 +1282,9 @@ small.renderer-warning { color: #a8481a; }
 .dark .world-note { background: #3b3214; color: #f5d68a; }
 .shared-level-row { align-items: center; }
 .shared-level-picture { width: 160px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; flex: none; }
+
+/* the World editor's Parts and Stages lists */
+.world-parts-list, .world-stages-list { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+.world-parts-row, .world-stages-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+.world-parts-row span, .world-stages-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.world-over { color: var(--danger, #e5534b); font-weight: 600; }

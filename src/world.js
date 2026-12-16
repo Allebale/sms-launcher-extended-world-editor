@@ -1229,7 +1229,9 @@ function cleanProject(input, scenes, nested = false) {
   const episodes = !Array.isArray(input.episodes) ? [] : input.episodes.slice(0, EPISODES_MAX).map((episode, i) =>
     ({ name: episodeName(episode?.name, i + 1), ...i === 0 || (nested && !episode?.added && !episode?.edits) ? {} : objectsOf(episode || {}),
       // the Shine that is its own (its number), which the episode select shows as got or not
-      ...Number.isInteger(episode?.shine) && episode.shine >= 0 && episode.shine < 120 ? { shine: episode.shine } : {} }));
+      ...Number.isInteger(episode?.shine) && episode.shine >= 0 && episode.shine < 120 ? { shine: episode.shine } : {},
+      // Mario without FLUDD in it (level.ini's no_fludd)
+      ...episode?.noFludd === true && !nested ? { noFludd: true } : {} }));
   const paint = {};
   for (const [triangle, code] of Object.entries(input.paint || {}))
     if (/^\d{1,7}$/.test(triangle) && Number.isInteger(code) && code >= 0 && code <= 0xffffff) paint[triangle] = code;
@@ -1247,6 +1249,8 @@ function cleanProject(input, scenes, nested = false) {
     // its stage's own objects made to work (the World editor's choice): what the game loads for them only in
     // their own world is loaded in the level too (level.ini's stage_objects), and their events left out with them
     ...input.stageObjects ? { stageObjects: true } : {},
+    // Mario without FLUDD in it (a level with no episodes, or a sublevel: all of it; level.ini's no_fludd)
+    ...input.noFludd === true ? { noFludd: true } : {},
     ...sublevels.length ? { sublevels } : {}, ...episodes.length ? { episodes } : {},
     // what's hidden in the World editor only (its ids; the game still has them)
     ...Array.isArray(input.editorHidden) && input.editorHidden.length ? { editorHidden: input.editorHidden.filter(id => typeof id === 'string' && id.length <= 120).slice(0, 5000) } : {},
@@ -1786,6 +1790,28 @@ function shineAppears(node, added) {
 }
 
 // The pieces an episode's stage has: a piece may be in some episodes only (its episodes: their numbers; none, every one)
+// The stages a level is played as (its folder's stage0.szs...): its episodes, then each different version of its
+// sublevels. A sublevel as each episode has it: its objects and pieces in that episode (one with none of its own has the
+// first's); episodes that have it the same share one stage, and only as the episodes that lead to it have it: one an
+// episode has no way into needs no stage of its own (when no episode leads to it, or another of the level's own levels
+// does, every episode's, as before). usedBy: for each sublevel stage, the episodes that have it.
+function stagePlan(project) {
+  const episodes = project.episodes?.length ? project.episodes : [{ name: project.name }];
+  const piecesOf = i => piecesInEpisode(project, i);
+  const main = episodes.map((episode, i) => i === 0 ? { ...project, pieces: piecesOf(0) } : { ...project, edits: episode.edits, added: episode.added, flyIn: episode.flyIn, pieces: piecesOf(i) });
+  const sublevels = project.sublevels || [];
+  const variantOf = (sub, k) => { const { episodes: subEpisodes, ...rest } = sub, e = subEpisodes?.[k];
+    return k > 0 && e && (e.added || e.edits) ? { ...rest, edits: e.edits || {}, added: e.added || [], pieces: piecesInEpisode(sub, k) } : { ...rest, pieces: piecesInEpisode(sub, 0) }; };
+  const subStages = [], subStageOf = sublevels.map(() => []), usedBy = [], partOf = [];
+  const leadsTo = (stage, base) => (stage.added || []).some(a => a.exit?.scene === base);
+  sublevels.forEach((sub, s) => { const seen = new Map();
+    const reached = sublevels.some(other => other !== sub && leadsTo(other, sub.base)) ? [] : main.map((stage, k) => leadsTo(stage, sub.base) ? k : -1).filter(k => k >= 0);
+    episodes.forEach((_, k) => { const v = variantOf(sub, reached.length && !reached.includes(k) ? reached[0] : k), key = JSON.stringify([v.edits, v.added, v.pieces.map(p => p.uid)]);
+      if (!seen.has(key)) { seen.set(key, main.length + subStages.length); subStages.push(v); usedBy.push([]); partOf.push(s); }
+      subStageOf[s][k] = seen.get(key); if (!reached.length || reached.includes(k)) usedBy[seen.get(key) - main.length].push(k); }); });
+  return { episodes, main, sublevels, subStages, subStageOf, usedBy, partOf };
+}
+
 function piecesInEpisode(project, episode) {
   return (project.pieces || []).filter(piece => !Array.isArray(piece.episodes) || piece.episodes.includes(episode));
 }
@@ -2066,7 +2092,7 @@ function originalPath(tree, file) {
 module.exports = {
   raiseActiveEnemies, groundTest, wanderGraph,
   piecesInEpisode,
-  Library, WORLDS, CATEGORIES, SURFACES, GROUND_TYPES, CAMERA_TYPES, CATALOG_VERSION, PROJECT_FORMAT, FLOOR_NORMAL, worldOf, sceneLabel, buildCatalog, loadLevel, cleanProject,
+  stagePlan, Library, WORLDS, CATEGORIES, SURFACES, GROUND_TYPES, CAMERA_TYPES, CATALOG_VERSION, PROJECT_FORMAT, FLOOR_NORMAL, worldOf, sceneLabel, buildCatalog, loadLevel, cleanProject,
   buildScene, buildCollision, buildModel, buildArchive, stageTable, stageStart, levelSlot, playTexts, setMessages, readTransform, writeTransform, describe, categoryOf, labelOf, humanize, fitManagers,
   paintNpc, parseNpcLook, NPC_TYPES, retexturable, applyRetextures, growCollisionPools, levelBudget, setSun, applyWires, wireCube, resolvePremade, applyMessages, resourcesFor,
 };

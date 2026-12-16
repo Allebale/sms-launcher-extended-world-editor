@@ -235,7 +235,7 @@ function withEpisodesInPlace(p) {
   const first = objectsOf(0);
   return {
     ...rest, edits: first.edits, added: first.added, flyIn: first.flyIn, playEpisode: episode,
-    episodes: rest.episodes.map((e, i) => ({ name: e.name, ...Number.isInteger(e.shine) ? { shine: e.shine } : {}, ...i === 0 || !own(i) ? {} : objectsOf(i) })),
+    episodes: rest.episodes.map((e, i) => ({ name: e.name, ...Number.isInteger(e.shine) ? { shine: e.shine } : {}, ...e.noFludd ? { noFludd: true } : {}, ...i === 0 || !own(i) ? {} : objectsOf(i) })),
   };
 }
 // Every Shine of the level its own number (0..119), kept once given (saved with the level), so a
@@ -272,7 +272,7 @@ function switchEpisode(to) {
   project.edits = next.edits || {};
   project.added = next.added || [];
   project.flyIn = next.flyIn;
-  project.episodes[to] = { name: next.name, ...Number.isInteger(next.shine) ? { shine: next.shine } : {} };
+  project.episodes[to] = { name: next.name, ...Number.isInteger(next.shine) ? { shine: next.shine } : {}, ...next.noFludd ? { noFludd: true } : {} };
   project.episode = to;
 }
 function renderEpisodes() {
@@ -293,6 +293,8 @@ function renderEpisodes() {
   own.disabled = shines.length < 2;
   $('world-episode-remove').disabled = episodeCount() < 2;
   $('world-episode-new').disabled = episodeCount() >= 8;
+  $('world-episode-earlier').disabled = currentEpisode() === 0 || episodeCount() < 2;
+  $('world-episode-later').disabled = currentEpisode() >= episodeCount() - 1;
 }
 function newEpisode() {
   if (episodeCount() >= 8) return flash('A level has at most 8 episodes.', true);
@@ -387,6 +389,138 @@ $('world-episode-own').addEventListener('click', () => {
   if (added?.type === 'Shine') { numberShines(); chooseEpisodeShine(added.shine); }
 });
 $('world-episode-new').addEventListener('click', newEpisode);
+
+// The episodes' order (the episode select's): this one swapped with the one before or after, with its objects, the
+// pieces in it, and its version of each part
+function moveEpisode(by) {
+  const at = currentEpisode(), to = at + by;
+  if (parentLevel || !project.episodes?.length || to < 0 || to >= project.episodes.length) return;
+  change(by < 0 ? 'Move an episode earlier' : 'Move an episode later', () => {
+    const eps = project.episodes;
+    eps[at] = { ...eps[at], edits: project.edits, added: project.added, flyIn: project.flyIn };
+    [eps[at], eps[to]] = [eps[to], eps[at]];
+    const swap = i => i === at ? to : i === to ? at : i;
+    const swapPieces = pieces => { for (const piece of pieces || []) if (Array.isArray(piece.episodes)) piece.episodes = piece.episodes.map(swap).sort((a, b) => a - b); };
+    swapPieces(project.pieces);
+    for (const sub of project.sublevels || []) {
+      swapPieces(sub.pieces);
+      if (!sub.episodes?.length) continue;
+      // a part's version for an episode: its own, or (none) its first's
+      const own = k => k === 0 ? { edits: sub.edits || {}, added: sub.added || [] } : sub.episodes[k]?.added || sub.episodes[k]?.edits ? { edits: sub.episodes[k].edits || {}, added: sub.episodes[k].added || [] } : null;
+      const first = own(0), A = own(at) || first, B = own(to) || first;
+      const set = (k, v) => {
+        if (k === 0) { sub.edits = v.edits; sub.added = v.added; return; }
+        const e = sub.episodes[k] || (sub.episodes[k] = { name: eps[k]?.name || '' });
+        if (v === null) { delete e.edits; delete e.added; } else { e.edits = v.edits; e.added = v.added; }
+      };
+      const lo = Math.min(at, to), hi = Math.max(at, to), vLo = lo === at ? A : B, vHi = hi === at ? A : B;
+      // (the later one gets the earlier's; the earlier the later's; one the same as the first's is the first's)
+      set(lo, vHi);
+      const newFirst = lo === 0 ? vHi : first;
+      set(hi, JSON.stringify(vLo) === JSON.stringify(newFirst) ? null : vLo);
+      sub.episodes.forEach((e, k) => { if (e && eps[k]) e.name = eps[k].name; });
+    }
+    const moved = eps[to];
+    project.edits = moved.edits || {}; project.added = moved.added || []; project.flyIn = moved.flyIn;
+    eps[to] = { name: moved.name, ...Number.isInteger(moved.shine) ? { shine: moved.shine } : {}, ...moved.noFludd ? { noFludd: true } : {} };
+    project.episode = to;
+    selected = null; group = [];
+  });
+}
+$('world-episode-earlier').addEventListener('click', () => moveEpisode(-1));
+$('world-episode-later').addEventListener('click', () => moveEpisode(1));
+
+// --- Parts: added, removed; and the stages the level is played as ------------------------------------------
+function renderPartsSection() {
+  if (!project || parentLevel) return;
+  const subs = project.sublevels || [];
+  $('world-parts-list').replaceChildren(...subs.map((sub, i) => {
+    const row = document.createElement('div'); row.className = 'world-parts-row';
+    const text = document.createElement('span'); text.textContent = `${sub.name} (on ${sceneLabel(sub.base)})`;
+    const remove = document.createElement('button'); remove.className = 'subtle danger'; remove.textContent = 'Remove';
+    remove.addEventListener('click', () => removePart(i));
+    row.append(text, remove); return row;
+  }));
+  if (!subs.length) { const none = document.createElement('p'); none.className = 'helper'; none.textContent = 'None yet.'; $('world-parts-list').append(none); }
+  const used = new Set([project.base, ...subs.map(sub => sub.base)]), select = $('world-part-base');
+  const keep = select.value;
+  select.replaceChildren(...levels.worlds.flatMap(world => world.scenes.filter(scene => !used.has(scene)).map(scene => new Option(levels.scenes[scene].label, scene))));
+  if ([...select.options].some(o => o.value === keep)) select.value = keep;
+  $('world-part-add').disabled = !select.options.length || subs.length >= 8;
+  renderStages();
+}
+$('world-part-add').addEventListener('click', () => {
+  if (!project || parentLevel) return;
+  const scene = $('world-part-base').value, name = ($('world-part-name').value || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 40) || sceneLabel(scene);
+  if (!scene) return;
+  const plain = $('world-part-plain').checked;
+  change('Add a part', () => {
+    const part = { ...newProject(scene), name, ...plain ? { blank: true, plain: true, emptyAll: true } : {} };
+    delete part.disc;
+    if (project.episodes?.length) part.episodes = project.episodes.map(e => ({ name: e.name }));
+    project.sublevels = [...project.sublevels || [], part];
+  });
+  $('world-part-name').value = '';
+  flash(`Added the part “${name}”. Choose it under Part, at the top, to build it; a stage exit leading to ${sceneLabel(scene)} takes Mario there.`);
+});
+function removePart(i) {
+  const sub = project.sublevels?.[i];
+  if (!sub) return;
+  if (!confirm(`Remove the part “${sub.name}”, with everything in it? Stage exits leading there will lead nowhere. You can undo this.`)) return;
+  change('Remove a part', () => {
+    project.sublevels = project.sublevels.filter((_, k) => k !== i);
+    if (!project.sublevels.length) delete project.sublevels;
+  });
+}
+let stagesRun = 0;
+async function renderStages() {
+  if (!project || parentLevel) return;
+  const run = ++stagesRun;
+  let plan;
+  try { plan = await window.sms.worldStagePlan(wholeProject()); } catch (_) { return; }
+  if (run !== stagesRun) return;
+  const over = plan.room && plan.stages.length > plan.room;
+  $('world-stages-room').textContent = plan.room ? `${plan.stages.length} of the ${plan.room} a level has room for${over ? ': too many to install, merge or remove some' : ''}.` : `${plan.stages.length}.`;
+  $('world-stages-room').classList.toggle('world-over', Boolean(over));
+  const subs = project.sublevels || [];
+  $('world-stages-list').replaceChildren(...plan.stages.map((stage, n) => {
+    const row = document.createElement('div'); row.className = 'world-stages-row';
+    const text = document.createElement('span');
+    if (stage.kind === 'episode') text.textContent = `${n + 1}. Episode ${stage.episode + 1}: ${stage.name}`;
+    else text.textContent = `${n + 1}. ${stage.name}${stage.episodes.length ? `, in episode${stage.episodes.length > 1 ? 's' : ''} ${stage.episodes.map(k => k + 1).join(', ')}` : ' (no episode leads there yet)'}`;
+    row.append(text);
+    // a part's version an episode has of its own: back to the first's (one stage fewer)
+    const sub = stage.kind === 'part' ? subs[stage.part] : null;
+    const owners = sub ? stage.episodes.filter(k => k > 0 && (sub.episodes?.[k]?.added || sub.episodes?.[k]?.edits)) : [];
+    if (owners.length) {
+      const merge = document.createElement('button'); merge.className = 'subtle danger'; merge.textContent = 'Use the first\'s';
+      merge.title = `Episode${owners.length > 1 ? 's' : ''} ${owners.map(k => k + 1).join(', ')} then have the part as the first episode has it (this version's own objects go)`;
+      merge.addEventListener('click', () => {
+        if (!confirm(`Give episode${owners.length > 1 ? 's' : ''} ${owners.map(k => k + 1).join(', ')} the first episode's ${sub.name}? This version's own objects go. You can undo this.`)) return;
+        change('Merge a part\'s version', () => { for (const k of owners) { const e = project.sublevels[stage.part].episodes[k]; delete e.added; delete e.edits; } });
+      });
+      row.append(merge);
+    }
+    return row;
+  }));
+  const select = $('world-stage-part'), keep = select.value;
+  select.replaceChildren(...subs.map((sub, i) => new Option(sub.name, String(i))));
+  if ([...select.options].some(o => o.value === keep)) select.value = keep;
+  const k = currentEpisode(), sub = subs[Number(select.value)];
+  $('world-stage-own').disabled = !sub || k === 0 || !project.episodes?.length || Boolean(sub.episodes?.[k]?.added || sub.episodes?.[k]?.edits);
+}
+$('world-stage-part').addEventListener('change', () => renderStages());
+$('world-stage-own').addEventListener('click', () => {
+  const i = Number($('world-stage-part').value), sub = project.sublevels?.[i], k = currentEpisode();
+  if (!sub || k === 0) return;
+  change('Give an episode its own version of a part', () => {
+    const s = project.sublevels[i];
+    s.episodes = project.episodes.map((e, j) => ({ ...(s.episodes?.[j] || {}), name: e.name }));
+    s.episodes[k].edits = JSON.parse(JSON.stringify(s.edits || {}));
+    s.episodes[k].added = JSON.parse(JSON.stringify(s.added || [])).map(a => { const { shine, ...rest } = a; return a.type === 'Shine' ? rest : a; });
+  });
+  flash(`Episode ${k + 1} has its own ${sub.name} now: choose it under Part to change it.`);
+});
 
 // The level's author, description and picture (a custom level's: Map Teleport's Custom levels page shows them)
 function renderLevelDetails() {
@@ -495,6 +629,10 @@ async function syncRetextures() {
 // The level's models to the launcher (which draws them) and into the catalog, under Your models.
 async function syncModels() {
   await window.sms.worldModels(project.base, fullProject().models);
+  // each model's pieces (what of it doesn't touch the rest), to place one on its own
+  for (const model of project.models || []) if (!modelPieceList.has(model.id)) {
+    try { modelPieceList.set(model.id, await window.sms.worldModelPieces(model.id)); } catch (_) { modelPieceList.set(model.id, []); }
+  }
   if (!catalogBase) return;
   catalog = withUserModels(catalogBase);
   renderFilters();
@@ -591,7 +729,7 @@ function pieceObject(piece) {
     key: piece.kind === 'prefab' ? piece.ref : piece.kind === 'model' ? `usermodel:${piece.ref}` : `build:${piece.kind}`,
     label: piece.label || (piece.kind === 'model' ? project.models?.find(m => m.id === piece.ref)?.label : null) || kind?.label || 'Stage piece',
     type: piece.kind === 'prefab' ? 'Copied stage piece' : piece.kind === 'model' ? 'Your 3D model' : `${kind?.label || 'Built'} piece`,
-    name: '', model: piece.kind === 'prefab' ? piece.ref : piece.kind === 'model' ? `usermodel|${piece.ref}` : null,
+    name: '', model: piece.kind === 'prefab' ? piece.ref : piece.kind === 'model' ? `usermodel|${piece.ref}${Number.isInteger(piece.group) ? `|g${piece.group}` : ''}` : null,
     transform: { position: piece.position, rotation: [0, piece.yaw || 0, 0], scale: Array(3).fill(piece.kind === 'model' ? piece.scale || 1 : 1) },
   };
 }
@@ -894,6 +1032,7 @@ function syncButtons() {
   renderRequires();
   renderEpisodes();
   renderLevelDetails();
+  renderPartsSection();
   $('world-undo').disabled = !undoStack.length;
   $('world-redo').disabled = !redoStack.length;
   $('world-save').textContent = dirty ? 'Save*' : 'Save';
@@ -956,6 +1095,17 @@ function stopWalk() { view?.stopWalk(); }
 
 $('world-show-ground').addEventListener('change', syncButtons);
 $('world-sun').addEventListener('change', event => { if (project) change('Sun', () => { project.sun = event.target.value; }); });
+// No FLUDD: the level (one with no episodes), the episode shown, or a part (all of it)
+const noFluddNow = () => parentLevel || !project.episodes?.length ? Boolean(project.noFludd) : Boolean(project.episodes[currentEpisode()]?.noFludd);
+$('world-no-fludd').addEventListener('change', event => {
+  if (!project) return;
+  const on = event.target.checked;
+  change(on ? 'No FLUDD' : 'FLUDD back', () => {
+    if (parentLevel || !project.episodes?.length) { if (on) project.noFludd = true; else delete project.noFludd; return; }
+    const e = project.episodes[currentEpisode()];
+    if (on) e.noFludd = true; else delete e.noFludd;
+  });
+});
 $('world-brush-size').addEventListener('input', event => { brush.radius = Number(event.target.value); $('world-brush-size-value').textContent = `${Math.round(brush.radius / 100)} m`; view?.setBrushRadius(brush.radius); });
 
 function renderSurfaceSwatches() {
@@ -1210,15 +1360,22 @@ function withStagePieces(list) {
 }
 
 // The level's own models in the catalog, to place like the stage pieces.
+const modelPieceList = new Map(); // model id -> its pieces ([{ triangles, size }]), from the launcher
 function withUserModels(list) {
   const models = project?.models || [];
+  const pieceItems = models.flatMap(model => (modelPieceList.get(model.id) || []).length > 1 ? modelPieceList.get(model.id).map((piece, g) => ({
+    key: `usermodel:${model.id}:g${g}`, type: 'Piece of your 3D model', variant: '', label: `${model.label}, piece ${g + 1}`, category: 'yours', piece: 'model', userModel: model.id, group: g,
+    worlds: [], scenes: [], count: 1, model: `usermodel|${model.id}|g${g}`, source: null, scale: [1, 1, 1],
+    note: `One piece of ${model.label} (its triangles that don't touch the rest): ${piece.triangles.toLocaleString()} triangles, ${piece.size.map(v => (v / 100).toFixed(1)).join(' × ')} m. It stands where it is in the whole model.`,
+    search: `${model.label} piece ${g + 1} your model 3d`.toLowerCase(),
+  })) : []);
   const items = models.map(model => ({
     key: `usermodel:${model.id}`, type: 'Your 3D model', variant: '', label: model.label, category: 'yours', piece: 'model', userModel: model.id,
     worlds: [], scenes: [], count: 1, model: `usermodel|${model.id}`, source: null, scale: [1, 1, 1],
     note: `${model.triangles.toLocaleString()} triangles, ${model.size.map(v => (v / 100).toFixed(1)).join(' × ')} m. Saved in the level file; exporting builds it into this stage's model.`,
     search: `${model.label} your model 3d`.toLowerCase(),
   }));
-  return { ...list, categories: [{ id: 'yours', label: 'Your models' }, ...list.categories], items: [...items, ...list.items] };
+  return { ...list, categories: [{ id: 'yours', label: 'Your models' }, ...list.categories], items: [...items, ...pieceItems, ...list.items] };
 }
 
 function renderFilters() {
@@ -1474,6 +1631,7 @@ function renderInspector() {
   $('world-inspector-body').hidden = !object;
   if (!object) {
     $('world-sun').value = project.sun || '';
+    $('world-no-fludd').checked = noFluddNow();
     const wireCount = (project.wires || []).length;
     $('world-wires-info').hidden = !wireCount;
     $('world-wires-info').textContent = `${wireCount} hanging wire${wireCount === 1 ? '' : 's'} for Mario to grab (from the level file), drawn as dark lines.`;
@@ -1531,6 +1689,7 @@ function renderInspector() {
 const retexturable = new Map();  // model ref -> Promise<[{ key, name, width, height, png }]>
 let retextureShown = null;
 function renderRetextures(object) {
+  if (object?.piece?.kind === 'model') return renderModelTextures(object);
   const ref = !object?.piece && object?.model && !/^(common|mario)\|/.test(object.model) ? object.model : null;
   const box = $('world-retexture');
   if (!ref) { box.hidden = true; retextureShown = null; return; }
@@ -1563,6 +1722,47 @@ function renderRetextures(object) {
     });
     $('world-retexture-list').replaceChildren(...rows);
   });
+}
+// A model of the level's own: each part's picture, to give another (the model gets a new id, so undo brings the old back)
+function renderModelTextures(object) {
+  const box = $('world-retexture'), model = modelData.get(object.piece.ref);
+  retextureShown = null;
+  if (!model?.parts?.length) { box.hidden = true; return; }
+  box.hidden = false;
+  const rows = model.parts.map((part, i) => {
+    const row = document.createElement('div'); row.className = 'world-retexture-row';
+    const img = document.createElement('img'); img.alt = ''; img.src = `data:image/png;base64,${part.png}`;
+    const text = document.createElement('div');
+    text.innerHTML = '<strong></strong><small></small><div class="world-retexture-buttons"></div>';
+    text.querySelector('strong').textContent = `Part ${i + 1}`;
+    text.querySelector('small').textContent = `${(atob(part.index).length / 12).toLocaleString()} triangles`;
+    const buttons = text.querySelector('.world-retexture-buttons');
+    const button = (label, title, action) => { const b = document.createElement('button'); b.className = 'subtle'; b.textContent = label; b.title = title; b.addEventListener('click', action); buttons.append(b); };
+    button('Replace…', 'Give this part another picture (PNG, JPEG, WebP or BMP); every copy of the model changes', () => replaceModelTexture(object.piece.ref, i));
+    button('Save', 'Save this picture as a PNG, to paint over', async () => {
+      try { const saved = await window.sms.worldSavePicture(part.png, `${model.label} part ${i + 1}`); if (saved) flash('Saved the texture.'); }
+      catch (error) { flash(error.message || String(error), true); }
+    });
+    row.append(img, text);
+    return row;
+  });
+  $('world-retexture-list').replaceChildren(...rows);
+}
+async function replaceModelTexture(ref, i) {
+  const model = modelData.get(ref);
+  if (!model) return;
+  let picked;
+  try { picked = await window.sms.worldTextureImport(); } catch (error) { flash(error.message || String(error), true); return; }
+  if (!picked) return;
+  const id = `model-${[...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('')}`;
+  modelData.set(id, { ...model, id, parts: model.parts.map((part, k) => k === i ? { ...part, png: picked.png, cutout: Boolean(picked.cutout) || Boolean(part.cutout) } : part) });
+  change('Retexture a model', () => {
+    project.models = project.models.map(m => m.id === ref ? { ...m, id } : m);
+    for (const piece of project.pieces) if (piece.kind === 'model' && piece.ref === ref) piece.ref = id;
+  });
+  await syncModels();
+  syncScene();
+  flash(`Gave part ${i + 1} of “${model.label}” your picture. Every copy of the model has it.`);
 }
 async function replaceTexture(texture) {
   let picked;
@@ -2148,7 +2348,7 @@ function createView(canvas) {
     for (const piece of pieces) {
       if (piece.kind === 'prefab' || piece.kind === 'model') {
         if (piece.kind === 'model' && piece.solid === false) continue;
-        const model = await modelFor(piece.kind === 'model' ? `usermodel|${piece.ref}` : piece.ref);
+        const model = await modelFor((piece.kind === 'model' ? `usermodel|${piece.ref}${Number.isInteger(piece.group) ? `|g${piece.group}` : ''}` : piece.ref));
         if (token !== groundToken) return;
         const ground = model?.ground;
         if (!ground) continue;
@@ -2696,7 +2896,7 @@ function createView(canvas) {
     if (tool === 'place' && placing?.piece === 'model') {
       const hit = surfacePoint(ray);
       if (!hit) return;
-      const piece = { uid: uid(), kind: 'model', ref: placing.userModel, label: '', position: [Math.round(hit.point.x), Math.round(hit.point.y), Math.round(hit.point.z)], yaw: ghostYaw, scale: 1, solid: true, ground: 'stone' };
+      const piece = { uid: uid(), kind: 'model', ref: placing.userModel, ...Number.isInteger(placing.group) ? { group: placing.group } : {}, label: '', position: [Math.round(hit.point.x), Math.round(hit.point.y), Math.round(hit.point.z)], yaw: ghostYaw, scale: 1, solid: true, ground: 'stone' };
       change('Place', () => { project.pieces.push(piece); selected = piece.uid; group = []; });
       if (!event.shiftKey) setTool('select');
       return;

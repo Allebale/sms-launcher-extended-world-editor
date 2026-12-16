@@ -394,6 +394,8 @@ function setUserModels(library, base, list) {
   userModelsOf.set(library, { base, models: new Map(models.map(m => [m.id, m])) });
   return models.map(m => ({ id: m.id, label: m.label, triangles: m.triangles, size: m.size }));
 }
+// A model of the level's own as the editor last sent it (setUserModels), or null.
+const userModelStored = (library, id) => userModelsOf.get(library)?.models.get(id) || null;
 // A stage's model and its plainest material, to draw players' textures and models with.
 function plainStage(library, base) {
   for (const candidate of [base, 'dolpic0', ...library.scenes()]) {
@@ -405,10 +407,10 @@ function plainStage(library, base) {
 }
 // The model drawn in the editor: each part with the stage's plain material
 // showing the part's texture, lit by the light baked into its vertex colours.
-function userModelBaked(library, id) {
+function userModelBaked(library, id, group = null) {
   const known = userModelsOf.get(library), stored = known?.models.get(id);
   if (!stored) throw new Error('That model isn\'t in this level.');
-  return bakeModel(library, known.base, userModels.decodeModel(stored), id);
+  return bakeModel(library, known.base, group === null ? userModels.decodeModel(stored) : userModels.modelPiece(stored, group), group === null ? id : `${id}-g${group}`);
 }
 // A mod's own model for its marker objects (modmodel|…, read by main.js from the mod's folder), drawn as players' are.
 function modModel(library, ref, encoded) {
@@ -571,9 +573,10 @@ function stageModel(library, ref) {
     return library.cached(`${ref}|${texture?.cutout ? 1 : 0}|${texture?.group}`, () => userPaletteModel(library, id));
   }
   if (String(ref).startsWith('usermodel|')) {
-    const id = String(ref).slice('usermodel|'.length);
-    if (!userModels.isUserModel(id)) return null;
-    return library.cached(ref, () => userModelBaked(library, id));
+    // (usermodel|id|g3: one of its pieces, standing where it is in the whole model)
+    const [, id, extra] = String(ref).split('|'), group = /^g\d{1,4}$/.test(extra || '') ? Number(extra.slice(1)) : null;
+    if (!userModels.isUserModel(id) || (extra !== undefined && group === null)) return null;
+    return library.cached(ref, () => userModelBaked(library, id, group));
   }
   if (String(ref).startsWith('palette|')) return library.cached(ref, () => paletteModel(library, String(ref).slice('palette|'.length)));
   if (String(ref).startsWith('prefab|')) return library.cached(ref, () => prefabModel(library, ref));
@@ -612,6 +615,7 @@ function cleanStage(input, scenes) {
       // hidden: only felt, never drawn (a solid model's collision alone: steps under a roof, a floor under ground
       // drawn without one)
       return [{ uid, kind: 'model', ref: piece.ref, label, position: [...piece.position], yaw, scale, solid: piece.solid !== false, ground: typeof piece.ground === 'string' && ID.test(piece.ground) ? piece.ground : 'stone',
+        ...Number.isInteger(piece.group) && piece.group >= 0 && piece.group < 10000 ? { group: piece.group } : {},
         ...piece.hidden === true && piece.solid !== false ? { hidden: true } : {} }];
     }
     if (!build.KIND[piece.kind]) return [];
@@ -700,12 +704,12 @@ function staticObjName(data) {
 // The level's models in files of their own: [{ model, slot, pieces }]; models past the free
 // names go into the stage model as usual.
 function separateModels(library, project) {
-  const wanted = (project.models || []).filter(m => m.separate && (project.pieces || []).some(p => p.kind === 'model' && p.ref === m.id && !p.hidden));
+  const wanted = (project.models || []).filter(m => m.separate && (project.pieces || []).some(p => p.kind === 'model' && p.ref === m.id && !p.hidden && !Number.isInteger(p.group)));
   if (!wanted.length) return [];
   const free = freeSlots(library, project.base), out = [];
   for (const model of wanted) {
     if (!free.length) break;
-    out.push({ model, slot: free.shift(), pieces: project.pieces.filter(p => p.kind === 'model' && p.ref === model.id && !p.hidden) });
+    out.push({ model, slot: free.shift(), pieces: project.pieces.filter(p => p.kind === 'model' && p.ref === model.id && !p.hidden && !Number.isInteger(p.group)) });
   }
   return out;
 }
@@ -840,7 +844,7 @@ function buildMap(library, project, { only = null, stats = null } = {}) {
   }
   const apart = separateIds(library, project);
   for (const piece of project.pieces || []) {
-    if (piece.kind === 'model' && apart.has(piece.ref)) continue;  // in a file of its own
+    if (piece.kind === 'model' && apart.has(piece.ref) && !Number.isInteger(piece.group)) continue;  // in a file of its own
     if (piece.kind === 'prefab') { addPrefab(library, edit, piece, { data, materialFor: null, plain, model, addFaces, textures, toHost, hostMatrices, hostShape, bounds }); continue; }
     if (piece.kind === 'model') { if (!piece.hidden) addUserModel(edit, piece, project, { plain, model, addFaces, textures }); continue; }
     const groups = new Map();
@@ -1003,9 +1007,9 @@ function addUserModel(edit, piece, project, { plain, model, addFaces, textures }
   const stored = (project.models || []).find(m => m.id === piece.ref);
   if (!stored || plain === null) return;
   // its coordinates through the inverse of the stage material's matrix, so the game lays them as made
-  const decoded = userModels.decodeModel(stored), scale = texScale(model.materials[plain.index]), uv = untexAffine(model.materials[plain.index]);
+  const decoded = Number.isInteger(piece.group) ? userModels.modelPiece(stored, piece.group) : userModels.decodeModel(stored), scale = texScale(model.materials[plain.index]), uv = untexAffine(model.materials[plain.index]);
   decoded.parts.forEach((part, i) => {
-    const key = `${stored.id}:${i}`;
+    const key = `${stored.id}:${stored.parts.findIndex((_, k) => userModels.decodeModel(stored).parts[k].texture === part.texture)}`;
     if (!textures.has(key)) textures.set(key, edit.addTexture(userBti(part.texture, { cutout: part.cutout, wrap: part.wrap }), 0, `${stored.id}-${i}`));
     const look = { material: edit.cloneMaterial(plain.index, { texture: textures.get(key), cutout: part.cutout }), factor: [1 / scale[0], 1 / scale[1]], uv };
     addFaces(userModelFaces(part, piece), look, (face, k) => {
@@ -1068,10 +1072,10 @@ function buildGround(library, project, surfaces, defaults) {
     if (piece.kind === 'model') {
       // models in files of their own too: their ground stays the stage's (SEPARATE_SLOTS), unless it has a
       // ground file of its own (groundApart)
-      if (apart.has(piece.ref)) continue;
+      if (apart.has(piece.ref) && !Number.isInteger(piece.group)) continue;
       const stored = piece.solid && (project.models || []).find(m => m.id === piece.ref);
       if (!stored) continue;
-      for (const part of userModels.decodeModel(stored).parts)
+      for (const part of (Number.isInteger(piece.group) ? userModels.modelPiece(stored, piece.group) : userModels.decodeModel(stored)).parts)
         for (const face of userModelFaces(part, piece)) add.push({ p: face.p, code: build.isFloor(face.n) || wallsToo(piece.ground) ? codeOf(piece.ground) : stone });
       continue;
     }
@@ -1151,7 +1155,7 @@ function invert(m) {
 }
 
 module.exports = {
-  PALETTE, PALETTE_GROUPS, PREFABS, palette, paletteModel, modModel, isUserTexture, cleanUserTextures, userBti, userEntry, setUserTextures, setUserModels, cleanRetextures, retextureImage, prefabs, prefabModel, prefabRef, parsePrefabRef, stageModel,
+  userModelStored, PALETTE, PALETTE_GROUPS, PREFABS, palette, paletteModel, modModel, isUserTexture, cleanUserTextures, userBti, userEntry, setUserTextures, setUserModels, cleanRetextures, retextureImage, prefabs, prefabModel, prefabRef, parsePrefabRef, stageModel,
   cleanStage, hasStageEdits, buildMap, buildGround, buildSea, openSea, plainTemplate, EMPTY_KEEPS, texAffine, untexAffine, plainTexMatrices,
   buildSeparate, separateGround, separateModels, groundApart, freeSlots, SEPARATE_SLOTS, SEPARATE_MAX, MAX_WIRES, SUN_TIMES,
 };
