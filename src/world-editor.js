@@ -197,6 +197,7 @@ function renderParts() {
   const main = parentLevel ? parentLevel.project.name : project.name;
   select.replaceChildren(new Option(`${main} (the level)`, '-1'), ...subs.map((sub, i) => new Option(parentLevel?.index === i ? project.name : sub.name, String(i))));
   select.value = String(parentLevel ? parentLevel.index : -1);
+  $('world-part-remove').hidden = !parentLevel;
 }
 async function switchPart(index) {
   if (index === (parentLevel ? parentLevel.index : -1)) return;
@@ -219,6 +220,13 @@ async function switchPart(index) {
   syncButtons();
 }
 $('world-part').addEventListener('change', event => switchPart(Number(event.target.value)));
+// the part chosen at the top, removed: back to the level first, as the part is the level's
+$('world-part-remove').addEventListener('click', async () => {
+  if (!parentLevel) return;
+  const i = parentLevel.index;
+  await switchPart(-1);
+  if (!parentLevel) removePart(i);
+});
 
 // --- Episodes (a custom level's: one map, each with its own name and objects) ----------------------
 // The episode being edited keeps its objects in the project's own edits and added (so everything
@@ -293,8 +301,9 @@ function renderEpisodes() {
   own.disabled = shines.length < 2;
   $('world-episode-remove').disabled = episodeCount() < 2;
   $('world-episode-new').disabled = episodeCount() >= 8;
-  $('world-episode-earlier').disabled = currentEpisode() === 0 || episodeCount() < 2;
-  $('world-episode-later').disabled = currentEpisode() >= episodeCount() - 1;
+  $('world-episode-up').hidden = $('world-episode-down').hidden = Boolean(parentLevel) || episodeCount() < 2;
+  $('world-episode-up').disabled = currentEpisode() === 0;
+  $('world-episode-down').disabled = currentEpisode() >= episodeCount() - 1;
 }
 function newEpisode() {
   if (episodeCount() >= 8) return flash('A level has at most 8 episodes.', true);
@@ -427,8 +436,9 @@ function moveEpisode(by) {
     selected = null; group = [];
   });
 }
-$('world-episode-earlier').addEventListener('click', () => moveEpisode(-1));
-$('world-episode-later').addEventListener('click', () => moveEpisode(1));
+// (the arrows beside the episode picker at the top)
+$('world-episode-up').addEventListener('click', () => moveEpisode(-1));
+$('world-episode-down').addEventListener('click', () => moveEpisode(1));
 
 // --- Parts: added, removed; and the stages the level is played as ------------------------------------------
 function renderPartsSection() {
@@ -437,9 +447,7 @@ function renderPartsSection() {
   $('world-parts-list').replaceChildren(...subs.map((sub, i) => {
     const row = document.createElement('div'); row.className = 'world-parts-row';
     const text = document.createElement('span'); text.textContent = `${sub.name} (on ${sceneLabel(sub.base)})`;
-    const remove = document.createElement('button'); remove.className = 'subtle danger'; remove.textContent = 'Remove';
-    remove.addEventListener('click', () => removePart(i));
-    row.append(text, remove); return row;
+    row.append(text); return row; // (removed with the ✕ beside the part picker at the top)
   }));
   if (!subs.length) { const none = document.createElement('p'); none.className = 'helper'; none.textContent = 'None yet.'; $('world-parts-list').append(none); }
   const used = new Set([project.base, ...subs.map(sub => sub.base)]), select = $('world-part-base');
@@ -1612,7 +1620,7 @@ $('world-obj-name').addEventListener('change', event => {
   change('Rename', () => { if (name) added.name = name; else delete added.name; });
 });
 
-// a Shine of the level's: there from the start, or out once Mario has 100 coins (the game's 100-coin Shine)
+// a Shine of the level's: there from the start, or out once Mario has 100 coins (the game's 100-coin Shine), or the 8 red coins
 $('world-shine-appear').addEventListener('change', event => {
   const object = selected ? objectById(selected) : null, added = object?.added && project.added.find(a => a.uid === object.id);
   if (!added || added.type !== 'Shine') return;

@@ -153,8 +153,8 @@
       <div class="world-toolbar">
         <label class="world-level-picker"><span>Stage</span><select id="world-level" aria-label="Stage to edit"></select></label>
         <input id="world-name" class="world-name" type="text" maxlength="60" spellcheck="false" aria-label="Level name">
-        <label id="world-part-row" class="world-level-picker world-part-picker" title="The level itself, or one of its own levels that its stage exits lead to (an interior, a secret level)" hidden><span>Part</span><select id="world-part" aria-label="Part of the level to edit"></select></label>
-        <label id="world-episode-row" class="world-level-picker world-episode-picker"><span>Episode</span><select id="world-episode" aria-label="Episode to edit"></select></label>
+        <label id="world-part-row" class="world-level-picker world-part-picker" title="The level itself, or one of its own levels that its stage exits lead to (an interior, a secret level)" hidden><span>Part</span><select id="world-part" aria-label="Part of the level to edit"></select><button id="world-part-remove" type="button" class="subtle danger world-picker-button" title="Remove this part from the level, with everything in it" hidden>✕</button></label>
+        <label id="world-episode-row" class="world-level-picker world-episode-picker"><span>Episode</span><select id="world-episode" aria-label="Episode to edit"></select><button id="world-episode-up" type="button" class="subtle world-picker-button" title="Move this episode up in the episode select: its objects, pieces and parts go with it">▲</button><button id="world-episode-down" type="button" class="subtle world-picker-button" title="Move this episode down in the episode select: its objects, pieces and parts go with it">▼</button></label>
         <div class="world-tools" role="group" aria-label="Tools">
           <button class="world-tool" data-world-tool="select" title="Select and move (V). Drag to move along the ground, Shift-drag to raise or lower, R to turn.">Select</button>
           <button class="world-tool" data-world-tool="paint" title="Paint the stage's ground with textures or ground types (B)">Paint</button>
@@ -263,7 +263,7 @@
               <div class="world-vector"><span>Position</span><input id="world-pos-x" aria-label="Position X"><input id="world-pos-y" aria-label="Position Y"><input id="world-pos-z" aria-label="Position Z"></div>
               <div class="world-vector"><span>Rotation°</span><input id="world-rot-x" aria-label="Rotation X"><input id="world-rot-y" aria-label="Rotation Y"><input id="world-rot-z" aria-label="Rotation Z"></div>
               <label id="world-obj-name-row" class="world-field" hidden title="A mod finds what it adds by this name, such as Santa or Gingerbread 1 for Christmas Additions"><span>Name</span><input id="world-obj-name" maxlength="40" placeholder="For mods (Santa, Gingerbread 1)" aria-label="Its name in the stage, for mods"></label>
-              <label id="world-shine-appear-row" class="world-field" hidden title="Whether the Shine is there from the start, or comes out once Mario has 100 coins in the stage"><span>Appears</span><select id="world-shine-appear"><option value="always">Always there</option><option value="coins100">After 100 coins</option></select></label>
+              <label id="world-shine-appear-row" class="world-field" hidden title="Whether the Shine is there from the start, or comes out once Mario has 100 coins, or all 8 red coins, in the stage"><span>Appears</span><select id="world-shine-appear"><option value="always">Always there</option><option value="coins100">After 100 coins</option><option value="redcoins">After 8 red coins</option></select></label>
               <div id="world-scale-row" class="world-vector"><span>Scale</span><input id="world-scl-x" aria-label="Scale X"><input id="world-scl-y" aria-label="Scale Y"><input id="world-scl-z" aria-label="Scale Z"></div>
               <div id="world-piece-fields" hidden>
                 <div class="world-vector"><span>Size</span><input id="world-size-x" aria-label="Width"><input id="world-size-y" aria-label="Height"><input id="world-size-z" aria-label="Depth"></div>
@@ -330,10 +330,6 @@
               <div class="world-row">
                 <button id="world-episode-new" class="subtle" title="A new episode with a copy of this one's objects">New episode</button>
                 <button id="world-episode-remove" class="subtle danger">Remove this episode</button>
-              </div>
-              <div class="world-row">
-                <button id="world-episode-earlier" class="subtle" title="Swap this episode with the one before it in the episode select: its objects, pieces and parts go with it">Move earlier</button>
-                <button id="world-episode-later" class="subtle" title="Swap this episode with the one after it in the episode select: its objects, pieces and parts go with it">Move later</button>
               </div>
             </div>
             <div id="world-parts-section" class="world-episodes">

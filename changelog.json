@@ -3,10 +3,24 @@
   "beta": {
     "launcher": [],
     "game": [
-      "Fixed custom levels with more than 10 stages crashing as their eleventh stage or later loaded."
+      "Fixed custom levels with more than 10 stages crashing as their eleventh stage or later loaded.",
+      "A custom level's Shine set to come out after the 8 red coins now comes out when the eighth is taken."
     ]
   },
   "releases": [
+    {
+      "version": "1.4.10",
+      "date": "2026-12-16",
+      "launcher": [
+        "World editor: a Shine can now come out after the stage's 8 red coins (Appears, under the Shine), as it already could after 100 coins.",
+        "World editor: episodes move up and down with the arrows beside the episode picker at the top, and the part chosen at the top is removed with the cross beside it."
+      ],
+      "game": {
+        "version": "2026.12.16.1",
+        "commit": "0c1bca07193a0b6ac981442f1e3f335323b28d03",
+        "changes": []
+      }
+    },
     {
       "version": "1.4.9",
       "date": "2026-12-16",

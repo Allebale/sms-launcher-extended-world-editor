@@ -1211,7 +1211,7 @@ function cleanProject(input, scenes, nested = false) {
       // progress stays with it however the level changes)
       ...text(entry.type, 80) === 'Shine' && Number.isInteger(entry.shine) && entry.shine >= 0 && entry.shine < 120 ? { shine: entry.shine } : {},
       // and how it comes out: always there (the default), or once Mario has 100 coins
-      ...text(entry.type, 80) === 'Shine' && entry.appear === 'coins100' ? { appear: 'coins100' } : {},
+      ...text(entry.type, 80) === 'Shine' && ['coins100', 'redcoins'].includes(entry.appear) ? { appear: entry.appear } : {},
       // a name of its own in the stage (letters, digits, spaces and . , - ( ) '): for a mod to find it by
       ...typeof entry.name === 'string' && /^[A-Za-z0-9 .,()'-]{1,40}$/.test(entry.name) ? { name: entry.name } : {},
       // a stage exit: the level (a stage of the disc) it leads to
@@ -1773,6 +1773,8 @@ function flyInCamera(library, scene, points = {}) {
 // stage's). The kind is the string before the Shine's two last words (TShine::loadBeforeInit).
 const SHINE_NAME = Buffer.from('8356838383438393', 'hex');  // シャイン
 const SHINE_100_NAME = Buffer.from('835683838343839381698250824f824f96878352834383939770816a', 'hex');  // シャイン（１００枚コイン用）
+// After the 8 red coins: the game brings out the Shine of this name as the eighth is taken (levels_game.cpp's redCoinShine)
+const SHINE_RED_NAME = Buffer.from('8356838383438393816990d48352834383939770816a', 'hex');  // シャイン（赤コイン用）
 function shineAppears(node, added) {
   const d = node.data;
   let at = -1;
@@ -1781,11 +1783,12 @@ function shineAppears(node, added) {
     if (p >= 0 && d.readUInt16BE(p) === n && /^[a-z]+$/.test(d.toString('latin1', p + 2, p + 2 + n))) at = p;
   }
   if (at < 0) return;
-  const coins = added.appear === 'coins100', kind = Buffer.from(coins ? 'demo' : 'normal', 'latin1');
+  const coins = added.appear === 'coins100', red = added.appear === 'redcoins', kind = Buffer.from(coins || red ? 'demo' : 'normal', 'latin1');
   const field = Buffer.alloc(2 + kind.length);
   field.writeUInt16BE(kind.length, 0), kind.copy(field, 2);
   node.data = Buffer.concat([d.subarray(0, at), field, d.subarray(d.length - 8)]);
   if (coins) rename(node, SHINE_100_NAME);
+  else if (red) rename(node, SHINE_RED_NAME);
   else if (!added.name) rename(node, SHINE_NAME);
 }
 
