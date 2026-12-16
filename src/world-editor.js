@@ -2027,7 +2027,8 @@ function createView(canvas) {
       console.warn(`World editor: ${ref}: ${error.message || error}`);
       // A level's own texture asked for before the launcher had it (an undo
       // bringing it back): asked again next time.
-      if (ref.startsWith('palette|user-')) models.delete(ref);
+      // (and a model of the level's own asked for before the launcher had it, as just after giving it a new texture)
+      if (ref.startsWith('palette|user-') || ref.startsWith('usermodel|')) models.delete(ref);
       return null;
     }));
     return models.get(ref);
