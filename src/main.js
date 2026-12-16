@@ -1376,7 +1376,7 @@ async function installSharedLevel(id) {
   const entry = sharedLevels.catalog().find(item => item.id === id);
   if (!entry) throw new Error('That level is not one the launcher offers.');
   const library = worldLib();
-  const slot = world.levelSlot(library);
+  const slot = levelSlotOf(library);
   if (!slot) throw new Error('Your game has no free stage slot for custom levels.');
   const fetch = (url, options) => net.fetch(url, options);
   const release = await sharedLevels.latestRelease(entry, fetch);
@@ -1662,7 +1662,7 @@ async function worldExport(event, input, kind) {
   };
   // a custom level: installed in the levels folder, for the game's own (Map Teleport's Custom levels)
   if (kind === 'level') {
-    const slot = world.levelSlot(library);
+    const slot = levelSlotOf(library);
     if (!slot) throw new Error('The game has no free stage slot for custom levels.');
     const id = project.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-level';
     const dir = path.join(levelsDirectory(), id);
@@ -1738,7 +1738,7 @@ async function worldPlay(input) {
   for (const dir of [folder, card]) fs.rmSync(dir, { recursive: true, force: true });
   // A game with custom levels (ext/levels) plays the level in a stage slot the disc leaves empty,
   // as a level folder: no stage of the game is replaced.
-  const slot = fs.existsSync(path.join(root, 'ext', 'levels', 'game', 'levels_game.cpp')) ? world.levelSlot(library) : null;
+  const slot = fs.existsSync(path.join(root, 'ext', 'levels', 'game', 'levels_game.cpp')) ? levelSlotOf(library) : null;
   if (slot) return worldPlayLevel(library, project, slot, folder, card, source, input?.playEpisode);
   const sceneFile = path.join(folder, 'files', 'data', 'scene', `${project.base}.szs`);
   fs.mkdirSync(path.dirname(sceneFile), { recursive: true });
@@ -1767,6 +1767,17 @@ async function worldPlay(input) {
   } });
 }
 
+// The custom levels' slot, with as many stages as the game makes room for (its kSlotStages: 20 since the game of
+// December 16; the slot's own 10 before)
+function levelSlotOf(library) {
+  const slot = world.levelSlot(library);
+  if (!slot) return slot;
+  try {
+    const found = fs.readFileSync(path.join(config.repo || '', 'ext', 'levels', 'game', 'levels_game.cpp'), 'utf8').match(/kSlotStages = (\d+)/);
+    if (found) return { ...slot, episodes: Math.max(slot.episodes, Math.min(32, Number(found[1]))) };
+  } catch (_) {}
+  return slot;
+}
 // A level as the game's custom levels take it (ext/levels/README.md): a folder with level.ini and
 // stage0.szs, stage1.szs... (its episodes, then the levels its stage exits lead to), each a stage of
 // the slot's area; its stage exits between them lead to those stages. Its Shines are numbered here,
@@ -2940,7 +2951,7 @@ function registerHandlers() {
   // The textures a placed thing shows that can be given another picture, as PNGs.
   // The stages the level is played as, and how many the custom levels' slot has room for (the World editor's Stages list)
   ipcMain.handle('world-stage-plan', (_event, project) => {
-    const plan = world.stagePlan(project || {}), room = (() => { try { return world.levelSlot(worldLib())?.episodes || null; } catch (_) { return null; } })();
+    const plan = world.stagePlan(project || {}), room = (() => { try { return levelSlotOf(worldLib())?.episodes || null; } catch (_) { return null; } })();
     return { room, stages: [...plan.main.map((_, k) => ({ kind: 'episode', episode: k, name: plan.episodes[k]?.name || project.name })),
       ...plan.subStages.map((stage, i) => ({ kind: 'part', part: plan.partOf[i], name: stage.name, episodes: plan.usedBy[i] }))] };
   });

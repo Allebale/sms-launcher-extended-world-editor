@@ -20,11 +20,13 @@
       "World editor: Stages, under Level, lists the stages the level is played as and how many it has room for, and can give an episode its own version of a part or merge one back into the first episode's.",
       "World editor: your own models' pictures can be replaced: select a placed model and choose Replace beside a part under Textures.",
       "World editor: a model of yours made of pieces that don't touch, such as a whole room of furniture, also offers each piece on its own under Your models, to place just the ones you want.",
-      "World editor: No FLUDD here takes Mario's FLUDD away in an episode or a part of a custom level, as in the secret levels. It needs a game that supports it."
+      "World editor: No FLUDD here takes Mario's FLUDD away in an episode or a part of a custom level, as in the secret levels."
     ],
     "game": [
       "Fixed the game crashing as it loads a custom level built on a Bianco Hills stage, for levels with \"Make the stage's own objects work\" turned on.",
-      "Fixed Mario being stopped or pushed by enemy walls in custom levels: he now walks through them, while enemies are still kept out."
+      "Fixed Mario being stopped or pushed by enemy walls in custom levels: he now walks through them, while enemies are still kept out.",
+      "Custom levels can have up to 20 stages (episodes and the versions of their parts), not 10.",
+      "Custom levels: an episode or part made with No FLUDD here takes Mario's FLUDD away there, as in the secret levels."
     ]
   },
   "releases": [
