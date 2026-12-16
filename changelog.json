@@ -8,6 +8,18 @@
   },
   "releases": [
     {
+      "version": "1.4.9",
+      "date": "2026-12-16",
+      "launcher": [
+        "Fixed the game crashing in a level with Delfino Plaza's second kind of fruit boat: its manager and its own model folder now come along with it."
+      ],
+      "game": {
+        "version": "2026.12.16.1",
+        "commit": "0c1bca07193a0b6ac981442f1e3f335323b28d03",
+        "changes": []
+      }
+    },
+    {
       "version": "1.4.8",
       "date": "2026-12-16",
       "launcher": [

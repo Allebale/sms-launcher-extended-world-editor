@@ -911,7 +911,7 @@ const CHARACTER_FOLDERS = {
   HamuKuri: ['hamukuri'], HaneHamuKuri: ['hamukuri'], FireHamuKuri: ['hamukuri'], Gesso: ['gesso'], ElecNokonoko: ['elecnokonoko', 'nokonoko'],
   PoiHana: ['poihana'], PoiHanaRed: ['poihana'], SleepPoiHana: ['poihana'], StayPakkun: ['pakkun'], AnimalBird: ['bird'], AnimalMew: ['mew'],
   FishoidA: ['fish'], FishoidB: ['fish'], FishoidC: ['fish'], FishoidD: ['fish'], GateKeeper: ['gatekeeper'], OrangeSeal: ['seal'],
-  FruitsBoat: ['fruitsboat'], FruitsBoatB: ['fruitsboat'],
+  FruitsBoat: ['fruitsboat'], FruitsBoatB: ['fruitsboatb'],
 };
 function characterModel(context, type, managerName) {
   const { files, tree, charas } = context;
@@ -1837,14 +1837,15 @@ function findGroup(tree, like) {
   });
   return match || objectGroup || firstIdx || tree;
 }
+  // (a manager is a class named ...Manager, or ...ManagerB to D: the fruit boats' second kind, FruitsBoatManagerB)
 
 function addManager(tree, sourceTree, name) {
   let exists = false;
-  sceneBin.walk(tree, node => { if (!exists && /Manager$/.test(node.type) && sceneBin.decodeName(node.nameBytes) === name) exists = true; });
+  sceneBin.walk(tree, node => { if (!exists && /Manager[A-Z]?$/.test(node.type) && sceneBin.decodeName(node.nameBytes) === name) exists = true; });
   if (exists) return;
   let manager = null, managerParent = null;
   sceneBin.walk(sourceTree, (node, id) => {
-    if (manager || !/Manager$/.test(node.type) || sceneBin.decodeName(node.nameBytes) !== name) return;
+    if (manager || !/Manager[A-Z]?$/.test(node.type) || sceneBin.decodeName(node.nameBytes) !== name) return;
     manager = node;
     managerParent = sceneBin.find(sourceTree, id.split('/').slice(0, -1).join('/'));
   });
