@@ -1666,8 +1666,13 @@ async function worldExport(event, input, kind) {
     if (!slot) throw new Error('The game has no free stage slot for custom levels.');
     const id = project.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-level';
     const dir = path.join(levelsDirectory(), id);
+    // written beside it first: a level that fails half way leaves the one installed before as it was
+    const next = `${dir}.installing`;
+    fs.rmSync(next, { recursive: true, force: true });
+    try { writeLevelFolder(library, project, slot, next); }
+    catch (error) { fs.rmSync(next, { recursive: true, force: true }); throw error; }
     fs.rmSync(dir, { recursive: true, force: true });
-    writeLevelFolder(library, project, slot, dir);
+    fs.renameSync(next, dir);
     const message = `Installed ${project.name} as a custom level. Play it from Map Teleport's Custom levels page (needs a game with custom levels).`;
     log(`World editor: ${message} (${dir})`);
     return { file: dir, message };
@@ -1821,7 +1826,12 @@ function writeLevelFolder(library, project, slot, dir) {
     return blueIds.has(key) ? { ...added, blue: blueIds.get(key) } : added;
   });
   fs.mkdirSync(dir, { recursive: true });
-  numbered.forEach((stage, index) => fs.writeFileSync(path.join(dir, `stage${index}.szs`), world.buildArchive(library, stage).data));
+  numbered.forEach((stage, index) => {
+    let data;
+    try { data = world.buildArchive(library, stage).data; }
+    catch (error) { throw new Error(`${stage.name || 'A stage'}${index < main.length && main.length > 1 ? ` (episode ${index + 1})` : ''}: ${error.message}`); }
+    fs.writeFileSync(path.join(dir, `stage${index}.szs`), data);
+  });
   const id = project.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-level';
   const line = text => String(text || '').replace(/[\r\n]+/g, ' ').trim();
   // its Shines and blue coins, for the pause menu's count of them (what it has of its own, of how many)
