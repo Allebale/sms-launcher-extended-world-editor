@@ -1,7 +1,7 @@
 {
-  "version": "2026.11.28.1",
+  "version": "2026.12.16.1",
   "repository": "https://github.com/Allebale/sms-pc-port-remastered.git",
   "branch": "snowman-enemy",
-  "commit": "247011d92ca46f75a5bfd5951e69674b4fd86b14",
+  "commit": "0c1bca07193a0b6ac981442f1e3f335323b28d03",
   "decomp": "967436b8c623834d38a57d34923775f45eca8861"
 }
