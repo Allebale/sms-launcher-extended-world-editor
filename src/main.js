@@ -32,6 +32,7 @@ const nat = require('./nat');
 const rooms = require('./rooms');
 const nativeMods = require('./native-mods');
 const sharedLevels = require('./shared-levels');
+const ratings = require('./ratings');
 const levelPatch = require('./level-patch');
 const iconStore = require('./achievement-icons');
 const eclipseDisc = require('./eclipse-disc');
@@ -290,6 +291,9 @@ function loadConfig() {
     previousInstall: saved.previousInstall || null,
     completedSetup: Boolean(saved.completedSetup),
     gameSource: savedGameSource(saved.gameSource),
+    // The Discord sign-in for rating mods and levels (src/ratings.js): the ratings server's token and the name.
+    ratings: saved.ratings && typeof saved.ratings.token === 'string' && /^[A-Za-z0-9_.-]{1,2000}$/.test(saved.ratings.token)
+      ? { token: saved.ratings.token, name: String(saved.ratings.name || '').slice(0, 40) } : undefined,
     // Random, made on first run, and only ever sent with usage heartbeats.
     installId: telemetry.validInstallId(saved.installId) ? saved.installId : crypto.randomUUID(),
     // The newest launcher version whose changelog the player has been shown.
@@ -1353,6 +1357,68 @@ async function nativeModsLatest() {
     catch (error) { latest[entry.id] = { error: error.message }; }
   }));
   return latest;
+}
+
+// --- Ratings of mods and levels (src/ratings.js): 1 to 5 stars, signed in with Discord ----------------
+const ratingsFetch = (url, options) => net.fetch(url, options);
+let ratingsServer = null; // the server's address once read ('' for none)
+let ratingsSignIn = null; // the sign-in under way, if any
+async function ratingsBase() {
+  if (ratingsServer === null || !ratingsServer) {
+    try { ratingsServer = await ratings.serverUrl(ratingsFetch); }
+    catch (error) { log(`Ratings: ${error.message}`); if (ratingsServer === null) return ''; }
+  }
+  return ratingsServer;
+}
+// What the Mods and Levels pages show: everyone's averages and, signed in, the player's own stars.
+async function ratingsState() {
+  const base = await ratingsBase();
+  if (!base) return { available: false };
+  const state = { available: true, name: config.ratings?.name || '', summary: {}, mine: {} };
+  try { state.summary = await ratings.summary(ratingsFetch, base); }
+  catch (error) { log(`Ratings: ${error.message}`); return { available: false }; }
+  if (config.ratings?.token) {
+    try { state.mine = await ratings.mine(ratingsFetch, base, config.ratings.token); }
+    catch (error) {
+      if (error.status === 401) { delete config.ratings; saveConfig(); state.name = ''; }
+      else log(`Ratings: ${error.message}`);
+    }
+  }
+  return state;
+}
+async function ratingsSignInNow() {
+  const base = await ratingsBase();
+  if (!base) throw new Error('Ratings are not available right now.');
+  if (ratingsSignIn) return ratingsSignIn;
+  ratingsSignIn = (async () => {
+    const state = ratings.newState();
+    await shell.openExternal(ratings.loginUrl(base, state));
+    const session = await ratings.waitForSession(ratingsFetch, base, state);
+    if (!session?.token) throw new Error('Not signed in: the Discord sign-in was not finished in your browser.');
+    config.ratings = { token: session.token, name: String(session.name || '') };
+    saveConfig();
+    log(`Ratings: signed in with Discord as ${config.ratings.name}.`);
+  })().finally(() => { ratingsSignIn = null; });
+  await ratingsSignIn;
+  return ratingsState();
+}
+// A vote (0 takes it back), only for a mod or level the player has installed; signs in first if needed.
+async function rateItem(kind, id, stars) {
+  kind = kind === 'level' ? 'level' : 'mod';
+  const installed = kind === 'mod'
+    ? nativeModsState().mods.some(mod => mod.id === id && mod.installed)
+    : sharedLevelsState().levels.some(level => level.id === id && level.installed);
+  if (!installed) throw new Error(`Download the ${kind} to rate it.`);
+  if (!config.ratings?.token) await ratingsSignInNow();
+  const base = await ratingsBase();
+  try { await ratings.rate(ratingsFetch, base, config.ratings.token, kind, id, stars); }
+  catch (error) {
+    if (error.status !== 401) throw error;
+    delete config.ratings; saveConfig();
+    await ratingsSignInNow();
+    await ratings.rate(ratingsFetch, base, config.ratings.token, kind, id, stars);
+  }
+  return ratingsState();
 }
 
 // --- Levels to download (Settings, Levels: src/shared-levels.js) -----------------------------------
@@ -3278,6 +3344,10 @@ function registerHandlers() {
     return shell.openPath(levelsDirectory());
   });
   ipcMain.handle('native-mods', () => nativeModsState());
+  ipcMain.handle('ratings', () => ratingsState());
+  ipcMain.handle('ratings-sign-in', () => ratingsSignInNow());
+  ipcMain.handle('ratings-sign-out', () => { delete config.ratings; saveConfig(); return ratingsState(); });
+  ipcMain.handle('ratings-rate', (_event, kind, id, stars) => rateItem(String(kind), String(id), Number(stars)));
   ipcMain.handle('native-mods-latest', () => nativeModsLatest());
   ipcMain.handle('native-mods-news', () => modsNews());
   ipcMain.handle('native-mods-seen', () => markModsSeen());

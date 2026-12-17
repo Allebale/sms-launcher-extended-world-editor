@@ -1290,3 +1290,15 @@ small.renderer-warning { color: #a8481a; }
 .world-parts-row, .world-stages-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
 .world-parts-row span, .world-stages-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .world-over { color: var(--danger, #e5534b); font-weight: 600; }
+
+/* Ratings: stars under each mod and level (renderer.js: ratingLine) */
+.rating-line { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.rating-stars { display: inline-flex; }
+.rating-star { border: 0; background: none; padding: 0 1px; font-size: 17px; line-height: 1; color: #c9d6d9; cursor: pointer; }
+.rating-star.on { color: #f2b01e; }
+.rating-star.hover { color: #e08a00; }
+.rating-star:disabled { cursor: default; opacity: 1; }
+.ratings-account .link-button { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+.dark .rating-star { color: #3e5a66; }
+.dark .rating-star.on { color: #f2b01e; }
+.dark .rating-star.hover { color: #ffcf5a; }
