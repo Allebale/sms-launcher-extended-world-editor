@@ -12,6 +12,7 @@
     "description": "The Arcade 2 levels, finished levels from a zip.",
     "download": "https://drive.google.com/file/d/1Iat2hs7R26qYAlGjbqA2qVPXAX5LuU34/view?usp=sharing",
     "version": "1",
-    "minLauncher": "1.4.15"
+    "minLauncher": "1.4.15",
+    "picture": "https://raw.githubusercontent.com/Allebale/sms-launcher-extended-world-editor/main/pictures/arcade-2.png"
   }
 ]
