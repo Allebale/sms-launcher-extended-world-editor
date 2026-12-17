@@ -247,16 +247,21 @@ function modelPieces(model) {
     byPart.forEach((list, i) => { const part = m.parts[i]; for (const t of list) for (let k = 0; k < 3; k++) { const v = part.index[t * 3 + k]; for (let a = 0; a < 3; a++) { const x = part.position[v * 3 + a]; if (x < lo[a]) lo[a] = x; if (x > hi[a]) hi[a] = x; } } });
     return { byPart, lo, hi, size: (hi[0] - lo[0] + 20) * (hi[1] - lo[1] + 20) * (hi[2] - lo[2] + 20) };
   }).sort((a, b) => b.size - a.size);
+  // ... and bits stacked on one another (a tree's tiers on its trunk, a snowman's balls, a lamp on its post): one
+  // standing over the other's footprint (most of it within the other's) and touching it, above or below
   const owner = bits.map((_, i) => i);
   const top = i => { while (owner[i] !== i) i = owner[i]; return i; };
-  const GROW = 10, MOSTLY = 0.6;
+  const GROW = 10, MOSTLY = 0.5, OVER = 0.8;
+  const join = (i, j) => { const a = top(i), b = top(j); if (a !== b) owner[Math.max(a, b)] = Math.min(a, b); };
   if (bits.length <= 4000) for (let i = 1; i < bits.length; i++) {
     const a = bits[i];
     for (let j = 0; j < i; j++) {
       const b = bits[j];
-      let shared = 1;
-      for (let k = 0; k < 3 && shared > 0; k++) shared *= Math.max(0, Math.min(a.hi[k] + GROW, b.hi[k] + GROW) - Math.max(a.lo[k] - GROW, b.lo[k] - GROW));
-      if (shared >= MOSTLY * a.size) { owner[i] = top(j); break; }
+      const o = [0, 1, 2].map(k => Math.min(a.hi[k] + GROW, b.hi[k] + GROW) - Math.max(a.lo[k] - GROW, b.lo[k] - GROW));
+      if (o[0] <= 0 || o[1] <= 0 || o[2] <= 0) continue;
+      if (o[0] * o[1] * o[2] >= MOSTLY * a.size) { join(i, j); continue; }
+      const foot = (o[0] * o[2]) / Math.min((a.hi[0] - a.lo[0] + 2 * GROW) * (a.hi[2] - a.lo[2] + 2 * GROW), (b.hi[0] - b.lo[0] + 2 * GROW) * (b.hi[2] - b.lo[2] + 2 * GROW));
+      if (foot >= OVER) join(i, j);
     }
   }
   const merged = new Map();
