@@ -2276,7 +2276,16 @@ function ratingsRerender() {
         try { ratingsInfo = await window.sms.ratingsSignOut(); ratingsRerender(); } catch (error) { showError(error); }
       });
       line.replaceChildren(`Rating as ${ratingsInfo.name} (Discord). `, out);
-    } else line.replaceChildren('Rate what you have downloaded with the stars. The first time, you sign in with Discord in your browser: one vote each per Discord account.');
+    } else {
+      const sign = document.createElement('button'); sign.className = 'link-button'; sign.textContent = 'Sign in with Discord';
+      sign.addEventListener('click', async () => {
+        sign.disabled = true;
+        line.replaceChildren('Finish signing in with Discord in your browser…');
+        try { ratingsInfo = await window.sms.ratingsSignIn(); } catch (error) { showError(error); }
+        ratingsRerender();
+      });
+      line.replaceChildren('Rate what you have downloaded with the stars, one vote each per Discord account. ', sign);
+    }
   }
 }
 async function loadRatings() {

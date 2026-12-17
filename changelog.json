@@ -11,6 +11,18 @@
   },
   "releases": [
     {
+      "version": "1.4.17",
+      "date": "2026-12-17",
+      "launcher": [
+        "Mods and Levels: a Sign in with Discord button for ratings, beside the text at the top of each page."
+      ],
+      "game": {
+        "version": "2026.12.16.1",
+        "commit": "0c1bca07193a0b6ac981442f1e3f335323b28d03",
+        "changes": []
+      }
+    },
+    {
       "version": "1.4.16",
       "date": "2026-12-17",
       "launcher": [
