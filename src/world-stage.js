@@ -1009,10 +1009,14 @@ function addUserModel(edit, piece, project, { plain, model, addFaces, textures }
   // its coordinates through the inverse of the stage material's matrix, so the game lays them as made
   const decoded = Number.isInteger(piece.group) ? userModels.modelPiece(stored, piece.group) : userModels.decodeModel(stored), scale = texScale(model.materials[plain.index]), uv = untexAffine(model.materials[plain.index]);
   decoded.parts.forEach((part, i) => {
+    // A part whose faces all have no area gets no material either: a material with no shape to draw
+    // crashed the game as it loaded the stage (J3DModel::entryModelData).
+    const faces = userModelFaces(part, piece);
+    if (!faces.length) return;
     const key = `${stored.id}:${stored.parts.findIndex((_, k) => userModels.decodeModel(stored).parts[k].texture === part.texture)}`;
     if (!textures.has(key)) textures.set(key, edit.addTexture(userBti(part.texture, { cutout: part.cutout, wrap: part.wrap }), 0, `${stored.id}-${i}`));
     const look = { material: edit.cloneMaterial(plain.index, { texture: textures.get(key), cutout: part.cutout }), factor: [1 / scale[0], 1 / scale[1]], uv };
-    addFaces(userModelFaces(part, piece), look, (face, k) => {
+    addFaces(faces, look, (face, k) => {
       if (part.unlit) return face.color[k].slice(0, 4);  // its light is in its texture already
       const light = build.shade(face.normals[k], DAYLIGHT);
       return [0, 1, 2].map(c => light[c] * face.color[k][c] / 255).concat(face.color[k][3]);
