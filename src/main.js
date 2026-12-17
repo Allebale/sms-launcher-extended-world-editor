@@ -1489,6 +1489,34 @@ async function installLevelZip(window) {
   return { ...sharedLevelsState(), installedIds: ids };
 }
 
+// A World editor level file (.smsworld, as the Levels page downloads them) from the player's computer: built from their own
+// disc into the levels folder, under the id its name gives (the same as the editor's Export, Custom level (install)).
+async function installLevelFile(window) {
+  const picked = await dialog.showOpenDialog(window, { title: 'Install a level file', properties: ['openFile'], filters: [{ name: 'World editor level', extensions: ['smsworld'] }] });
+  if (picked.canceled || !picked.filePaths.length) return null;
+  const file = picked.filePaths[0];
+  let input;
+  try { input = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { throw new Error('That file is not a World editor level file.'); }
+  const library = worldLib();
+  const slot = levelSlotOf(library);
+  if (!slot) throw new Error('Your game has no free stage slot for custom levels.');
+  const release = { tag: '', asset: path.basename(file) };
+  const idOf = name => String(name || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64)
+    || path.basename(file, path.extname(file)).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64) || 'my-level';
+  let id;
+  if (levelPatch.isPatch(input)) {
+    function* discArchives() { for (const name of library.sceneFiles) yield library.read(name); }
+    id = idOf(input.name);
+    sharedLevels.install(levelsDirectory(), id, release, dir => levelPatch.build(input, discArchives(), dir));
+  } else {
+    const project = worldProject(await worldPremade({ ...input, stamp: undefined }));
+    id = idOf(project.name);
+    sharedLevels.install(levelsDirectory(), id, release, dir => writeLevelFolder(library, project, slot, dir));
+  }
+  log(`Levels: installed ${id} from ${file}.`);
+  return { ...sharedLevelsState(), installedIds: [id] };
+}
+
 async function installNativeMod(id) {
   const entry = nativeMods.catalog().find(item => item.id === id);
   if (!entry) throw new Error('That mod is not one the launcher offers.');
@@ -3333,6 +3361,7 @@ function registerHandlers() {
   ipcMain.handle('shared-levels-latest', () => sharedLevelsLatest());
   ipcMain.handle('shared-level-install', (_event, id) => exclusive('Download level', () => installSharedLevel(String(id))));
   ipcMain.handle('level-zip-install', event => exclusive('Install level zip', () => installLevelZip(BrowserWindow.fromWebContents(event.sender))));
+  ipcMain.handle('level-file-install', event => exclusive('Install level file', () => installLevelFile(BrowserWindow.fromWebContents(event.sender))));
   ipcMain.handle('shared-level-remove', (_event, id) => { sharedLevels.remove(levelsDirectory(), String(id)); return sharedLevelsState(); });
   ipcMain.handle('shared-level-picture', (_event, id) => sharedLevels.picture(levelsDirectory(), path.join(app.getPath('userData'), 'level-pictures'), String(id), (url, options) => net.fetch(url, options)));
   ipcMain.handle('open-shared-level-page', (_event, id) => {

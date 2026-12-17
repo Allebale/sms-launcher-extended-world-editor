@@ -2408,6 +2408,15 @@ $('shared-levels-check').addEventListener('click', async () => {
   $('shared-level-result').textContent = '';
 });
 $('open-shared-levels').addEventListener('click', () => window.sms.openSharedLevels().catch(showError));
+$('install-level-file').addEventListener('click', async () => {
+  try {
+    $('shared-level-result').textContent = 'Installing…';
+    const state = await window.sms.installLevelFile();
+    if (!state) { $('shared-level-result').textContent = ''; return; }
+    renderSharedLevels(state);
+    $('shared-level-result').textContent = `Installed ${state.installedIds.join(', ')}. Play it from Map Teleport's Custom levels page.`;
+  } catch (error) { $('shared-level-result').textContent = ''; showError(error); }
+});
 $('install-level-zip').addEventListener('click', async () => {
   try {
     $('shared-level-result').textContent = 'Installing…';

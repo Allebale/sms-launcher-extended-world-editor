@@ -12,7 +12,8 @@
 // link or any direct link, with `version` (raised when the file behind the link changes, so launchers offer the update).
 // The link is read from levels.json on main each time, so it can be changed there without a new launcher. A zip of one
 // level is installed under the entry's id; a zip of several, each under its own (its level.ini's id, else its folder's
-// name), marked as the entry's pack. The Levels page's Install a level zip installs a zip from the player's computer.
+// name), marked as the entry's pack. The Levels page's Install a level zip installs a zip from the player's computer, and
+// Install a level file a World editor file (.smsworld) from it.
 
 const fs = require('fs');
 const path = require('path');

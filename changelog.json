@@ -2,7 +2,8 @@
   "_instructions": "Players see this file in the launcher. Add each player-visible change here in the same commit: launcher changes to beta.launcher, game changes Beta now builds to beta.game. Releases move beta into a new entry (npm run update:game does it). One plain sentence for players per line, no commit hashes or PR numbers. See AGENTS.md.",
   "beta": {
     "launcher": [
-      "Levels: the Arcade 2 levels are credited to Augs SMSHacks."
+      "Levels: the Arcade 2 levels are credited to Augs SMSHacks.",
+      "Levels: Install a level file installs a World editor level file (.smsworld) from your computer, built from your own disc."
     ],
     "game": [
       "Fixed custom levels with more than 10 stages crashing as their eleventh stage or later loaded.",
@@ -11,7 +12,8 @@
       "Fixed a custom level's next episode, started after a Shine, being named as the first episode.",
       "Mods can now show messages in FLUDD's speech bubble, and tilt Mario to the slope he is sliding down.",
       "Mods can now switch another mod on or off for a while, such as one a custom level needs, without changing your Mods menu settings.",
-      "Mods have room for four times as many models of their own, so parts of big mods are no longer left out."
+      "Mods have room for four times as many models of their own, so parts of big mods are no longer left out.",
+      "Mods can now keep Mario's own belly slide going, so he no longer tips over when a mod's slide carries him onto flat ground."
     ]
   },
   "releases": [
