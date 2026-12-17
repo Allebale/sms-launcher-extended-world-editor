@@ -7,10 +7,10 @@ Discord account (accounts younger than 7 days can't rate). This folder is the se
 ## Setting it up (once)
 
 1. **Cloudflare:** make an account at dash.cloudflare.com.
-   - Storage & Databases, D1, Create: name it `sms-ratings`. Open its Console, paste `schema.sql` and run it.
+   - Storage & Databases, D1, Create: name it `sms-ratings`. Open its Console and paste each line of `schema.sql` (its text, not its name), Execute after each.
    - Compute (Workers), Create, Start with Hello World: name it `sms-ratings`, Deploy. Its address is shown,
      like `https://sms-ratings.<your-name>.workers.dev`.
-   - Edit code: replace everything with `worker.mjs`, Deploy.
+   - Edit code: replace everything with the text of `worker.mjs`, Deploy.
    - Settings, Bindings, Add, D1 database: variable name `DB`, database `sms-ratings`.
 2. **Discord:** discord.com/developers/applications, New Application (name it SMS Launcher; players see the name).
    - OAuth2: copy the Client ID. Reset Secret and copy the Client Secret.
