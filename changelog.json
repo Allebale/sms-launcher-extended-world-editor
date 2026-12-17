@@ -9,7 +9,8 @@
       "A custom level's Shine set to come out after the 8 red coins now comes out when the eighth is taken.",
       "Fixed a custom level's Shines showing as not got after going to another custom level and back.",
       "Fixed a custom level's next episode, started after a Shine, being named as the first episode.",
-      "Mods can now show messages in FLUDD's speech bubble, and tilt Mario to the slope he is sliding down."
+      "Mods can now show messages in FLUDD's speech bubble, and tilt Mario to the slope he is sliding down.",
+      "Mods can now switch another mod on or off for a while, such as one a custom level needs, without changing your Mods menu settings."
     ]
   },
   "releases": [
