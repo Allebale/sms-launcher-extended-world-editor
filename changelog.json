@@ -11,6 +11,19 @@
   },
   "releases": [
     {
+      "version": "1.4.15",
+      "date": "2026-12-17",
+      "launcher": [
+        "Levels page: a level can be a zip of finished levels (level.ini and stage files, such as the Arcade 2 levels), downloaded from a Google Drive or other link, and Install a level zip installs one from your computer.",
+        "Levels: the Arcade 2 levels on the list, downloaded from Google Drive."
+      ],
+      "game": {
+        "version": "2026.12.16.1",
+        "commit": "0c1bca07193a0b6ac981442f1e3f335323b28d03",
+        "changes": []
+      }
+    },
+    {
       "version": "1.4.14",
       "date": "2026-12-17",
       "launcher": [

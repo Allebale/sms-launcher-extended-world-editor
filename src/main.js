@@ -1380,7 +1380,21 @@ async function installSharedLevel(id) {
   if (!slot) throw new Error('Your game has no free stage slot for custom levels.');
   const fetch = (url, options) => net.fetch(url, options);
   const release = await sharedLevels.latestRelease(entry, fetch);
-  const input = await sharedLevels.downloadFile(entry, release, fetch);
+  let input;
+  if (release.download) { // a link (Google Drive's, say): a zip of finished levels, or a level file
+    const data = await sharedLevels.downloadZip(entry, release, fetch);
+    if (sharedLevels.isZip(data)) {
+      const ids = sharedLevels.installZip(levelsDirectory(), entry.id, release, data);
+      log(`Levels: installed ${entry.name} ${release.version} (${ids.join(', ')}) in ${levelsDirectory()}.`);
+      return sharedLevelsState();
+    }
+    try { input = JSON.parse(data.toString('utf8')); } catch (_) { throw new Error(`${entry.name}'s download is not a zip of levels or a level file.`); }
+  } else input = await sharedLevels.downloadFile(entry, release, fetch);
+  if (input && input.zip) {
+    const ids = sharedLevels.installZip(levelsDirectory(), entry.id, release, input.zip);
+    log(`Levels: installed ${entry.name} ${release.version} (${ids.join(', ')}) in ${levelsDirectory()}.`);
+    return sharedLevelsState();
+  }
   if (levelPatch.isPatch(input)) {
     // a level made as whole stage archives: built again from the player's own disc (only its maker's changes are in it)
     function* discArchives() { for (const file of library.sceneFiles) yield library.read(file); }
@@ -1392,6 +1406,21 @@ async function installSharedLevel(id) {
   sharedLevels.install(levelsDirectory(), entry.id, release, dir => writeLevelFolder(library, project, slot, dir));
   log(`Levels: installed ${entry.name} ${release.version} in ${path.join(levelsDirectory(), entry.id)}.`);
   return sharedLevelsState();
+}
+
+// A zip of finished levels (level.ini and stage archives, as other tools make them) from the player's computer.
+async function installLevelZip(window) {
+  const picked = await dialog.showOpenDialog(window, { title: 'Install a level zip', properties: ['openFile'], filters: [{ name: 'Level zip', extensions: ['zip'] }] });
+  if (picked.canceled || !picked.filePaths.length) return null;
+  const file = picked.filePaths[0], data = fs.readFileSync(file);
+  if (!sharedLevels.isZip(data)) throw new Error('That file is not a zip.');
+  const levels = sharedLevels.zipLevels(data);
+  if (!levels.length) throw new Error('The zip has no level in it (a folder with a level.ini and a stage0.szs).');
+  // one level under its own id (its level.ini's, else the zip's name); several each under theirs, the player's own (no pack)
+  const own = levels[0].id || path.basename(file, path.extname(file)).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64);
+  const ids = sharedLevels.installZip(levelsDirectory(), own, { tag: '', asset: path.basename(file) }, data, { pack: false });
+  log(`Levels: installed ${ids.join(', ')} from ${file}.`);
+  return { ...sharedLevelsState(), installedIds: ids };
 }
 
 async function installNativeMod(id) {
@@ -3237,6 +3266,7 @@ function registerHandlers() {
   ipcMain.handle('shared-levels', () => sharedLevelsState());
   ipcMain.handle('shared-levels-latest', () => sharedLevelsLatest());
   ipcMain.handle('shared-level-install', (_event, id) => exclusive('Download level', () => installSharedLevel(String(id))));
+  ipcMain.handle('level-zip-install', event => exclusive('Install level zip', () => installLevelZip(BrowserWindow.fromWebContents(event.sender))));
   ipcMain.handle('shared-level-remove', (_event, id) => { sharedLevels.remove(levelsDirectory(), String(id)); return sharedLevelsState(); });
   ipcMain.handle('shared-level-picture', (_event, id) => sharedLevels.picture(levelsDirectory(), path.join(app.getPath('userData'), 'level-pictures'), String(id), (url, options) => net.fetch(url, options)));
   ipcMain.handle('open-shared-level-page', (_event, id) => {

@@ -2289,7 +2289,8 @@ function renderSharedLevels({ levels }) {
     const description = document.createElement('small'); description.className = 'native-mod-description'; description.textContent = level.description || '';
     const status = document.createElement('small');
     status.textContent = level.installed
-      ? (level.installed.downloaded ? `Version ${level.installed.version || '?'}${latest && newerVersion(latest, level.installed.version) ? ` · ${latest} available` : ''}` : 'Your own (from the World editor)')
+      ? (level.installed.downloaded ? `Version ${level.installed.version || '?'}${latest && newerVersion(latest, level.installed.version) ? ` · ${latest} available` : ''}` : 'Your own (from the World editor or a zip)')
+        + (level.installed.levels ? ` · ${level.installed.levels.length} levels: ${level.installed.levels.join(', ')}` : '')
       : release?.error || (latest ? `Version ${latest} to download` : 'Not downloaded');
     text.append(title);
     if (level.author || level.repository) text.append(credit);
@@ -2309,13 +2310,13 @@ function renderSharedLevels({ levels }) {
       $('shared-level-result').textContent = `${level.name} ${verb}. Play it from Map Teleport's Custom levels page.`;
     };
     if (level.installed) {
-      if (level.repository && latest && level.installed.downloaded && newerVersion(latest, level.installed.version)) actions.append(button('Update', () => install('updated'), true));
+      if ((level.repository || level.download) && latest && level.installed.downloaded && newerVersion(latest, level.installed.version)) actions.append(button('Update', () => install('updated'), true));
       actions.append(button('Remove', async () => {
-        if (!level.installed.downloaded && !confirm(`Remove ${level.name}? It's your own: export it from the World editor again to put it back.`)) return;
+        if (!level.installed.downloaded && !confirm(`Remove ${level.name}? It's your own: export it from the World editor or install its zip again to put it back.`)) return;
         renderSharedLevels(await window.sms.removeSharedLevel(level.id));
         $('shared-level-result').textContent = `${level.name} removed.`;
       }));
-    } else if (level.repository) actions.append(button('Download', () => install('downloaded'), true));
+    } else if (level.repository || level.download) actions.append(button('Download', () => install('downloaded'), true));
     row.append(text, actions);
     return row;
   }));
@@ -2335,6 +2336,15 @@ $('shared-levels-check').addEventListener('click', async () => {
   $('shared-level-result').textContent = '';
 });
 $('open-shared-levels').addEventListener('click', () => window.sms.openSharedLevels().catch(showError));
+$('install-level-zip').addEventListener('click', async () => {
+  try {
+    $('shared-level-result').textContent = 'Installing…';
+    const state = await window.sms.installLevelZip();
+    if (!state) { $('shared-level-result').textContent = ''; return; }
+    renderSharedLevels(state);
+    $('shared-level-result').textContent = `Installed ${state.installedIds.join(', ')}. Play it from Map Teleport's Custom levels page.`;
+  } catch (error) { $('shared-level-result').textContent = ''; showError(error); }
+});
 
 function renderSaveStates({ states }) {
   $('save-state-help').textContent = saveStateHelp();

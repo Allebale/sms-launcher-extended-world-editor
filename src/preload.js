@@ -99,6 +99,7 @@ contextBridge.exposeInMainWorld('sms', {
   showPathFolder: () => ipcRenderer.invoke('show-path-folder'),
   sharedLevels: () => ipcRenderer.invoke('shared-levels'),
   sharedLevelsLatest: () => ipcRenderer.invoke('shared-levels-latest'),
+  installLevelZip: () => ipcRenderer.invoke('level-zip-install'),
   installSharedLevel: id => ipcRenderer.invoke('shared-level-install', id),
   removeSharedLevel: id => ipcRenderer.invoke('shared-level-remove', id),
   openSharedLevelPage: id => ipcRenderer.invoke('open-shared-level-page', id),
