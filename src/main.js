@@ -1402,6 +1402,15 @@ async function ratingsSignInNow() {
   await ratingsSignIn;
   return ratingsState();
 }
+// The levels' ratings written into their folders for the game (Map Teleport shows them), at most 4 s before playing
+async function levelRatingsForGame() {
+  try {
+    const base = await Promise.race([ratingsBase(), new Promise(done => setTimeout(() => done(''), 4000))]);
+    if (!base) return;
+    const summary = await Promise.race([ratings.summary(ratingsFetch, base), new Promise(done => setTimeout(() => done(null), 4000))]);
+    if (summary) sharedLevels.writeRatings(levelsDirectory(), summary);
+  } catch (error) { log(`Ratings: ${error.message}`); }
+}
 // A vote (0 takes it back), only for a mod or level the player has installed; signs in first if needed.
 async function rateItem(kind, id, stars) {
   kind = kind === 'level' ? 'level' : 'mod';
@@ -1557,6 +1566,7 @@ async function play(installation = null, session = null, extra = null) {
   if (!binaryReady(root, settings)) throw new Error('Set up this version of the game before playing.');
   if (!port.hdVisualsInstalled(root, settings))
     throw new Error('HD visuals need to be set up. Return to the main screen to finish setup, or turn them off in Settings.');
+  await levelRatingsForGame();
   const disc = port.gameDisc(root, rom, settings.eclipse);
   makeSaveBackup('before-play');
   // A player who joins plays the host's save: their own memory card stays out of it.

@@ -1520,6 +1520,14 @@ function copiedItem(box) {
 
 // --- Outline and inspector -------------------------------------------------------------
 
+// A named thing by its name, its kind after it: "Lift down 1 (Invisible coin)" for a coin named Lift down 1
+function outlineLabel(object) {
+  const name = String(object.name || '').trim();
+  if (!name) return object.label;
+  const kind = /\(([^()]*)\)$/.exec(object.label || '');
+  return `${name} (${kind ? kind[1] : object.label})`;
+}
+
 function renderOutline() {
   if (!level) return;
   const list = $('world-outline');
@@ -1535,7 +1543,7 @@ function renderOutline() {
     row.classList.toggle('active', object.id === selected);
     row.innerHTML = '<span class="world-item-dot"></span><span></span><small></small>';
     row.querySelector('.world-item-dot').style.background = categoryColor(object.category);
-    row.querySelector('span:nth-child(2)').textContent = object.label;
+    row.querySelector('span:nth-child(2)').textContent = outlineLabel(object);
     row.querySelector('small').textContent = object.added ? 'added' : object.edited ? 'moved' : '';
     row.addEventListener('click', () => { select(object.id); view?.focus(object); });
     fragment.append(row);

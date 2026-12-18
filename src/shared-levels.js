@@ -243,6 +243,20 @@ function installed(levelsDir) {
   });
 }
 
+// Each installed level's rating, for the game's mods to show (Map Teleport's Custom levels page): rating.txt in its
+// folder, "average 4.3" and "count 12", from the ratings summary ({"level:id": {average, count}}; a pack's levels its
+// pack's); a level with no votes has none.
+function writeRatings(levelsDir, summary) {
+  for (const level of installed(levelsDir)) {
+    const file = path.join(levelsDir, level.id, 'rating.txt');
+    const rated = summary?.[`level:${level.pack || level.id}`];
+    try {
+      if (rated && rated.count > 0 && Number.isFinite(Number(rated.average))) fs.writeFileSync(file, `average ${Number(rated.average).toFixed(2)}\ncount ${Math.floor(rated.count)}\n`);
+      else fs.rmSync(file, { force: true });
+    } catch (_) {}
+  }
+}
+
 function remove(levelsDir, id) {
   if (!ID.test(id)) throw new Error('That is not a level.');
   // a pack of levels (a zip of several): all of them
@@ -296,4 +310,4 @@ function pageUrl(id) {
   return entry ? (entry.repository ? `https://github.com/${entry.repository}` : entry.download) : null;
 }
 
-module.exports = { catalogUrl, normalizeCatalog, catalog, refreshCatalog, latestRelease, downloadFile, downloadZip, directLink, driveConfirm, zipLevels, installZip, isZip, install, installed, remove, list, picture, pageUrl, newer };
+module.exports = { writeRatings, catalogUrl, normalizeCatalog, catalog, refreshCatalog, latestRelease, downloadFile, downloadZip, directLink, driveConfirm, zipLevels, installZip, isZip, install, installed, remove, list, picture, pageUrl, newer };
