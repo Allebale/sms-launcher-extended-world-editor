@@ -4,7 +4,7 @@
     "launcher": [
       "Levels: the Arcade 2 levels are credited to Augs SMSHacks.",
       "Levels: Install a level file installs a World editor level file (.smsworld) from your computer, built from your own disc.",
-      "Fixed a custom level counting the same Shine again for each episode or sublevel version it is in, so its Shine total was too high."
+      "Fixed a custom level's Shine that is in several episodes or sublevel versions being made a different Shine in each, so it could be taken again and the level's Shine total was too high."
     ],
     "game": [
       "Fixed custom levels with more than 10 stages crashing as their eleventh stage or later loaded.",

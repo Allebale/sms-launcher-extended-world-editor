@@ -1919,14 +1919,16 @@ function writeLevelFolder(library, project, slot, dir) {
   // that has it (one shared by several: to the first, and the game takes Mario back to the one he came from)
   const exitsFor = s => { const k = s < main.length ? s : usedBy[s - main.length].length === 1 ? usedBy[s - main.length][0] : 0, kk = s < main.length ? s : usedBy[s - main.length][0];
     return Object.fromEntries([[project.base, { area: slot.area, episode: k }], ...sublevels.map((sub, i) => [sub.base, { area: slot.area, episode: subStageOf[i][kk] }])]); };
-  // each Shine its number as the editor gave it (kept from export to export), or the first free one
-  // where it has none or another stage's has it (a sublevel's, edited in a file of its own)
+  // each Shine its number as the editor gave it (kept from export to export), or the first free one where it has
+  // none or another Shine of the same stage has it. The same number in several stages (an episode's copies, a
+  // sublevel's versions) is the same Shine: taken in one, it is taken in all, and counted once
   const used = new Set();
-  const stageShines = stages.map(stage => (stage.added || []).map(added => {
+  for (const stage of stages) for (const added of stage.added || []) if (added.type === 'Shine' && Number.isInteger(added.shine)) used.add(added.shine);
+  const stageShines = stages.map(stage => { const mine = new Set(); return (stage.added || []).map(added => {
     if (added.type !== 'Shine') return undefined;
-    if (Number.isInteger(added.shine) && !used.has(added.shine)) { used.add(added.shine); return added.shine; }
+    if (Number.isInteger(added.shine) && !mine.has(added.shine)) { mine.add(added.shine); return added.shine; }
     return null;
-  }));
+  }); });
   let free = 0;
   const numbered = stages.map((stage, s) => ({ ...stage, levelExits: exitsFor(s), levelFlyIn: s < main.length ? 'fly' : 'none', added: (stage.added || []).map((added, a) => {
     if (added.type !== 'Shine') return added;
