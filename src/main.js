@@ -1958,7 +1958,8 @@ function writeLevelFolder(library, project, slot, dir) {
   const id = project.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-level';
   const line = text => String(text || '').replace(/[\r\n]+/g, ' ').trim();
   // its Shines and blue coins, for the pause menu's count of them (what it has of its own, of how many)
-  const count = type => numbered.reduce((n, stage) => n + stage.added.filter(a => a.type === type).length, 0);
+  // each Shine once: the same Shine (its number) in several stages, such as a sublevel's versions, is one
+  const shineCount = new Set(numbered.flatMap(stage => stage.added.filter(a => a.type === 'Shine' && Number.isInteger(a.shine)).map(a => a.shine))).size;
   const episodeLines = main.length > 1 ? `episodes = ${main.length}\n` + numbered.slice(0, main.length).map((stage, i) => {
     // the Shine the editor names as the episode's own, else its first
     // (its sublevels' Shines too, as that episode has them: one there may be the episode's own)
@@ -1972,7 +1973,7 @@ function writeLevelFolder(library, project, slot, dir) {
   // the mods it needs: modN = id|oldest version|name (Map Teleport checks them before letting a player in)
   const modLines = (project.requires || []).map((mod, i) => `mod${i} = ${mod.id}|${mod.version || ''}|${mod.name}\n`).join('');
   fs.writeFileSync(path.join(dir, 'level.ini'), `id = ${id}\nname = ${line(project.name)}\nauthor = ${line(project.author)}\ndescription = ${line(project.description)}\n`
-    + `shines = ${count('Shine')}\nblue_coins = ${blueIds.size}\n` + episodeLines + modLines
+    + `shines = ${shineCount}\nblue_coins = ${blueIds.size}\n` + episodeLines + modLines
     // its stages' own objects made to work (the World editor's choice): the game loads what they need
     + ([project, ...(project.sublevels || [])].some(stage => stage.stageObjects) ? 'stage_objects = 1\n' : '')
     // the stages where Mario has no FLUDD (an episode's, a sublevel's every version)
