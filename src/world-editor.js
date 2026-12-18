@@ -251,17 +251,23 @@ function withEpisodesInPlace(p) {
 // placed with no number, gets the first free one.
 function numberShines() {
   if (!project) return;
-  // in episode order, so a Shine keeps its number and a later copy of it gets a new one
   const lists = project.episodes?.length ? project.episodes.map((e, i) => i === currentEpisode() ? project.added : (e.added || [])) : [project.added];
-  const shines = lists.flat().filter(a => a.type === 'Shine');
   const used = new Set(), redo = [];
   // (in a part: the numbers the rest of the level has are taken)
   if (parentLevel) { const whole = parentLevel.project, rest = [whole.added || [], ...(whole.episodes || []).map(e => e.added || []), ...(whole.sublevels || []).filter((_, i) => i !== parentLevel.index).flatMap(sub => [sub.added || [], ...(sub.episodes || []).map(e => e.added || [])])];
     for (const a of rest.flat()) if (a.type === 'Shine' && Number.isInteger(a.shine)) used.add(a.shine); }
-  for (const a of shines) {
-    if (Number.isInteger(a.shine) && a.shine >= 0 && a.shine < 120 && !used.has(a.shine)) used.add(a.shine);
-    else redo.push(a);
+  // the same number in two episodes' lists is the same Shine (one Shine in several episodes, such as a 100-coin
+  // Shine): kept; twice in one list, or one the rest of the level has, a new number
+  const mine = new Set();
+  for (const list of lists) {
+    const here = new Set();
+    for (const a of list) {
+      if (a.type !== 'Shine') continue;
+      if (Number.isInteger(a.shine) && a.shine >= 0 && a.shine < 120 && !used.has(a.shine) && !here.has(a.shine)) here.add(a.shine), mine.add(a.shine);
+      else redo.push(a);
+    }
   }
+  for (const n of mine) used.add(n);
   let free = 0;
   for (const a of redo) {
     while (used.has(free)) free++;
