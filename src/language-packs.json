@@ -1,5 +1,5 @@
 {
-  "_about": "The language packs the Language setting offers (chasem-dev/sms-hd-texture-extras releases). The launcher downloads them itself, so a new language needs only a new release and this file. \"community\": not from the official game; \"note\": what the Language setting says about it (else that some menus and pictures stay in English); \"build\": a translation the launcher carries (scripts/<build>: text.po for the translation kit and pictures/), built from the player's own disc, with \"md5\" that folder's (each file's path from it, a 0 byte and its contents, in path order; the catalog test checks it). \"eclipse\": that language's own pack for Super Mario Eclipse, as \"build\" (built from the Eclipse disc; the game plays it as <code>-eclipse).",
+  "_about": "The language packs the Language setting offers (chasem-dev/sms-hd-texture-extras releases). The launcher downloads them itself, so a new language needs only a new release and this file. \"community\": not from the official game; \"note\": what the Language setting says about it (else that some menus and pictures stay in English); \"build\": a translation the launcher carries (scripts/<build>: text.po for the translation kit and pictures/), built from the player's own disc (its build.txt raised when the way it is built changes, so installed ones are built again), with \"md5\" that folder's (each file's path from it, a 0 byte and its contents, in path order; the catalog test checks it). \"eclipse\": that language's own pack for Super Mario Eclipse, as \"build\" (built from the Eclipse disc; the game plays it as <code>-eclipse).",
   "name": "Super Mario Sunshine language packs v1.3.0",
   "page": "https://github.com/chasem-dev/sms-hd-texture-extras#language-packs",
   "languages": {
@@ -60,10 +60,10 @@
       "community": true,
       "note": "Svenska is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time, menus and pictures included.",
       "build": "translations/sv",
-      "md5": "86c89bee279ea3f8c33218a5c7950d6b",
+      "md5": "61b88b192fd6f8955afb81b8292f8737",
       "eclipse": {
         "build": "translations/sv-eclipse",
-        "md5": "9eb91a9d63b42f609eb0e393753252d3"
+        "md5": "c5a556a32afd926e4f28e9a982a6233d"
       }
     }
   }

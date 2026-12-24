@@ -51,6 +51,82 @@ def without_pillow():
     sys.modules['PIL'] = pil
 
 
+def yaz0_compress(src, depth=32):
+    """Yaz0, as small as the game's own: matches of 3 to 273 bytes within 4 KiB
+    (hash chains of 3 bytes), one step of lazy matching."""
+    import struct
+    n = len(src)
+    out = bytearray(b'Yaz0' + struct.pack('>I', n) + bytes(8))
+    heads = {}
+    added = 0
+
+    def index(upto):
+        nonlocal added
+        while added < min(upto, n - 2):
+            key = src[added:added + 3]
+            c = heads.get(key)
+            if c is None:
+                heads[key] = [added]
+            else:
+                c.append(added)
+                if len(c) > depth * 2:
+                    del c[:depth]
+            added += 1
+
+    def find(i):
+        if i + 3 > n:
+            return 0, 0
+        index(i)
+        chain = heads.get(src[i:i + 3])
+        if not chain:
+            return 0, 0
+        best_len, best_dist, maxl = 0, 0, min(0x111, n - i)
+        for p in reversed(chain[-depth:]):
+            d = i - p
+            if d > 0x1000:
+                break
+            if best_len and src[p + best_len] != src[i + best_len]:
+                continue
+            l = 3
+            while l < maxl and src[p + l] == src[i + l]:
+                l += 1
+            if l > best_len:
+                best_len, best_dist = l, d
+                if l == maxl:
+                    break
+        return best_len, best_dist
+
+    i = 0
+    pending = None
+    while i < n:
+        code_at = len(out)
+        out.append(0)
+        code = 0
+        for bit in range(8):
+            if i >= n:
+                break
+            l, d = pending or find(i)
+            pending = None
+            if l >= 3 and l < 0x111:
+                l2, d2 = find(i + 1)
+                if l2 > l + 1:      # better to take one literal and the longer match
+                    l = 0
+                    pending = (l2, d2)
+            if l >= 3:
+                d -= 1
+                if l >= 0x12:
+                    out += bytes([d >> 8, d & 0xFF, l - 0x12])
+                else:
+                    out += bytes([((l - 2) << 4) | (d >> 8), d & 0xFF])
+                i += l
+            else:
+                code |= 0x80 >> bit
+                out.append(src[i])
+                i += 1
+        out[code_at] = code
+    return bytes(out)
+
+
 # archives the game unpacks into a fixed buffer (make_language_packs.py)
 BUFFER = {'/data/game_6.szs': 0x64000, '/data/guide.szs': 0x64000}
 
@@ -59,8 +135,10 @@ def put_pictures(disc, folder, out):
     """Each pictures/<archive>/<file>.svtx as that archive's .bti, the disc's own
     header (wrap, filters) with this picture's format, size and texels. An
     archive with pictures is written whole (files/data/<archive>), its other
-    replaced files (the text) put in too: the port's replacing inside an
-    archive keeps the old files and adds the new ones, and game_6.szs and
+    replaced files (the text) put in too, and packed as small as the disc's
+    (guide.szs and game_6.szs are kept packed in ARAM, which has little room to
+    spare: an archive grown by the port's replacing inside it, or stored
+    unpacked, left no room and the game crashed at start), and game_6.szs and
     guide.szs must still fit the game's buffer."""
     import struct
     from make_language_packs import Disc, Rarc, yaz0_decode, yaz0_store
@@ -115,7 +193,7 @@ def put_pictures(disc, folder, out):
         if os.path.isdir(inside):
             shutil.rmtree(inside)
         with open(inside, 'wb') as f:
-            f.write(yaz0_store(built))
+            f.write(yaz0_compress(built))
         done += n
     return done
 
@@ -241,7 +319,7 @@ def build_disc_text(code, folder, disc, out):
         path = os.path.join(out, code, 'files', arc.strip('/'))
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'wb') as f:
-            f.write(yaz0_store(built))
+            f.write(yaz0_compress(built))
     for p, data in loose.items():
         path = os.path.join(out, code, 'files', p.strip('/'))
         os.makedirs(os.path.dirname(path), exist_ok=True)
