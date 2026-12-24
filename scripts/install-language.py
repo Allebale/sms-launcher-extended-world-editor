@@ -225,16 +225,18 @@ def build_disc_text(code, folder, disc, out):
                 whole.add(arc)
                 pics += 1
     for arc, a in sorted(archives.items()):
-        if arc not in whole:
+        built = a.build() if arc in whole else None
+        if built and len(built) > BUFFER.get(arc, 1 << 30):
+            # bigger than the buffer (Eclipse's may be already): its text as files
+            # inside it, as the port puts them in, and its pictures stay English
+            print('  %s with its pictures would not fit the game\'s buffer: they stay English' % arc, flush=True)
+            built = None
+        if not built:
             for member, data in changed.get(arc, {}).items():
                 path = os.path.join(out, code, 'files', arc.strip('/'), member.strip('/'))
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, 'wb') as f:
                     f.write(data)
-            continue
-        built = a.build()
-        if len(built) > BUFFER.get(arc, 1 << 30):
-            print('  %s would not fit the game\'s buffer: kept as it was' % arc, flush=True)
             continue
         path = os.path.join(out, code, 'files', arc.strip('/'))
         os.makedirs(os.path.dirname(path), exist_ok=True)
