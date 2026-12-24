@@ -758,10 +758,14 @@ function commandFor(root, action, args = [], platform = process.platform, enviro
   const textureProgress = launcherScript('texture-progress.py');
   const installLanguage = launcherScript('install-language.py');
   const resumeDownloads = launcherScript('resume_downloads.py');
-  // a language pack: [code, name, url, md5, size] from the catalog
+  // a language pack: [code, name, url, md5, size] from the catalog, or [code, name, --build, po, md5, disc]
   const pack = action === 'language' ? LANGUAGE_PACKS[args[0]] : null;
   if (action === 'language' && !pack) throw new Error(`There is no language pack "${args[0]}".`);
-  const packArgs = pack ? [args[0], pack.name, pack.url, pack.md5, String(pack.size)] : [];
+  // a translation the launcher carries is built from the disc (args[1]) instead
+  if (pack?.build && !args[1]) throw new Error(`The ${pack.english} language is built from your disc, and no disc is set.`);
+  const packArgs = !pack ? []
+    : pack.build ? [args[0], pack.name, '--build', launcherScript(pack.build), pack.md5, args[1]]
+      : [args[0], pack.name, pack.url, pack.md5, String(pack.size)];
   if (platform !== 'win32') {
     const file = ['python', 'textures', 'texture-extras', 'eclipse-maps', 'eclipse-textures', 'language', 'cutscenes'].includes(action) ? 'python3' : path.join(root, `${action}.sh`);
     const commandArgs = action === 'python' ? [textureProgress, path.join(root, 'tools', 'mods', 'get.py'), 'eclipse', '--iso', ...args]

@@ -1044,7 +1044,8 @@ async function updateLanguagePack(root, settings) {
   const name = port.LANGUAGE_PACKS[settings.language]?.english || settings.language;
   try {
     await ensureBuildTools();
-    const cmd = port.commandFor(root, 'language', [settings.language], process.platform, toolEnv());
+    const disc = port.LANGUAGE_PACKS[settings.language]?.build ? port.validateRom(config.rom) : undefined;
+    const cmd = port.commandFor(root, 'language', [settings.language, disc], process.platform, toolEnv());
     await launch(cmd.command, cmd.args, { cwd: cmd.cwd, env: cmd.env }, 'Install language pack');
     if (!port.languagePackInstalled(root, settings.language)) throw new Error('the installer finished without it');
   } catch (error) {

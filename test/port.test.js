@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -550,7 +551,7 @@ test('the game plays in English unless another language is chosen', t => {
   const root = gameWithLanguages(t, ANY);
   assert.equal(port.normalizeSettings({}).language, 'en');
   assert.equal(port.normalizeSettings({ language: 'klingon' }).language, 'en');
-  assert.deepEqual(port.LANGUAGES, ['en', 'fr', 'de', 'es', 'it', 'pl', 'pt-br']);
+  assert.deepEqual(port.LANGUAGES, ['en', 'fr', 'de', 'es', 'it', 'pl', 'pt-br', 'sv']);
   for (const code of port.LANGUAGES) {
     const settings = port.normalizeSettings({ language: code });
     assert.equal(settings.language, code);
@@ -572,8 +573,13 @@ test('the catalog lists every language with a release to install', () => {
   for (const [code, pack] of Object.entries(port.LANGUAGE_PACKS)) {
     assert.match(code, /^[a-z]{2,3}(-[a-z]{2,4})?$/);
     assert.ok(pack.name && pack.english, code);
-    assert.match(pack.url, /^https:\/\/github\.com\/chasem-dev\/sms-hd-texture-extras\/releases\/download\//);
     assert.match(pack.md5, /^[0-9a-f]{32}$/);
+    if (pack.build) {                                                         // carried by the launcher, built from the disc
+      const file = path.resolve(__dirname, '..', 'scripts', pack.build);
+      assert.equal(crypto.createHash('md5').update(fs.readFileSync(file)).digest('hex'), pack.md5, `${code}: md5 of ${pack.build}`);
+      continue;
+    }
+    assert.match(pack.url, /^https:\/\/github\.com\/chasem-dev\/sms-hd-texture-extras\/releases\/download\//);
     assert.ok(Number.isInteger(pack.size) && pack.size > 0, code);
   }
   assert.equal(port.LANGUAGE_PACKS.pl.community, true);
@@ -595,7 +601,7 @@ test('a language plays only in a game that has it, and older games stay in Engli
   assert.equal(port.buildEnvironment(french, '/my/disc.iso', older).SMS_LANGUAGE, 'en');
   assert.equal(port.languagePackWanted(first, polish), false);                  // nothing to download for it
   assert.deepEqual(port.languageChoices(first).map(l => [l.code, l.available]),
-    [['en', true], ['fr', true], ['de', true], ['es', true], ['it', true], ['pl', false], ['pt-br', false]]);
+    [['en', true], ['fr', true], ['de', true], ['es', true], ['it', true], ['pl', false], ['pt-br', false], ['sv', false]]);
   assert.equal(port.languageAvailable(any, 'pt-br'), true);
   assert.equal(port.languageChoices(any).find(l => l.code === 'pt-br').note, port.LANGUAGE_PACKS['pt-br'].note);
   assert.ok(port.languageChoices(null).every(l => l.available));               // before setup: offer them all
@@ -623,6 +629,10 @@ test('a language pack is downloaded when that language is chosen and the catalog
     assert.deepEqual(port.commandFor(root, 'language', ['pl'], platform).args,
       [path.join(scripts, 'texture-progress.py'), path.join(scripts, 'install-language.py'), 'pl', pl.name, pl.url, pl.md5, String(pl.size)]);
   assert.throws(() => port.commandFor(root, 'language', ['xx'], 'linux'), /no language pack "xx"/);
+  const sv = port.LANGUAGE_PACKS.sv;                                            // carried, built from the disc
+  assert.deepEqual(port.commandFor(root, 'language', ['sv', '/games/sms.iso'], 'linux').args,
+    [path.join(scripts, 'texture-progress.py'), path.join(scripts, 'install-language.py'), 'sv', sv.name, '--build', path.join(scripts, sv.build), sv.md5, '/games/sms.iso']);
+  assert.throws(() => port.commandFor(root, 'language', ['sv'], 'linux'), /built from your disc/);
   for (const platform of ['linux', 'darwin'])
     assert.deepEqual(port.commandFor(root, 'python', ['/games/sms.iso'], platform).args,
       [path.join(scripts, 'texture-progress.py'), path.join(root, 'tools', 'mods', 'get.py'), 'eclipse', '--iso', '/games/sms.iso']);
