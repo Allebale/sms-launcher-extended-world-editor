@@ -3,8 +3,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
 import render as R, tex
 WHITE = [(255, 255, 255), (235, 235, 235)]
-# the game's menu words: a big first letter, a thin black edge, a grey shadow
-MENU_STYLE = dict(font=R.LUCKY, outline=(0, 0, 0), r=1.2, shadow=(1, 3), shadow_color=(70, 70, 80), small_caps=0.85)
+# the game's menu words: a big first letter, a thin black edge and shadow
+MENU_STYLE = dict(font=R.LUCKY, outline=(0, 0, 0), r=1.2, shadow=(1, 3), shadow_color=(0, 0, 0), small_caps=0.85)
 OUT = 'out'
 # kit name, archive, file in it, format, Swedish, kind, same size
 MENU = [('start', 'STARTA'), ('copy', 'KOPIERA'), ('erase', 'RADERA'), ('score', 'POÄNG'), ('new', 'NY'),

@@ -92,8 +92,9 @@ def export(dest, sunshine_pictures):
         p = os.path.join(dest, path[:-4] + '.svtx')
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, 'wb').write(tex.svtx(im, fmt) if x0 is None else svtp(im, fmt, x0)); n += 1
-        if x0 is None:   # an HD texture pack's picture of it (a part of one has none: the rest is the disc's)
-            hd.save(p[:-5] + '.png')
+        # an HD texture pack's picture of it (of a part of one, that part: the build puts
+        # the rest in from the HD pack's picture of the disc's, or the disc's made bigger)
+        hd.save(p[:-5] + '.png')
     return n
 
 if __name__ == '__main__':

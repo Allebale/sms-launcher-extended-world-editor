@@ -163,19 +163,139 @@ def xxh64(data, seed=0):
     return h ^ (h >> 32)
 
 
-def hd_picture(pack, svtx_path, bti):
+def png_read(path):
+    """(width, height, RGBA bytes) of an 8-bit RGB or RGBA PNG, not interlaced."""
+    import struct, zlib
+    with open(path, 'rb') as f:
+        data = f.read()
+    pos, idat, w = 8, b'', 0
+    while pos < len(data):
+        n, kind = struct.unpack('>I4s', data[pos:pos + 8])
+        body = data[pos + 8:pos + 8 + n]
+        if kind == b'IHDR':
+            w, h, depth, ctype, _, _, inter = struct.unpack('>IIBBBBB', body)
+            if depth != 8 or ctype not in (2, 6) or inter:
+                return None
+        elif kind == b'IDAT':
+            idat += body
+        pos += 12 + n
+    bpp = 4 if ctype == 6 else 3
+    raw, stride = zlib.decompress(idat), w * bpp
+    out, prev = bytearray(), bytearray(stride)
+    for y in range(h):
+        ft, line = raw[y * (stride + 1)], bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        for i in range(stride):
+            a = line[i - bpp] if i >= bpp else 0
+            b, c = prev[i], prev[i - bpp] if i >= bpp else 0
+            if ft == 1: line[i] = (line[i] + a) & 255
+            elif ft == 2: line[i] = (line[i] + b) & 255
+            elif ft == 3: line[i] = (line[i] + (a + b) // 2) & 255
+            elif ft == 4:
+                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        out += line if bpp == 4 else b''.join(bytes(line[i:i + 3]) + b'\xff' for i in range(0, stride, 3))
+        prev = line
+    return w, h, bytes(out)
+
+
+def png_write(path, w, h, rgba):
+    import struct, zlib
+    chunk = lambda k, b: struct.pack('>I', len(b)) + k + b + struct.pack('>I', zlib.crc32(k + b) & 0xFFFFFFFF)
+    raw = b''.join(b'\0' + rgba[y * w * 4:(y + 1) * w * 4] for y in range(h))
+    with open(path, 'wb') as f:
+        f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0))
+                + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))
+
+
+def rgb5a3_rgba(texels, w, h):
+    """RGBA bytes of RGB5A3 texels (4x4 blocks)."""
+    import struct
+    out = bytearray(w * h * 4)
+    k = 0
+    for by in range(0, h, 4):
+        for bx in range(0, w, 4):
+            for y in range(by, by + 4):
+                for x in range(bx, bx + 4):
+                    v = struct.unpack_from('>H', texels, k)[0]; k += 2
+                    if x >= w or y >= h:
+                        continue
+                    if v & 0x8000:
+                        px = ((v >> 10 & 31) * 255 // 31, (v >> 5 & 31) * 255 // 31, (v & 31) * 255 // 31, 255)
+                    else:
+                        px = ((v >> 8 & 15) * 17, (v >> 4 & 15) * 17, (v & 15) * 17, (v >> 12 & 7) * 255 // 7)
+                    out[(y * w + x) * 4:(y * w + x) * 4 + 4] = bytes(px)
+    return out
+
+
+def texels_of(bti):
+    import struct
+    fmt, w, h = bti[0], *struct.unpack('>HH', bti[2:6])
+    tw, th = {0: (8, 8), 2: (8, 4), 5: (4, 4), 6: (4, 4)}[fmt]
+    off = struct.unpack('>I', bti[0x1C:0x20])[0]
+    return bti[off:off + (-(-w // tw)) * (-(-h // th)) * (64 if fmt == 6 else 32)]
+
+
+def tex_name(bti):
+    import struct
+    fmt, w, h = bti[0], *struct.unpack('>HH', bti[2:6])
+    return 'tex1_%dx%d_%016x_%d' % (w, h, xxh64(texels_of(bti)), fmt)
+
+
+def scaled(w, h, rgba, nw, nh):
+    """RGBA bytes scaled to nw x nh (each new pixel the nearest old one)."""
+    out = bytearray(nw * nh * 4)
+    for y in range(nh):
+        sy = min(h - 1, y * h // nh)
+        for x in range(nw):
+            sx = min(w - 1, x * w // nw)
+            out[(y * nw + x) * 4:(y * nw + x) * 4 + 4] = rgba[(sy * w + sx) * 4:(sy * w + sx) * 4 + 4]
+    return out
+
+
+def hd_picture(pack, svtx_path, bti, old=None, hd_packs=()):
     """The picture drawn 4 times as big (the .png beside its .svtx) into the pack's
     textures/, named as an HD texture pack names the game's texture it replaces, so
-    with HD textures on it is as sharp as the pack's own."""
+    with HD textures on it is as sharp as the pack's own. A picture of part of one
+    (SVTP, from x0 on) gets the rest from the HD pack's picture of the disc's
+    texture (`old`), else from the disc's own made bigger."""
     import struct
     png = svtx_path[:-5] + '.png'
     if not os.path.exists(png):
         return
-    fmt, w, h = bti[0], *struct.unpack('>HH', bti[2:6])
-    tw, th = {0: (8, 8), 2: (8, 4), 5: (4, 4)}[fmt]
-    texels = bti[0x20:0x20 + (-(-w // tw)) * (-(-h // th)) * 32]
     os.makedirs(os.path.join(pack, 'textures'), exist_ok=True)
-    shutil.copyfile(png, os.path.join(pack, 'textures', 'tex1_%dx%d_%016x_%d.png' % (w, h, xxh64(texels), fmt)))
+    dest = os.path.join(pack, 'textures', tex_name(bti) + '.png')
+    with open(svtx_path, 'rb') as f:
+        head = f.read(11)
+    if head[:4] != b'SVTP' or old is None:
+        shutil.copyfile(png, dest)
+        return
+    x0 = struct.unpack('>H', head[9:11])[0]
+    fmt, w, h = old[0], *struct.unpack('>HH', old[2:6])
+    mine = png_read(png)
+    if not mine or fmt != 5:
+        return
+    W, H, rgba = mine
+    rest = None
+    want = tex_name(old)
+    for d in hd_packs:
+        for base, _, names in os.walk(d):
+            for n in names:
+                if n.startswith(want) and n.endswith('.png'):
+                    got = png_read(os.path.join(base, n))
+                    if got:
+                        rest = scaled(got[0], got[1], got[2], W, H)
+                    break
+            if rest:
+                break
+        if rest:
+            break
+    if rest is None:
+        rest = scaled(w, h, rgb5a3_rgba(texels_of(old), w, h), W, H)
+    cut = x0 * W // w
+    out = bytearray(rgba)
+    for y in range(H):
+        out[y * W * 4:(y * W + cut) * 4] = rest[y * W * 4:(y * W + cut) * 4]
+    png_write(dest, W, H, bytes(out))
 
 
 # archives the game unpacks into a fixed buffer (make_language_packs.py)
@@ -348,11 +468,13 @@ def build_disc_text(code, folder, disc, out):
             arc, member = '/' + arc + '.szs', '/' + member[:-5] + '.bti'
             if arc not in us.files or not archive(arc).has(member):
                 continue
+            disc_bti = archive(arc).get(member)
             with open(os.path.join(base, n), 'rb') as f:
-                bti = svtx_bti(archive(arc).get(member), f.read())
+                bti = svtx_bti(disc_bti, f.read())
             if bti:
                 archive(arc).put(member, bti)
-                hd_picture(os.path.join(out, code), os.path.join(base, n), bti)
+                hd_picture(os.path.join(out, code), os.path.join(base, n), bti, disc_bti,
+                           [os.path.join('mods', 'eclipse-textures'), os.path.join('mods', 'textures')])
                 whole.add(arc)
                 pics += 1
     for arc, a in sorted(archives.items()):
