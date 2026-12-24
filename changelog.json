@@ -7,7 +7,8 @@
       "World editor: In this stage lists named things by their name, such as Lift down 1 (Invisible coin) for an invisible coin named Lift down 1.",
       "Levels: the launcher hands the levels' ratings to the game when you play, so mods can show them, such as Map Teleport's Custom levels page.",
       "Fixed a custom level's Shine that is in several episodes or sublevel versions being made a different Shine in each, by the World editor and when the level was built, so it could be taken again and the level's Shine total was too high.",
-      "Language: Svenska, a Swedish translation of Super Mario Sunshine and Super Mario Eclipse, menus and pictures included, built from your own disc the first time you play it. With Eclipse on, only the languages Eclipse plays can be chosen."
+      "Language: Svenska, a Swedish translation of Super Mario Sunshine and Super Mario Eclipse, menus and pictures included, built from your own disc the first time you play it. With Eclipse on, only the languages Eclipse plays can be chosen.",
+      "Custom levels can carry their name, description and episode names in other languages, and the game shows the ones in its language."
     ],
     "game": [
       "Fixed custom levels with more than 10 stages crashing as their eleventh stage or later loaded.",
@@ -17,7 +18,9 @@
       "Mods can now show messages in FLUDD's speech bubble, and tilt Mario to the slope he is sliding down.",
       "Mods can now switch another mod on or off for a while, such as one a custom level needs, without changing your Mods menu settings.",
       "Mods have room for four times as many models of their own, so parts of big mods are no longer left out.",
-      "Mods can now keep Mario's own belly slide going, so he no longer tips over when a mod's slide carries him onto flat ground."
+      "Mods can now keep Mario's own belly slide going, so he no longer tips over when a mod's slide carries him onto flat ground.",
+      "Mods can now show text with accented letters, such as å, é and ñ, and know which language the game is in.",
+      "Custom levels show their name, description and episode names in the game's language when the level has them."
     ]
   },
   "releases": [
