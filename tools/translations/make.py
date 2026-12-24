@@ -3,6 +3,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
 import render as R, tex
 WHITE = [(255, 255, 255), (235, 235, 235)]
+# the game's menu words: a big first letter, a thin black edge, a grey shadow
+MENU_STYLE = dict(font=R.LUCKY, outline=(0, 0, 0), r=1.2, shadow=(1, 3), shadow_color=(70, 70, 80), small_caps=0.85)
 OUT = 'out'
 # kit name, archive, file in it, format, Swedish, kind, same size
 MENU = [('start', 'STARTA'), ('copy', 'KOPIERA'), ('erase', 'RADERA'), ('score', 'POÄNG'), ('new', 'NY'),
@@ -63,7 +65,7 @@ def draw(name, fmt, sv, kind, same):
     if kind == 'hud':
         return R.word(sv, (w, h), t, b, stops, outline=(20, 20, 30), r=2, shadow=(1, 2), fit=True)
     # menu: white, black outline, a deep black edge below
-    return R.word(sv, (None if not same else w, h), t, b, [(255, 255, 255), (240, 240, 240)], outline=(0, 0, 0), r=2, shadow=(1, 4), fit=same)
+    return R.word(sv, (None if not same else w, h), t, b, [(255, 255, 255), (240, 240, 240)], **MENU_STYLE, fit=same)
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)

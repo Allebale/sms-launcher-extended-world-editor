@@ -5,6 +5,7 @@ import math, random, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 KIT = '/tmp/lang/kit/sms-translation-kit/images/'
 LUCKY = '/tmp/fonts/luckiest-guy/files/luckiest-guy-latin-400-normal.woff'
+CHEWY = '/tmp/fonts/chewy/files/chewy-latin-400-normal.woff'
 NUNITO = '/tmp/fonts/nunito/files/nunito-latin-%d-normal.woff'
 K = 1  # the picture's scale: 1 the game's size, 4 an HD texture pack's
 S = 4  # drawn 4x (of K), then scaled down
@@ -37,7 +38,7 @@ def grad_img(stops, w, h):
     return g
 
 def word(text, size, cap_top, cap_bot, stops, outline=(0, 0, 0), r=2.0, shadow=(1, 3), fit=False,
-         per_letter=None, jitter=1.0, font=LUCKY, margin=3, arch=0.0, seed=None, glow=0):
+         per_letter=None, jitter=1.0, font=LUCKY, margin=3, arch=0.0, seed=None, glow=0, shadow_color=None, small_caps=1.0):
     """One line of Mario lettering. size: (w, h) or (None, h) for as wide as it needs."""
     rnd = random.Random(seed or text)
     W, H = size
@@ -46,12 +47,17 @@ def word(text, size, cap_top, cap_bot, stops, outline=(0, 0, 0), r=2.0, shadow=(
     hb = F.getbbox('H'); fs = int(10 * S * cap / (hb[3] - hb[1]))
     F = ImageFont.truetype(font, fs); hb = F.getbbox('H')
     glyphs = []
-    for ch in text:
+    Fbig = F
+    Fsmall = ImageFont.truetype(font, int(fs * small_caps)) if small_caps != 1.0 else F
+    base = fs // 2 + Fbig.getmetrics()[0]     # the base line, in a glyph's picture
+    for idx, ch in enumerate(text):
         if ch == ' ':
             glyphs.append(None); continue
-        bb = F.getbbox(ch)
+        # the game's words have a big first letter and the rest smaller (small_caps)
+        Fc = Fbig if idx == 0 or text[idx - 1] == ' ' else Fsmall
+        bb = Fc.getbbox(ch)
         g = Image.new('L', (bb[2] - bb[0] + 8 * S, fs * 2), 0)
-        ImageDraw.Draw(g).text((4 * S - bb[0], fs // 2), ch, font=F, fill=255)
+        ImageDraw.Draw(g).text((4 * S - bb[0], base), ch, font=Fc, fill=255, anchor='ls')
         a = rnd.uniform(-5, 5) * jitter
         g = g.rotate(a, resample=Image.BICUBIC, center=(g.width / 2, fs // 2 + hb[3] / 2))
         glyphs.append((g, bb, rnd.uniform(-0.8, 0.8) * jitter * S))
@@ -95,7 +101,11 @@ def word(text, size, cap_top, cap_bot, stops, outline=(0, 0, 0), r=2.0, shadow=(
     if glow:
         halo = mask.filter(ImageFilter.MaxFilter(S + 1 | 1)).filter(ImageFilter.GaussianBlur(glow * S / 2))
         out.paste(outline + (255,), (0, 0), halo.point(lambda a: min(255, int(a * 1.6))))
-    out.paste(outline + (255,), (0, 0), ImageChops.lighter(sh, om) if r > 0.1 else sh)
+    if shadow_color:
+        out.paste(shadow_color + (255,), (0, 0), sh)
+        out.paste(outline + (255,), (0, 0), om)
+    else:
+        out.paste(outline + (255,), (0, 0), ImageChops.lighter(sh, om) if r > 0.1 else sh)
     out.alpha_composite(fill)
     bb = out.getbbox()
     out = out.crop(bb)
@@ -108,8 +118,9 @@ def word(text, size, cap_top, cap_bot, stops, outline=(0, 0, 0), r=2.0, shadow=(
     elif w4 / S > W - 2 * margin:
         if not fit: print('  %r wider than %d (%d)' % (text, W, w4 / S), file=sys.stderr)
         sx = (W - 2 * margin) * S / w4
-    sy = 1.0
-    if h4 / S > H:
+    # a word too long for its picture: half narrower, half smaller (squeezed only, it looked fat)
+    sy = (sx + 1) / 2
+    if h4 * sy / S > H:
         sy = H * S / h4
     ty = cap_top * S - capy * sy
     ty = max(0, min(ty, H * S - h4 * sy))

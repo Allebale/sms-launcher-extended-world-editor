@@ -20,8 +20,9 @@ MENU = [(255, 255, 255), (240, 240, 240)]
 def pause3():
     k = R.K
     im = Image.new('RGBA', (100 * k, 26 * k), (0, 0, 0, 0))
-    a = R.word('LÄMNA BANAN', (66, 14), 2, 11, MENU, outline=(0, 0, 0), r=1.5, shadow=(1, 2), fit=True, margin=1, jitter=0.5)
-    b = R.word('STARTA OM', (66, 12), 2, 9, MENU, outline=(0, 0, 0), r=1.5, shadow=(1, 2), fit=True, margin=1, jitter=0.5)
+    st = dict(make.MENU_STYLE, r=1, shadow=(1, 2))
+    a = R.word('LÄMNA BANAN', (66, 14), 2, 11, MENU, **st, fit=True, margin=1, jitter=0.5)
+    b = R.word('STARTA OM', (66, 12), 2, 9, MENU, **st, fit=True, margin=1, jitter=0.5)
     im.alpha_composite(a, (33 * k, 0)); im.alpha_composite(b, (33 * k, 14 * k))
     return im
 
@@ -34,9 +35,9 @@ def options():
     for (x, y) in [(36, 2), (74, 2), (32, 12), (80, 12), (36, 22), (74, 22)]:
         c = rnd.choice(cols); s = rnd.randint(5, 7) * k; x, y = x * k, y * k
         d.polygon([(x, y + s // 2), (x + s // 2, y), (x + s, y + s // 2), (x + s // 2, y + s)], fill=c + (255,), outline=(20, 20, 20, 255), width=k)
-    ny = R.word('NY', (36, 14), 2, 11, MENU, outline=(0, 0, 0), r=1.5, shadow=(1, 2), fit=True, margin=1)
+    ny = R.word('NY', (36, 14), 2, 11, MENU, **dict(make.MENU_STYLE, r=1, shadow=(1, 2)), fit=True, margin=1)
     im.alpha_composite(ny, (38 * k, 7 * k))
-    alt = R.word('ALTERNATIV', (112, 22), 3, 17, MENU, outline=(0, 0, 0), r=2, shadow=(1, 3), fit=True, margin=1)
+    alt = R.word('ALTERNATIV', (112, 22), 3, 17, MENU, **make.MENU_STYLE, fit=True, margin=1)
     im.alpha_composite(alt, (0, 27 * k))
     return im
 
