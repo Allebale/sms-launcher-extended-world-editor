@@ -2001,7 +2001,7 @@ msgid ""
 "deluge of rain in all areas. Residents are advised to seek shelter on "
 "rooftops to avoid the rising flood waters..."
 msgstr ""
-"...D.E.B.S. LARM...Delfino Plaza har nyligen drabbats av ett "
+"...D.E.B.S. LARM...Delfinotorget har nyligen drabbats av ett "
 "vattenfallsliknande skyfall i alla områden. Invånarna uppmanas att söka "
 "skydd på hustaken för att undvika det stigande vattnet..."
 
@@ -2053,7 +2053,7 @@ msgid ""
 "...D.E.B.S. ALERT...Mysterious boxes have been spotted near the fountain by "
 "Delfino Plaza's Grand Pianta Statue..."
 msgstr ""
-"...D.E.B.S. LARM...Mystiska lådor har synts nära fontänen vid Delfino Plazas"
+"...D.E.B.S. LARM...Mystiska lådor har synts nära fontänen vid Delfinotorgets"
 " stora Pianta-staty..."
 
 #: data/common.szs/2d/infomess.bmg:16
@@ -2100,10 +2100,10 @@ msgid ""
 "Warship Island. Will Mario be able to stop Bowser and restore the paradise "
 "we once had?..."
 msgstr ""
-"...D.E.B.S. LARM...Delfino Plaza har evakuerats säkert efter Bowsers "
+"...D.E.B.S. LARM...Delfinotorget har evakuerats säkert efter Bowsers "
 "överraskningsanfall. Invånarna på Isle Delfino eskorteras just nu till "
-"platser utanför kusten och till militärbasen på Warship Island. Kommer Mario"
-" att kunna stoppa Bowser och återställa paradiset vi en gång hade?..."
+"platser utanför kusten och till militärbasen på Krigsskeppsön. Kommer Mario "
+"att kunna stoppa Bowser och återställa paradiset vi en gång hade?..."
 
 #: data/common.szs/2d/infomess.bmg:21
 msgid ""
@@ -2122,7 +2122,7 @@ msgid ""
 "Sprites to restore Delfino Plaza to its former glory..."
 msgstr ""
 "...D.E.B.S. LARM...Efter Bowsers senaste offensiv har invånarna på Isle "
-"Delfino lyckats använda Shine Sprites kraft för att återställa Delfino Plaza"
+"Delfino lyckats använda Shine Sprites kraft för att återställa Delfinotorget"
 " till dess forna prakt..."
 
 #: data/common.szs/2d/infomess.bmg:23
@@ -2217,8 +2217,8 @@ msgid ""
 "Bianco Hills and Ricco Harbor..."
 msgstr ""
 "...D.E.B.S. LARM...Isle Delfinos polis utreder ett möjligt samband mellan "
-"den senaste tidens graffiti och den förlorade kontakten med Bianco Hills och"
-" Ricco Harbor..."
+"den senaste tidens graffiti och den förlorade kontakten med Bianco-kullarna "
+"och Ricco hamn..."
 
 #: data/common.szs/2d/savemessage.bmg:0 data/option.szs/loadmessage.bmg:0
 msgid "Corrupt"
@@ -2474,7 +2474,7 @@ msgstr ""
 "\n"
 "Samla tio stycken och\n"
 "besök sedan båthuset\n"
-"på Delfino Plaza."
+"på Delfinotorget."
 
 #: data/common.szs/2d/savemessage.bmg:37
 msgid ""
@@ -2852,7 +2852,7 @@ msgstr "Click Clock Wood"
 
 #: data/common.szs/2d/scenarioname.bmg:165
 msgid "Beta Bianco Hills"
-msgstr "Beta Bianco Hills"
+msgstr "Beta Bianco-kullarna"
 
 #: data/common.szs/2d/scenarioname.bmg:166
 msgid "Secret Aquarium"
@@ -2872,11 +2872,11 @@ msgstr "Röda mynt i korallrevet"
 
 #: data/common.szs/2d/scenarioname.bmg:170
 msgid "Beta Ricco Harbor"
-msgstr "Beta Ricco Harbor"
+msgstr "Beta Ricco hamn"
 
 #: data/common.szs/2d/scenarioname.bmg:171
 msgid "E3 Bianco Hills"
-msgstr "E3 Bianco Hills"
+msgstr "E3 Bianco-kullarna"
 
 #: data/common.szs/2d/scenarioname.bmg:172
 msgid "E3 Dolpic Town"
@@ -2900,7 +2900,7 @@ msgstr "Påskäggsön"
 
 #: data/common.szs/2d/scenarioname.bmg:177
 msgid "Spaceworld Bianco Hills"
-msgstr "Spaceworld Bianco Hills"
+msgstr "Spaceworld Bianco-kullarna"
 
 #: data/common.szs/2d/scenarioname.bmg:178
 msgid "Super Galaxy"
@@ -2968,11 +2968,11 @@ msgstr "Kaptenens hytt"
 
 #: data/common.szs/2d/scenarioname.bmg:192
 msgid "Lancia Fredda Peaks v1"
-msgstr "Lancia Fredda Peaks v1"
+msgstr "Lancia Fredda-topparna v1"
 
 #: data/common.szs/2d/scenarioname.bmg:193
 msgid "Beta Yoshi Village"
-msgstr "Beta Yoshi Village"
+msgstr "Beta Yoshibyn"
 
 #: data/common.szs/2d/scenarioname.bmg:194
 msgid "Beta Delfino Square"
@@ -3200,7 +3200,7 @@ msgstr "King Boo där nere"
 
 #: data/common.szs/2d/scenarioname.bmg:67
 msgid "Scrubbing Sirena Beach"
-msgstr "Skura Sirena Beach"
+msgstr "Skura Sirenastranden"
 
 #: data/common.szs/2d/scenarioname.bmg:68
 msgid "Shadow Mario Checks In"
@@ -3316,7 +3316,7 @@ msgstr "DELFINO FLYGFÄLT"
 
 #: data/common.szs/2d/stagename.bmg:1
 msgid "DELFINO PLAZA"
-msgstr "DELFINO PLAZA"
+msgstr "DELFINOTORGET"
 
 #: data/common.szs/2d/stagename.bmg:13
 msgid "reserved"
@@ -3328,47 +3328,47 @@ msgstr "Alternativ"
 
 #: data/common.szs/2d/stagename.bmg:2
 msgid "BIANCO HILLS"
-msgstr "BIANCO HILLS"
+msgstr "BIANCO-KULLARNA"
 
 #: data/common.szs/2d/stagename.bmg:3
 msgid "RICCO HARBOR"
-msgstr "RICCO HARBOR"
+msgstr "RICCO HAMN"
 
 #: data/common.szs/2d/stagename.bmg:4
 msgid "GELATO BEACH"
-msgstr "GELATO BEACH"
+msgstr "GELATOSTRANDEN"
 
 #: data/common.szs/2d/stagename.bmg:5
 msgid "PINNA PARK"
-msgstr "PINNA PARK"
+msgstr "PINNAPARKEN"
 
 #: data/common.szs/2d/stagename.bmg:6
 msgid "SIRENA BEACH"
-msgstr "SIRENA BEACH"
+msgstr "SIRENASTRANDEN"
 
 #: data/common.szs/2d/stagename.bmg:61
 msgid "ERTO ROCK"
-msgstr "ERTO ROCK"
+msgstr "ERTOKLIPPAN"
 
 #: data/common.szs/2d/stagename.bmg:62
 msgid "LIGHTHOUSE ISLAND"
-msgstr "LIGHTHOUSE ISLAND"
+msgstr "FYRÖN"
 
 #: data/common.szs/2d/stagename.bmg:63
 msgid "WARSHIP ISLAND"
-msgstr "WARSHIP ISLAND"
+msgstr "KRIGSSKEPPSÖN"
 
 #: data/common.szs/2d/stagename.bmg:64
 msgid "HOTEL LACRIMA"
-msgstr "HOTEL LACRIMA"
+msgstr "HOTELL LACRIMA"
 
 #: data/common.szs/2d/stagename.bmg:65
 msgid "PIANTA PIT"
-msgstr "PIANTA PIT"
+msgstr "PIANTAGROPEN"
 
 #: data/common.szs/2d/stagename.bmg:66
 msgid "DAISY CRUISER"
-msgstr "DAISY CRUISER"
+msgstr "DAISYKRYSSAREN"
 
 #: data/common.szs/2d/stagename.bmg:67
 msgid "MARIO'S DREAM"
@@ -3376,7 +3376,7 @@ msgstr "MARIOS DRÖM"
 
 #: data/common.szs/2d/stagename.bmg:68
 msgid "LANCIA FREDDA PEAKS"
-msgstr "LANCIA FREDDA PEAKS"
+msgstr "LANCIA FREDDA-TOPPARNA"
 
 #: data/common.szs/2d/stagename.bmg:69
 msgid "VAPORWAVE"
@@ -3384,11 +3384,11 @@ msgstr "VAPORWAVE"
 
 #: data/common.szs/2d/stagename.bmg:7
 msgid "PIANTA VILLAGE"
-msgstr "PIANTA VILLAGE"
+msgstr "PIANTABYN"
 
 #: data/common.szs/2d/stagename.bmg:70
 msgid "YOSHI VILLAGE"
-msgstr "YOSHI VILLAGE"
+msgstr "YOSHIBYN"
 
 #: data/common.szs/2d/stagename.bmg:71
 msgid "UNUSED"
@@ -3396,15 +3396,15 @@ msgstr "OANVÄND"
 
 #: data/common.szs/2d/stagename.bmg:72
 msgid "RED LILY CITY"
-msgstr "RED LILY CITY"
+msgstr "RÖDA LILJESTADEN"
 
 #: data/common.szs/2d/stagename.bmg:73
 msgid "PEACH BEACH"
-msgstr "PEACH BEACH"
+msgstr "PEACHSTRANDEN"
 
 #: data/common.szs/2d/stagename.bmg:74
 msgid "SPETTRO CASINO"
-msgstr "SPETTRO CASINO"
+msgstr "SPETTRO KASINO"
 
 #: data/common.szs/2d/stagename.bmg:75
 msgid "PEACH'S CASTLE"
@@ -3420,11 +3420,11 @@ msgstr "ÖVNING"
 
 #: data/common.szs/2d/stagename.bmg:8
 msgid "NOKI BAY"
-msgstr "NOKI BAY"
+msgstr "NOKIVIKEN"
 
 #: data/common.szs/2d/stagename.bmg:9 data/common.szs/2d/stagename.bmg:53
 msgid "CORONA MOUNTAIN"
-msgstr "CORONA MOUNTAIN"
+msgstr "CORONABERGET"
 
 #: data/common.szs/2d/sys_message.bmg:0
 msgid ""
@@ -3935,7 +3935,7 @@ msgstr ""
 "Ett enkelt flygfält\n"
 "byggt på små holmar\n"
 "i vattnet nära\n"
-"Delfino Plaza.\n"
+"Delfinotorget.\n"
 "Man tar sig till\n"
 "fastlandet med\n"
 "små båtar."
@@ -4010,27 +4010,27 @@ msgstr "Delfino flygfält"
 
 #: data/guide.szs/guidemess.bmg:14 data/title.szs/marisun_stage.bmg:1
 msgid "Delfino Plaza"
-msgstr "Delfino Plaza"
+msgstr "Delfinotorget"
 
 #: data/guide.szs/guidemess.bmg:15 data/title.szs/marisun_stage.bmg:2
 msgid "Bianco Hills"
-msgstr "Bianco Hills"
+msgstr "Bianco-kullarna"
 
 #: data/guide.szs/guidemess.bmg:16 data/title.szs/marisun_stage.bmg:3
 msgid "Ricco Harbor"
-msgstr "Ricco Harbor"
+msgstr "Ricco hamn"
 
 #: data/guide.szs/guidemess.bmg:17 data/title.szs/marisun_stage.bmg:4
 msgid "Gelato Beach"
-msgstr "Gelato Beach"
+msgstr "Gelatostranden"
 
 #: data/guide.szs/guidemess.bmg:18 data/title.szs/marisun_stage.bmg:5
 msgid "Pinna Park"
-msgstr "Pinna Park"
+msgstr "Pinnaparken"
 
 #: data/guide.szs/guidemess.bmg:19 data/title.szs/marisun_stage.bmg:6
 msgid "Sirena Beach"
-msgstr "Sirena Beach"
+msgstr "Sirenastranden"
 
 #: data/guide.szs/guidemess.bmg:2
 msgid ""
@@ -4045,22 +4045,22 @@ msgstr ""
 "Denna grönskande by\n"
 "med villor ligger vid\n"
 "foten av\n"
-"Corona Mountain.\n"
+"Coronaberget.\n"
 "Dess kända väderkvarnar\n"
 "snurrar lugnt i den\n"
 "milda havsbrisen."
 
 #: data/guide.szs/guidemess.bmg:20 data/title.szs/marisun_stage.bmg:7
 msgid "Pianta Village"
-msgstr "Pianta Village"
+msgstr "Piantabyn"
 
 #: data/guide.szs/guidemess.bmg:21 data/title.szs/marisun_stage.bmg:8
 msgid "Noki Bay"
-msgstr "Noki Bay"
+msgstr "Nokiviken"
 
 #: data/guide.szs/guidemess.bmg:22 data/title.szs/marisun_stage.bmg:9
 msgid "Corona Mountain"
-msgstr "Corona Mountain"
+msgstr "Coronaberget"
 
 #: data/guide.szs/guidemess.bmg:23
 msgid "Origin of Power: Shine Sprite"
@@ -5161,7 +5161,7 @@ msgid ""
 "Delfino Plaza?"
 msgstr ""
 "Ska du tillbaka till\n"
-"Delfino Plaza?"
+"Delfinotorget?"
 
 #: data/scene/coro_ex3.szs/map/message.bmg:15
 msgid ""
@@ -5477,7 +5477,7 @@ msgstr ""
 #: data/scene/cruiser.szs/map/stagename.bmg:0
 #: data/scene/cruiser_ex0.szs/map/stagename.bmg:0
 msgid "Daisy Cruiser"
-msgstr "Daisy Cruiser"
+msgstr "Daisykryssaren"
 
 #: data/scene/cruiser.szs/map/stagename.bmg:1
 msgid "6 Shines, 13 Blues"
@@ -7281,8 +7281,8 @@ msgid ""
 "Delfino Plaza?"
 msgstr ""
 "Hallå där! Vill du segla{choice1:Ja}{choice2:Nej}\n"
-"tillbaka till Delfino\n"
-"Plaza?"
+"tillbaka till\n"
+"Delfinotorget?"
 
 #: data/scene/dolpic_ex3.szs/map/message.bmg:0
 #: data/scene/test11.szs/map/dolpic_ex_3.bmg:0
@@ -7557,8 +7557,8 @@ msgstr ""
 "såg en fruktansvärd\n"
 "tragedi!\n"
 "Stadsborna var täckta\n"
-"av lava från Corona\n"
-"Mountain!\n"
+"av lava från\n"
+"Coronaberget!\n"
 "Det var ett skådespel,\n"
 "verkligen chockerande!\n"
 "\n"
@@ -8867,7 +8867,7 @@ msgstr ""
 "gott! Bra gjort!\n"
 "\n"
 "Jag måste skynda till\n"
-"Warship Island och\n"
+"Krigsskeppsön och\n"
 "hitta min familj."
 
 #: data/scene/finalBoss.szs/map/message.bmg:15
@@ -9403,7 +9403,7 @@ msgstr ""
 "veckan.\n"
 "Han är alltid så\n"
 "upptagen... Han jobbar\n"
-"på Warship Island.\n"
+"på Krigsskeppsön.\n"
 "Pappa sa åt mig att\n"
 "inte berätta för någon,\n"
 "men det finns en hemlig\n"
@@ -9432,7 +9432,7 @@ msgid ""
 msgstr ""
 "Vi har just fått en ny\n"
 "leverans durianer från\n"
-"Yoshi Village.\n"
+"Yoshibyn.\n"
 "Vi måste lasta in dem i\n"
 "de stora tankarna där\n"
 "nere.\n"
@@ -10133,8 +10133,8 @@ msgstr ""
 "nere är en sällsynt\n"
 "stussart.\n"
 "De finns bara djupt\n"
-"nere i Pianta Villages\n"
-"grop.\n"
+"nere i Piantabyns grop.\n"
+"\n"
 "Om du någonsin går ner\n"
 "dit hoppas jag att du\n"
 "hittar ut igen! Ha-ha!"
@@ -10504,7 +10504,7 @@ msgid ""
 "Boys- bring out the\n"
 "Stu Squadron!!"
 msgstr ""
-"Hotel Lacrima tillhör\n"
+"Hotell Lacrima tillhör\n"
 "oss, maffian.\n"
 "\n"
 "Det gör du klokt i att\n"
@@ -10942,7 +10942,7 @@ msgid ""
 "one on the airstrip.\n"
 "Don't ask me why."
 msgstr ""
-"Välkommen till Hotel\n"
+"Välkommen till Hotell\n"
 "Lacrima! Vi hoppas att\n"
 "du trivs.\n"
 "Allt vi ber om är att du\n"
@@ -11361,7 +11361,7 @@ msgid ""
 "one on the airstrip.\n"
 "Don't ask me why."
 msgstr ""
-"Välkommen till Hotel\n"
+"Välkommen till Hotell\n"
 "Lacrima! Vi hoppas att\n"
 "du trivs.\n"
 "De senaste klagomålen\n"
@@ -12142,7 +12142,9 @@ msgstr "6 Shines, 12 blå"
 #: data/scene/lanciapeaks_ex0.szs/map/stagename.bmg:0
 #: data/scene/lanciapeaks.szs/map/stagename.bmg:0
 msgid "Lancia Fredda Peaks"
-msgstr "Lancia Fredda Peaks"
+msgstr ""
+"Lancia\n"
+"Fredda-topparna"
 
 #: data/scene/lanciapeaks_ex0.szs/map/stagename.bmg:1
 msgid "Ice Cave Secret"
@@ -12394,7 +12396,7 @@ msgid ""
 msgstr ""
 "Hallå kompis! Vill du{choice1:Ja}{choice2:Nej}\n"
 "åka över sundet till\n"
-"Pinna Park?"
+"Pinnaparken?"
 
 #: data/scene/lighthouse0.szs/map/message.bmg:14
 #: data/scene/lighthouse.szs/map/message.bmg:14
@@ -12409,7 +12411,7 @@ msgid ""
 msgstr ""
 "Tjenare, kompis! Vill du{choice1:Ja}{choice2:Nej}\n"
 "åka över till Ricco\n"
-"Harbor?"
+"hamn?"
 
 #: data/scene/lighthouse0.szs/map/message.bmg:15
 msgid ""
@@ -13058,7 +13060,7 @@ msgid ""
 "Why can't we get\n"
 "TV out here??"
 msgstr ""
-"Delfino Plaza har en\n"
+"Delfinotorget har en\n"
 "tv-station.\n"
 "\n"
 "Varför kan vi inte få tv\n"
@@ -13787,7 +13789,7 @@ msgstr ""
 "ingen stor belöning,\n"
 "men...\n"
 "Jag ska avslöja en av\n"
-"Noki Bays djupaste\n"
+"Nokivikens djupaste\n"
 "hemligheter för dig!"
 
 #: data/scene/mare1.szs/map/message.bmg:1
@@ -15325,7 +15327,7 @@ msgid ""
 "As a reward, please\n"
 "take this!"
 msgstr ""
-"Du är Pianta Villages\n"
+"Du är Piantabyns\n"
 "räddare! Vi står i skuld\n"
 "till dig!\n"
 "Som belöning, ta det\n"
@@ -15947,7 +15949,7 @@ msgid ""
 "she's happy there..."
 msgstr ""
 "Min kusin bor på\n"
-"Delfino Plaza.\n"
+"Delfinotorget.\n"
 "\n"
 "Jag hoppas att hon\n"
 "trivs där..."
@@ -16667,7 +16669,7 @@ msgstr ""
 "ja...\n"
 "Jag tror inte att de\n"
 "kommer att återvända\n"
-"till Pianta Village på ett\n"
+"till Piantabyn på ett\n"
 "tag."
 
 #: data/scene/montePit.szs/map/message.bmg:13
@@ -17547,9 +17549,10 @@ msgstr ""
 "Den här strandremsan\n"
 "är öppen för godkända\n"
 "gaturacingevenemang.\n"
-"Paragraf 5 i Peach\n"
-"Beachs stadsordning\n"
-"tillåter det."
+"Paragraf 5 i\n"
+"Peachstrandens\n"
+"stadsordning tillåter\n"
+"det."
 
 #: data/scene/peachBeach.szs/map/message.bmg:8
 msgid ""
@@ -18423,8 +18426,8 @@ msgid ""
 "to begin. Have fun!"
 msgstr ""
 "Tja brorsan! Jag äger\n"
-"den här banan... {color:2}{speed:3}Peach\n"
-"Beach!{speed:0}{color:0}\n"
+"den här banan...\n"
+"{color:2}{speed:3}Peachstranden!{speed:0}{color:0}\n"
 "Säg, du ser ganska\n"
 "snabb ut med det där\n"
 "{color:4}turbomunstycket!{color:0}\n"
@@ -19970,7 +19973,7 @@ msgstr ""
 "fantastiskt! Varmt\n"
 "välkommen!\n"
 "Jag är direktör för\n"
-"Pinna Park! Det är\n"
+"Pinnaparken! Det är\n"
 "verkligen ett nöje!\n"
 "På grund av de här\n"
 "förbaskade Koopas får\n"
@@ -22263,8 +22266,8 @@ msgstr ""
 "stå i vägen för\n"
 "framsteg.\n"
 "Jag kanske åker till\n"
-"Pianta Village och\n"
-"skådar fåglar!\n"
+"Piantabyn och skådar\n"
+"fåglar!\n"
 "Jag har hört att det\n"
 "finns fina fåglar som\n"
 "gärna håller till\n"
@@ -22572,8 +22575,8 @@ msgstr ""
 "mig...\n"
 "\n"
 "Att revan i tid och rum\n"
-"bara finns runt Delfino\n"
-"Plaza...\n"
+"bara finns runt\n"
+"Delfinotorget...\n"
 "Så du kan inte besöka\n"
 "andra platser som du\n"
 "annars kunde.\n"
@@ -22613,7 +22616,7 @@ msgstr ""
 "nu...\n"
 "Tror jag att jag köper\n"
 "lite fisk från Ricco\n"
-"Harbor i stället."
+"hamn i stället."
 
 #: data/scene/peachCastle_ex8.szs/map/message.bmg:11
 msgid ""
@@ -22754,8 +22757,8 @@ msgid ""
 "move somewhere?"
 msgstr ""
 "Det här är första\n"
-"gången vi är i Delfino\n"
-"Plaza.\n"
+"gången vi är i\n"
+"Delfinotorget.\n"
 "Tydligen ska det finnas\n"
 "en staty av den store\n"
 "piantan just här!...\n"
@@ -22854,12 +22857,12 @@ msgstr ""
 "Bry dig inte om\n"
 "flanörstussarna\n"
 "överallt...\n"
-"De kommer från Bianco\n"
-"Hills och brukar vara\n"
-"ganska fridfulla.\n"
-"Men det har varit lite\n"
-"av en invasion på\n"
-"sistone...\n"
+"De kommer från\n"
+"Bianco-kullarna och\n"
+"brukar vara ganska\n"
+"fridfulla. Men det har\n"
+"varit lite av en\n"
+"invasion på sistone...\n"
 "Det är i alla fall inte\n"
 "den stora\n"
 "trampstussinvasionen\n"
@@ -22920,7 +22923,7 @@ msgstr ""
 "Lådkillen!\n"
 "Jag har en leverans\n"
 "lådor som väntar i\n"
-"Ricco Harbor...\n"
+"Ricco hamn...\n"
 "Men jag kan inte skicka\n"
 "över dem än på grund\n"
 "av flanörstussarna.\n"
@@ -23064,7 +23067,7 @@ msgid ""
 "Rhythm, Yoshi2\n"
 "and Inkstar"
 msgstr ""
-"Delfino Plaza (E3) Ca\n"
+"Delfinotorget (E3) Ca\n"
 "april 2002 19 mars\n"
 "2020\n"
 "Rhythm, Yoshi2 och\n"
@@ -23272,7 +23275,7 @@ msgstr ""
 "gången du är här, va?\n"
 "Då ska jag officiellt\n"
 "välkomna dig till\n"
-"Delfino Plaza!\n"
+"Delfinotorget!\n"
 "Bry dig inte om röran\n"
 "på Bianco Square...\n"
 "\n"
@@ -23553,7 +23556,7 @@ msgid ""
 msgstr ""
 "Hallå kompis! Vill du{choice1:Ja}{choice2:Nej}\n"
 "segla över sundet till\n"
-"Lighthouse Island?"
+"Fyrön?"
 
 #: data/scene/pinnaBeach2.szs/map/message.bmg:2
 #: data/scene/test11.szs/map/pinnabeach_2.bmg:2
@@ -24446,8 +24449,8 @@ msgid ""
 "City! Watch your step-\n"
 "It's a long way down..."
 msgstr ""
-"Välkommen till Red Lily\n"
-"City!\n"
+"Välkommen till Röda\n"
+"liljestaden!\n"
 "\n"
 "Se upp var du sätter\n"
 "fötterna, det är långt\n"
@@ -24632,8 +24635,7 @@ msgid ""
 "Lighthouse Island?{choice1:Yes}{choice2:No}"
 msgstr ""
 "Tjenare, kompis! Vill du{choice1:Ja}{choice2:Nej}\n"
-"åka över till\n"
-"Lighthouse Island?"
+"åka över till Fyrön?"
 
 #: data/scene/ricco0.szs/map/message.bmg:3
 #: data/scene/test11.szs/map/ricco_0.bmg:3
@@ -26632,7 +26634,7 @@ msgstr ""
 
 #: data/scene/spettro_ex0.szs/map/stagename.bmg:0
 msgid "Spettro Casino"
-msgstr "Spettro Casino"
+msgstr "Spettro kasino"
 
 #: data/scene/spettro_ex0.szs/map/stagename.bmg:1
 msgid "Ghostly Secret"
@@ -27255,7 +27257,7 @@ msgid ""
 "and all sorts of\n"
 "other oddities!"
 msgstr ""
-"Bianco Hills är ett\n"
+"Bianco-kullarna är ett\n"
 "ganska intressant\n"
 "ställe, va?\n"
 "Här faller det gegga\n"
@@ -28509,7 +28511,7 @@ msgid ""
 "really ARE dirty..."
 msgstr ""
 "Jag kom hela vägen hit\n"
-"från Pianta Village på\n"
+"från Piantabyn på\n"
 "semester...\n"
 "Och det här är hemskt!\n"
 "Alla städer ÄR visst\n"
@@ -29621,9 +29623,9 @@ msgid ""
 "Mountain was so\n"
 "full of water?"
 msgstr ""
-"Vem visste att Corona\n"
-"Mountain var så full av\n"
-"vatten?"
+"Vem visste att\n"
+"Coronaberget var så\n"
+"full av vatten?"
 
 #: data/scene/test11.szs/map/dolpic_9.bmg:11
 #: data/scene/dolpic9.szs/map/message.bmg:11
@@ -30053,8 +30055,8 @@ msgid ""
 "place for me!"
 msgstr ""
 "Ja, jag åker nog snart\n"
-"tillbaka till Pianta\n"
-"Village.\n"
+"tillbaka till Piantabyn.\n"
+"\n"
 "Det är verkligen det\n"
 "enda stället för mig!"
 
@@ -30325,9 +30327,9 @@ msgstr ""
 "Isle Delfino kallas ofta\n"
 "för en bit paradis på\n"
 "jorden.\n"
-"Och Gelato Beach? Det\n"
-"är dess mest solkyssta\n"
-"strand!\n"
+"Och Gelatostranden?\n"
+"Det är dess mest\n"
+"solkyssta strand!\n"
 "Alla Piantor och Nokier\n"
 "här omkring älskar att\n"
 "ha festivaler här!\n"
@@ -30809,8 +30811,8 @@ msgstr ""
 "den där saken är här i\n"
 "dag. Allvarligt...\n"
 "Jag kommer inte hit till\n"
-"Gelato Beach så ofta,\n"
-"vet du!"
+"Gelatostranden så\n"
+"ofta, vet du!"
 
 #: data/scene/test11.szs/map/mamma_2.bmg:12
 #: data/scene/mamma2.szs/map/message.bmg:12
@@ -32142,7 +32144,7 @@ msgstr ""
 "verkar vara någon stor\n"
 "belöning, men...\n"
 "Jag ska avslöja för er\n"
-"en av Noki Bays\n"
+"en av Nokivikens\n"
 "djupaste hemligheter!"
 
 #: data/scene/test11.szs/map/mare_1.bmg:4
@@ -32400,7 +32402,7 @@ msgid ""
 msgstr ""
 "...Nej, jag kan få ved\n"
 "levererat från Ricco\n"
-"Harbor."
+"hamn."
 
 #: data/scene/test11.szs/map/message.bmg:11
 #: data/scene/lighthouse3.szs/map/message.bmg:11
@@ -32471,7 +32473,7 @@ msgid ""
 "Bay soon."
 msgstr ""
 "Jag borde nog åka\n"
-"tillbaka till Noki Bay\n"
+"tillbaka till Nokiviken\n"
 "snart."
 
 #: data/scene/test11.szs/map/message.bmg:18
@@ -33440,8 +33442,8 @@ msgid ""
 "Welcome to\n"
 "Pinna Park!"
 msgstr ""
-"Välkommen till Pinna\n"
-"Park!"
+"Välkommen till\n"
+"Pinnaparken!"
 
 #: data/scene/test11.szs/map/pinnabeach_3.bmg:2
 #: data/scene/test11.szs/map/pinnabeach_0.bmg:2
@@ -33453,9 +33455,9 @@ msgid ""
 "over that way!\n"
 "You can't miss it!"
 msgstr ""
-"Ingången till Pinna\n"
-"Park är rakt fram åt\n"
-"det hållet!\n"
+"Ingången till\n"
+"Pinnaparken är rakt\n"
+"fram åt det hållet!\n"
 "Du kan inte missa den!"
 
 #: data/scene/test11.szs/map/pinnabeach_3.bmg:3
@@ -33487,8 +33489,8 @@ msgid ""
 "Aww, you know it,\n"
 "don't you!"
 msgstr ""
-"Ingången till Pinna\n"
-"Park är...\n"
+"Ingången till\n"
+"Pinnaparken är...\n"
 "\n"
 "Äh, du vet ju det, eller\n"
 "hur!"
@@ -37706,7 +37708,7 @@ msgid ""
 "Corona Mountain!\n"
 msgstr ""
 "Den verkar vara på väg mot \n"
-"Corona Mountain!\n"
+"Coronaberget!\n"
 
 #: data/subtitle.szs/kuppajr.bmg:3
 msgid ""
@@ -37936,7 +37938,7 @@ msgstr ""
 
 #: data/subtitle.szs/openingba.bmg:11
 msgid "Though it is daytime in Delfino Plaza,\n"
-msgstr "Fast det är dag på Delfino Plaza\n"
+msgstr "Fast det är dag på Delfinotorget\n"
 
 #: data/subtitle.szs/openingba.bmg:12
 msgid ""

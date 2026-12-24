@@ -1,6 +1,13 @@
 import sys
 import polib, subprocess
 subprocess.run(['python3','build_po.py'],check=True)
+# level names in Swedish (sv-common/names.py)
+sys.path.insert(0, '/home/claude/sv-common')
+import names
+po = polib.pofile('text.po')
+for e in po:
+    e.msgstr = names.swedish(e.msgstr)
+po.save('text.po')
 subprocess.run(['python3','rewrap.py','--save'],check=True,stdout=subprocess.DEVNULL)
 po=polib.pofile('text.po'); ents=[x for x in po if x.msgid]
 fix={171:'Vägen till stora väderkvarnen',187:'Shadow Mario! Efter honom!',216:'Gooper Blooper bryter sig ut',262:'Till titelskärmen',
@@ -19,7 +26,7 @@ for e in po:
         continue
     lead = len(e.msgid) - len(e.msgid.lstrip('\n')); trail = len(e.msgid) - len(e.msgid.rstrip('\n'))
     t = sun_fludd.OVR.get(idx[0])
-    t = ('\n' * lead + t.replace('⏎', '\n') + '\n' * trail) if t else fludd.wrap(e.msgstr)
+    t = ('\n' * lead + names.swedish(t).replace('⏎', '\n') + '\n' * trail) if t else fludd.wrap(e.msgstr)
     assert fludd.fits(t), (idx, t)
     e.msgstr = t
 po.save('text.po')

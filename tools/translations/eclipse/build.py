@@ -1,6 +1,6 @@
 import json, re, glob, sys, polib
 sys.path.insert(0, '/home/claude/sv-common')
-import fludd
+import fludd, names
 from ecl_fludd import ECL_FLUDD
 new = json.load(open('new.json')); allent = json.load(open('eclipse.json'))
 TAG = re.compile(r'(\{[^}]*\})')
@@ -47,7 +47,7 @@ for i, e in enumerate(new):
     if i not in sv: errs.append((i, 'missing')); continue
     t = sv[i]; nowrap = t.startswith('~')
     if nowrap: t = t[1:]
-    t = t.replace('⏎', '\n')
+    t = names.swedish(t.replace('⏎', '\n'))
     t = t.strip('\n')
     lead = len(en) - len(en.lstrip('\n')); trail = len(en) - len(en.rstrip('\n'))
     core = en.strip('\n')
@@ -67,14 +67,14 @@ for i, e in enumerate(new):
         t = fludd.layout_pages(t)
     if any(r.startswith('data/common.szs/2d/balloon.bmg:') for r in e['refs']):
         o = ECL_FLUDD.get(i)
-        t = ('\n' * lead + o.replace('⏎', '\n') + '\n' * trail) if o else fludd.wrap(t)
+        t = ('\n' * lead + names.swedish(o).replace('⏎', '\n') + '\n' * trail) if o else fludd.wrap(t)
         if not fludd.fits(t): errs.append((i, 'fludd', t.replace('\n', '⏎')))
     out[en] = t
 print('errors', len(errs)); [print(x) for x in errs[:40]]
 po = polib.POFile(); po.metadata = {'Content-Type': 'text/plain; charset=UTF-8', 'Language': 'sv', 'Last-Translator': 'Allebale'}
 n = 0
 for e in allent:
-    s = e['sv'] or out.get(e['en'], '')
+    s = names.swedish(e['sv']) or out.get(e['en'], '')
     if e['sv'] and any(r.startswith('data/scene/') for r in e['refs']):
         s = fludd.layout_pages(s)
     if e['sv'] and any(r.startswith('data/common.szs/2d/balloon.bmg:') for r in e['refs']) and not fludd.fits(s):

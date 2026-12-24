@@ -58,6 +58,14 @@ NEW = [  # (file on the disc, picture, format, patch from x: None = whole)
     ('data/title.szs/timg/pushstart.bti', lambda: pushstart('data/title.szs/timg/pushstart.bti'), None),
     ('data/title.szs/timg/j_pushstart.bti', lambda: pushstart('data/title.szs/timg/j_pushstart.bti'), None),
 ]
+ECL_BANNERS = [('erto', 'ERTOKLIPPAN'), ('lacrima', 'HOTELL LACRIMA'), ('lancia', 'LANCIA FREDDA-TOPPARNA'),
+               ('lighthouse', 'FYRÖN'), ('lily', 'RÖDA LILJESTADEN'), ('mario_d', 'MARIOS DRÖM'),
+               ('monte_pit', 'PIANTAGROPEN'), ('peach_b', 'PEACHSTRANDEN'), ('spettro', 'SPETTRO KASINO'),
+               ('starglow', 'STJÄRNGLANSVÄGEN'), ('warship', 'KRIGSSKEPPSÖN'), ('waterpark', 'VATTENPARKEN'),
+               ('yoshi_v', 'YOSHIBYN')]
+for n, sv in ECL_BANNERS:
+    p = 'data/select.szs/timg/sc_map_%s.bti' % n
+    NEW.append((p, (lambda p, sv: lambda: make.banner(orig(p)[0], sv))(p, sv), None))
 SKIP = {'option/select_options', 'game_6/pause_tx_3'} | {'option/title_start_%02d' % i for i in range(1, 12)}
 
 def svtp(img, fmt, x0):

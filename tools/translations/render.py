@@ -2,6 +2,16 @@
 kit's English PNGs: size, letter height, fill gradient), with Luckiest Guy
 (OFL) for the Mario lettering and Nunito (OFL) for the plain text."""
 import math, random, sys
+import numpy as np, cv2
+
+
+def dilate(img, size):
+    """A max filter of `size` (odd), fast (OpenCV, a round brush), as an L picture."""
+    if size <= 1:
+        return img
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size))
+    return Image.fromarray(cv2.dilate(np.asarray(img), k))
+
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 KIT = '/tmp/lang/kit/sms-translation-kit/images/'
 LUCKY = '/tmp/fonts/luckiest-guy/files/luckiest-guy-latin-400-normal.woff'
@@ -92,14 +102,14 @@ def word(text, size, cap_top, cap_bot, stops, outline=(0, 0, 0), r=2.0, shadow=(
         fill.paste(stops[0] + (255,), (0, 0, cw, top - 4 * S)); fill.paste(stops[-1] + (255,), (0, top + cap + 4 * S, cw, chh))
     fill.putalpha(mask)
     ro = max(1, int(r * S)) | 1
-    om = mask.filter(ImageFilter.MaxFilter(ro * 2 + 1)) if ro > 1 else mask
+    om = dilate(mask, ro * 2 + 1) if ro > 1 else mask
     sh = Image.new('L', (cw, chh), 0)
     for i in range(1, int(max(abs(shadow[0]), abs(shadow[1])) * S) + 1):
         f = i / (max(abs(shadow[0]), abs(shadow[1])) * S)
         sh = ImageChops.lighter(sh, ImageChops.offset(om, int(shadow[0] * S * f), int(shadow[1] * S * f)))
     out = Image.new('RGBA', (cw, chh), (0, 0, 0, 0))
     if glow:
-        halo = mask.filter(ImageFilter.MaxFilter(S + 1 | 1)).filter(ImageFilter.GaussianBlur(glow * S / 2))
+        halo = dilate(mask, S + 1 | 1).filter(ImageFilter.GaussianBlur(glow * S / 2))
         out.paste(outline + (255,), (0, 0), halo.point(lambda a: min(255, int(a * 1.6))))
     if shadow_color:
         out.paste(shadow_color + (255,), (0, 0), sh)
@@ -163,8 +173,8 @@ def title_letter(ch, orig_im):
     g = g.resize((max(1, int(g.width * k)), max(1, int(g.height * k))), Image.LANCZOS)
     M = Image.new('L', (w * S, h * S), 0)
     M.paste(g, (bb[0] * S + (bw - g.width) // 2, bb[1] * S + (bh - g.height) // 2))
-    ring = M.filter(ImageFilter.MaxFilter(4 * S + 1))
-    glow = ring.filter(ImageFilter.MaxFilter(2 * S + 1)).filter(ImageFilter.GaussianBlur(3 * S))
+    ring = dilate(M, 4 * S + 1)
+    glow = dilate(ring, 2 * S + 1).filter(ImageFilter.GaussianBlur(3 * S))
     res = Image.new('RGBA', (w * S, h * S), (255, 255, 255, 0))
     res.putalpha(glow.point(lambda a: min(255, int(a * 0.7))))
     res.paste((255, 255, 255, 255), (0, 0), ring)

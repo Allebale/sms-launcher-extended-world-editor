@@ -2123,8 +2123,8 @@ msgid ""
 "Bianco Hills and Ricco Harbor..."
 msgstr ""
 "...D.E.B.S. LARM...Isle Delfinos polis utreder ett möjligt samband mellan "
-"den senaste tidens graffiti och den förlorade kontakten med Bianco Hills och"
-" Ricco Harbor..."
+"den senaste tidens graffiti och den förlorade kontakten med Bianco-kullarna "
+"och Ricco hamn..."
 
 #. The news ticker along the bottom of the screen.
 #. 1 line, the longest 190 characters
@@ -2134,7 +2134,7 @@ msgid ""
 "deluge of rain in all areas. Residents are advised to seek shelter on "
 "rooftops to avoid the rising flood waters..."
 msgstr ""
-"...D.E.B.S. LARM...Delfino Plaza har nyligen drabbats av ett "
+"...D.E.B.S. LARM...Delfinotorget har nyligen drabbats av ett "
 "vattenfallsliknande skyfall i alla områden. Invånarna uppmanas att söka "
 "skydd på hustaken för att undvika det stigande vattnet..."
 
@@ -2196,7 +2196,7 @@ msgid ""
 "...D.E.B.S. ALERT...Mysterious boxes have been spotted near the fountain by "
 "Delfino Plaza's Grand Pianta Statue..."
 msgstr ""
-"...D.E.B.S. LARM...Mystiska lådor har synts nära fontänen vid Delfino Plazas"
+"...D.E.B.S. LARM...Mystiska lådor har synts nära fontänen vid Delfinotorgets"
 " stora Pianta-staty..."
 
 #. The news ticker along the bottom of the screen.
@@ -2245,63 +2245,63 @@ msgstr "DELFINO FLYGFÄLT"
 #. 1 line, the longest 13 characters
 #: common/stagename:1
 msgid "DELFINO PLAZA"
-msgstr "DELFINO PLAZA"
+msgstr "DELFINOTORGET"
 
 #. Level names: the pause menu, the guide and the level's opening title. Upper
 #. case.
 #. 1 line, the longest 12 characters
 #: common/stagename:2
 msgid "BIANCO HILLS"
-msgstr "BIANCO HILLS"
+msgstr "BIANCO-KULLARNA"
 
 #. Level names: the pause menu, the guide and the level's opening title. Upper
 #. case.
 #. 1 line, the longest 12 characters
 #: common/stagename:3
 msgid "RICCO HARBOR"
-msgstr "RICCO HARBOR"
+msgstr "RICCO HAMN"
 
 #. Level names: the pause menu, the guide and the level's opening title. Upper
 #. case.
 #. 1 line, the longest 12 characters
 #: common/stagename:4
 msgid "GELATO BEACH"
-msgstr "GELATO BEACH"
+msgstr "GELATOSTRANDEN"
 
 #. Level names: the pause menu, the guide and the level's opening title. Upper
 #. case.
 #. 1 line, the longest 10 characters
 #: common/stagename:5
 msgid "PINNA PARK"
-msgstr "PINNA PARK"
+msgstr "PINNAPARKEN"
 
 #. Level names: the pause menu, the guide and the level's opening title. Upper
 #. case.
 #. 1 line, the longest 12 characters
 #: common/stagename:6
 msgid "SIRENA BEACH"
-msgstr "SIRENA BEACH"
+msgstr "SIRENASTRANDEN"
 
 #. Level names: the pause menu, the guide and the level's opening title. Upper
 #. case.
 #. 1 line, the longest 14 characters
 #: common/stagename:7
 msgid "PIANTA VILLAGE"
-msgstr "PIANTA VILLAGE"
+msgstr "PIANTABYN"
 
 #. Level names: the pause menu, the guide and the level's opening title. Upper
 #. case.
 #. 1 line, the longest 8 characters
 #: common/stagename:8
 msgid "NOKI BAY"
-msgstr "NOKI BAY"
+msgstr "NOKIVIKEN"
 
 #. Level names: the pause menu, the guide and the level's opening title. Upper
 #. case.
 #. 1 line, the longest 15 characters
 #: common/stagename:9
 msgid "CORONA MOUNTAIN"
-msgstr "CORONA MOUNTAIN"
+msgstr "CORONABERGET"
 
 #. Level names: the pause menu, the guide and the level's opening title. Upper
 #. case.
@@ -2752,7 +2752,7 @@ msgstr "King Boo där nere"
 #. 1 line, the longest 22 characters
 #: common/scenarioname:67
 msgid "Scrubbing Sirena Beach"
-msgstr "Skura Sirena Beach"
+msgstr "Skura Sirenastranden"
 
 #. Episode names: the episode select, the pause menu and the level's opening
 #. title.
@@ -3162,7 +3162,7 @@ msgstr ""
 "\n"
 "Samla tio stycken och\n"
 "besök sedan båthuset\n"
-"på Delfino Plaza."
+"på Delfinotorget."
 
 #. Saving after a Shine Sprite, in a fixed-size window (at most 6 lines).
 #. 4 lines, the longest 25 characters
@@ -3524,7 +3524,7 @@ msgstr ""
 "Ett enkelt flygfält\n"
 "byggt på små holmar\n"
 "i vattnet nära\n"
-"Delfino Plaza.\n"
+"Delfinotorget.\n"
 "Man tar sig till\n"
 "fastlandet med\n"
 "små båtar."
@@ -3562,7 +3562,7 @@ msgstr ""
 "Denna grönskande by\n"
 "med villor ligger vid\n"
 "foten av\n"
-"Corona Mountain.\n"
+"Coronaberget.\n"
 "Dess kända väderkvarnar\n"
 "snurrar lugnt i den\n"
 "milda havsbrisen."
@@ -3770,63 +3770,63 @@ msgstr "Delfino flygfält"
 #. 1 line, the longest 13 characters
 #: guide/guidemess:14 title/marisun_stage:1
 msgid "Delfino Plaza"
-msgstr "Delfino Plaza"
+msgstr "Delfinotorget"
 
 #. The pause menu's guide: each place's description.
 #. The title screen.
 #. 1 line, the longest 12 characters
 #: guide/guidemess:15 title/marisun_stage:2
 msgid "Bianco Hills"
-msgstr "Bianco Hills"
+msgstr "Bianco-kullarna"
 
 #. The pause menu's guide: each place's description.
 #. The title screen.
 #. 1 line, the longest 12 characters
 #: guide/guidemess:16 title/marisun_stage:3
 msgid "Ricco Harbor"
-msgstr "Ricco Harbor"
+msgstr "Ricco hamn"
 
 #. The pause menu's guide: each place's description.
 #. The title screen.
 #. 1 line, the longest 12 characters
 #: guide/guidemess:17 title/marisun_stage:4
 msgid "Gelato Beach"
-msgstr "Gelato Beach"
+msgstr "Gelatostranden"
 
 #. The pause menu's guide: each place's description.
 #. The title screen.
 #. 1 line, the longest 10 characters
 #: guide/guidemess:18 title/marisun_stage:5
 msgid "Pinna Park"
-msgstr "Pinna Park"
+msgstr "Pinnaparken"
 
 #. The pause menu's guide: each place's description.
 #. The title screen.
 #. 1 line, the longest 12 characters
 #: guide/guidemess:19 title/marisun_stage:6
 msgid "Sirena Beach"
-msgstr "Sirena Beach"
+msgstr "Sirenastranden"
 
 #. The pause menu's guide: each place's description.
 #. The title screen.
 #. 1 line, the longest 14 characters
 #: guide/guidemess:20 title/marisun_stage:7
 msgid "Pianta Village"
-msgstr "Pianta Village"
+msgstr "Piantabyn"
 
 #. The pause menu's guide: each place's description.
 #. The title screen.
 #. 1 line, the longest 8 characters
 #: guide/guidemess:21 title/marisun_stage:8
 msgid "Noki Bay"
-msgstr "Noki Bay"
+msgstr "Nokiviken"
 
 #. The pause menu's guide: each place's description.
 #. The title screen.
 #. 1 line, the longest 15 characters
 #: guide/guidemess:22 title/marisun_stage:9
 msgid "Corona Mountain"
-msgstr "Corona Mountain"
+msgstr "Coronaberget"
 
 #. The pause menu's guide: each place's description.
 #. 1 line, the longest 29 characters
@@ -4327,7 +4327,7 @@ msgid ""
 "Corona Mountain!\n"
 msgstr ""
 "Den verkar vara på väg mot \n"
-"Corona Mountain!\n"
+"Coronaberget!\n"
 
 #. Cutscene subtitles: Mecha-Bowser.
 #. Cutscene subtitles: the opening: the plane lands.
@@ -4642,7 +4642,7 @@ msgstr ""
 #. 2 lines, the longest 38 characters
 #: subtitle/openingba:11
 msgid "Though it is daytime in Delfino Plaza,\n"
-msgstr "Fast det är dag på Delfino Plaza\n"
+msgstr "Fast det är dag på Delfinotorget\n"
 
 #. Cutscene subtitles: the opening: the goop on the airstrip.
 #. 2 lines, the longest 27 characters
@@ -6410,7 +6410,7 @@ msgid ""
 "and all sorts of\n"
 "other oddities!"
 msgstr ""
-"Bianco Hills är ett\n"
+"Bianco-kullarna är ett\n"
 "ganska intressant\n"
 "ställe, va?\n"
 "Här faller det gegga\n"
@@ -8490,7 +8490,7 @@ msgid ""
 "really ARE dirty..."
 msgstr ""
 "Jag kom hela vägen hit\n"
-"från Pianta Village på\n"
+"från Piantabyn på\n"
 "semester...\n"
 "Och det här är hemskt!\n"
 "Alla städer ÄR visst\n"
@@ -9314,8 +9314,8 @@ msgid ""
 "place for me!"
 msgstr ""
 "Ja, jag åker nog snart\n"
-"tillbaka till Pianta\n"
-"Village.\n"
+"tillbaka till Piantabyn.\n"
+"\n"
 "Det är verkligen det\n"
 "enda stället för mig!"
 
@@ -10481,9 +10481,9 @@ msgid ""
 "Mountain was so\n"
 "full of water?"
 msgstr ""
-"Vem visste att Corona\n"
-"Mountain var så full av\n"
-"vatten?"
+"Vem visste att\n"
+"Coronaberget var så\n"
+"full av vatten?"
 
 #. Characters and signs in Delfino Plaza (episode/visit 9).
 #. 3 lines, the longest 20 characters
@@ -10803,9 +10803,9 @@ msgstr ""
 "Isle Delfino kallas ofta\n"
 "för en bit paradis på\n"
 "jorden.\n"
-"Och Gelato Beach? Det\n"
-"är dess mest solkyssta\n"
-"strand!\n"
+"Och Gelatostranden?\n"
+"Det är dess mest\n"
+"solkyssta strand!\n"
 "Alla Piantor och Nokier\n"
 "här omkring älskar att\n"
 "ha festivaler här!\n"
@@ -11462,8 +11462,8 @@ msgstr ""
 "den där saken är här i\n"
 "dag. Allvarligt...\n"
 "Jag kommer inte hit till\n"
-"Gelato Beach så ofta,\n"
-"vet du!"
+"Gelatostranden så\n"
+"ofta, vet du!"
 
 #. Characters and signs in Gelato Beach (episode/visit 2).
 #. 6 lines, the longest 21 characters
@@ -12948,7 +12948,7 @@ msgstr ""
 "verkar vara någon stor\n"
 "belöning, men...\n"
 "Jag ska avslöja för er\n"
-"en av Noki Bays\n"
+"en av Nokivikens\n"
 "djupaste hemligheter!"
 
 #. Characters and signs in Noki Bay (episode/visit 1).
@@ -15001,7 +15001,7 @@ msgid ""
 "As a reward, please\n"
 "take this!"
 msgstr ""
-"Du är Pianta Villages\n"
+"Du är Piantabyns\n"
 "räddare! Vi står i skuld\n"
 "till dig!\n"
 "Som belöning, ta det\n"
@@ -15703,7 +15703,7 @@ msgid ""
 "she's happy there..."
 msgstr ""
 "Min kusin bor på\n"
-"Delfino Plaza.\n"
+"Delfinotorget.\n"
 "\n"
 "Jag hoppas att hon\n"
 "trivs där..."
@@ -16607,8 +16607,8 @@ msgid ""
 "Welcome to\n"
 "Pinna Park!"
 msgstr ""
-"Välkommen till Pinna\n"
-"Park!"
+"Välkommen till\n"
+"Pinnaparken!"
 
 #. Characters and signs in Pinna Park (beach) (episode/visit 0).
 #. Characters and signs in Pinna Park (beach) (episode/visit 3).
@@ -16620,9 +16620,9 @@ msgid ""
 "over that way!\n"
 "You can't miss it!"
 msgstr ""
-"Ingången till Pinna\n"
-"Park är rakt fram åt\n"
-"det hållet!\n"
+"Ingången till\n"
+"Pinnaparken är rakt\n"
+"fram åt det hållet!\n"
 "Du kan inte missa den!"
 
 #. Characters and signs in Pinna Park (beach) (episode/visit 0).
@@ -16910,8 +16910,8 @@ msgid ""
 "Aww, you know it,\n"
 "don't you!"
 msgstr ""
-"Ingången till Pinna\n"
-"Park är...\n"
+"Ingången till\n"
+"Pinnaparken är...\n"
 "\n"
 "Äh, du vet ju det, eller\n"
 "hur!"
@@ -16958,7 +16958,7 @@ msgstr ""
 "fantastiskt! Varmt\n"
 "välkommen!\n"
 "Jag är direktör för\n"
-"Pinna Park! Det är\n"
+"Pinnaparken! Det är\n"
 "verkligen ett nöje!\n"
 "På grund av de här\n"
 "förbaskade Koopas får\n"

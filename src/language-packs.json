@@ -60,10 +60,10 @@
       "community": true,
       "note": "Svenska is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time, menus and pictures included.",
       "build": "translations/sv",
-      "md5": "1fef839cf5cf0810e1b6f40ea72f09d8",
+      "md5": "4253640a5e1332e72bdf4ffe5b7ebab4",
       "eclipse": {
         "build": "translations/sv-eclipse",
-        "md5": "212b5da3a57b8001b4409559dce36ee8"
+        "md5": "b6197f82c246859df2611f7bd2ad0b79"
       }
     }
   }

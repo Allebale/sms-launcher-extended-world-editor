@@ -40,6 +40,61 @@ JOBS += [
     ('select/sc_story', '/data/select.szs', '/timg/sc_story.bti', 5, 'EPISOD', 'rainbow', True),
 ]
 
+# level names (Allebale, Dec 24: in Swedish everywhere)
+STAGES = [('bianco', 'BIANCO-KULLARNA'), ('dolpictown', 'DELFINOTORGET'), ('mamma', 'GELATOSTRANDEN'), ('mare', 'NOKIVIKEN'),
+          ('monte', 'PIANTABYN'), ('pinna', 'PINNAPARKEN'), ('ricco', 'RICCO HAMN'), ('sirena', 'SIRENASTRANDEN')]
+JOBS += [('option/stage_%s' % n, '/data/option.szs', '/timg/stage_%s.bti' % n, 2, sv, 'menu', True) for n, sv in STAGES]
+GUIDE = ['DELFINO FLYGFÄLT', 'DELFINOTORGET', 'BIANCO-KULLARNA', 'RICCO HAMN', 'GELATOSTRANDEN', 'PINNAPARKEN',
+         'SIRENASTRANDEN', 'PIANTABYN', 'NOKIVIKEN', 'CORONABERGET']
+JOBS += [('guide/guide_guide_title_%02d' % i, '/data/guide.szs', '/timg/guide_guide_title_%02d.bti' % i, 0, sv, 'gtitle', True)
+         for i, sv in enumerate(GUIDE)]
+PLACES = ['Delfino flygfält', 'Delfinotorget', 'Bianco-kullarna', 'Ricco hamn', 'Gelatostranden', 'Pinnaparken',
+          'Sirenastranden', 'Piantabyn', 'Nokiviken', 'Corona-\nberget']
+JOBS += [('guide/guide_place_name_%02d' % i, '/data/guide.szs', '/timg/guide_place_name_%02d.bti' % i, 2, sv, 'place', True)
+         for i, sv in enumerate(PLACES)]
+JOBS += [('guide/guide_map_dolphic_title', '/data/guide.szs', '/timg/guide_map_dolphic_title.bti', 5, 'Delfinotorget', 'sign', True)]
+BANNERS = [('bianco', 'BIANCO-KULLARNA'), ('corona', 'CORONABERGET'), ('mamma', 'GELATOSTRANDEN'), ('mare', 'NOKIVIKEN'),
+           ('monte', 'PIANTABYN'), ('pinna', 'PINNAPARKEN'), ('ricco', 'RICCO HAMN'), ('sirena', 'SIRENASTRANDEN')]
+JOBS += [('select/sc_map_%s' % n, '/data/select.szs', '/timg/sc_map_%s.bti' % n, 5, sv, 'banner', True) for n, sv in BANNERS]
+
+FREDOKA = '/tmp/fonts/fredoka/files/fredoka-latin-%d-normal.woff'
+
+
+def colour_field(o, k):
+    """The English picture's letters' colours, smoothed into a field (no detail of the
+    picture, only where it is which colour), at k times its size."""
+    import numpy as np
+    from PIL import ImageFilter
+    a = np.asarray(o).astype(np.float32)
+    lum = a[..., :3].mean(2)
+    m = ((a[..., 3] > 200) & (lum > 0.4 * lum.max())).astype(np.float32)
+    col = Image.fromarray(np.uint8(a[..., :3] * m[..., None]))
+    msk = Image.fromarray(np.uint8(m * 255))
+    out = None
+    for r in (4, 10, 30):
+        c = np.asarray(col.filter(ImageFilter.GaussianBlur(r))).astype(np.float32)
+        w = np.asarray(msk.filter(ImageFilter.GaussianBlur(r))).astype(np.float32)[..., None] / 255
+        f = c / np.maximum(w, 1e-3)
+        out = f if out is None else np.where(acc > 0.02, out, f)
+        acc = w if out is f else np.maximum(acc, w)
+    return Image.fromarray(np.uint8(np.clip(out, 0, 255))).resize((o.width * k, o.height * k), Image.BILINEAR)
+
+
+def banner(o, text):
+    """An episode select title: our letters, coloured by the English one's colours."""
+    import numpy as np
+    bb = o.split()[3].point(lambda a: 255 if a > 200 else 0).getbbox()
+    t, b = bb[1] + 3, bb[3] - 6          # the letters, inside their edge and shadow
+    im = R.word(text, o.size, t, b, [(255, 255, 255)], outline=(20, 20, 30), r=2,
+                shadow=(2, 3), shadow_color=(10, 10, 20), fit=True, margin=2, jitter=0.6)
+    a = np.asarray(im).astype(np.float32)
+    f = np.asarray(colour_field(o, R.K)).astype(np.float32)
+    lum = a[..., :3].mean(2, keepdims=True) / 255
+    shade = 0.55 + 0.45 * lum            # white fill: the field's colour; the dark edge stays dark
+    rgb = np.where(lum > 0.25, f * shade * (0.85 + 0.3 * lum), a[..., :3])
+    return Image.fromarray(np.uint8(np.dstack([np.clip(rgb, 0, 255), a[..., 3]])))
+
+
 def letter_stops(c):
     hi = tuple(min(255, v + 150) for v in c); lo = tuple(int(v * 0.75) for v in c)
     return [hi, c, c, lo]
@@ -54,6 +109,29 @@ def draw(name, fmt, sv, kind, same):
         return R.word(sv, (w, h), 14, 39, WHITE, outline=(20, 20, 40), r=0.01, shadow=(0, 0), font=R.NUNITO % 900, jitter=0, fit=True, glow=5)
     if kind == 'end2':
         return R.word(sv, (w, h), 16, 32, WHITE, outline=(20, 20, 40), r=0.01, shadow=(0, 0), font=R.NUNITO % 800, jitter=0, fit=True, glow=5, margin=16)
+    if kind == 'gtitle':     # I4: white, no edge
+        return R.word(sv, (w, h), 3, h - 4, [(255, 255, 255)], outline=(0, 0, 0), r=0.01, shadow=(0, 0), fit=True, margin=1, jitter=0.6)
+    if kind == 'place':      # black, a white edge, mixed case
+        lines = sv.split('\n')
+        im = Image.new('RGBA', (w * R.K, h * R.K), (0, 0, 0, 0))
+        lh = h // len(lines)
+        for i, l in enumerate(lines):
+            p = R.word(l, (w, lh), 3, lh - 5, [(20, 20, 20)], outline=(255, 255, 255), r=1.6, shadow=(0, 0),
+                       font=FREDOKA % 600, fit=True, margin=1, jitter=0)
+            im.alpha_composite(p, (0, i * lh * R.K))
+        return im
+    if kind == 'sign':       # a yellow sign with its name
+        from PIL import ImageDraw
+        k = R.K
+        im = Image.new('RGBA', (w * k, h * k), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle([0, 0, w * k - 1, h * k - 1], radius=3 * k, fill=(40, 30, 10, 255))
+        d.rounded_rectangle([k, k, w * k - 1 - k, h * k - 1 - k], radius=2 * k, fill=(250, 215, 30, 255))
+        p = R.word(sv, (w - 4, h - 4), 2, h - 8, [(20, 20, 20)], outline=(0, 0, 0), r=0.01, shadow=(0, 0),
+                   font=FREDOKA % 600, fit=True, margin=0, jitter=0)
+        im.alpha_composite(p, (2 * k, 2 * k))
+        return im
+    if kind == 'banner':
+        return banner(o, sv)
     stops, t, b = R.profile(o)
     if kind == 'title':
         return R.title_letter(sv, o)
@@ -89,6 +167,6 @@ def export(dest):
         R.scale(4)
         hd = draw(name, fmt, sv, kind, same)
         R.scale(1)
-        if kind in ('para', 'para2', 'arch'):   # I4: the game shows its intensity as white
+        if kind in ('para', 'para2', 'arch', 'gtitle'):   # I4: the game shows its intensity as white
             hd = hd.convert('RGBA')
         hd.save(p[:-5] + '.png')
