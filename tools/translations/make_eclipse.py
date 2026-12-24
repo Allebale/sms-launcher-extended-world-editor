@@ -24,7 +24,33 @@ def pause3():
     a = R.word('LÄMNA BANAN', (66, 14), 2, 11, MENU, **st, fit=True, margin=1, jitter=0.5)
     b = R.word('STARTA OM', (66, 12), 2, 9, MENU, **st, fit=True, margin=1, jitter=0.5)
     im.alpha_composite(a, (33 * k, 0)); im.alpha_composite(b, (33 * k, 14 * k))
+    icons(im, k)
     return im
+
+
+def icons(im, k):
+    """The pause menu's button icons beside the two exits, drawn here (as the disc's:
+    a teal button with a slot by each, a purple pill below the first), so they are
+    sharp at any size."""
+    from PIL import ImageDraw, ImageFilter
+    S2 = 4                       # drawn 4 times bigger again, then scaled down
+    big = Image.new('RGBA', (im.width * S2, im.height * S2), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    u = k * S2
+    def button(cx, cy, r):
+        d.ellipse([(cx - r) * u, (cy - r + 0.8) * u, (cx + r) * u, (cy + r + 0.8) * u], fill=(14, 120, 92, 255))
+        d.ellipse([(cx - r) * u, (cy - r) * u, (cx + r) * u, (cy + r) * u], fill=(57, 222, 181, 255))
+        d.ellipse([(cx - r * 0.75) * u, (cy - r * 0.85) * u, (cx + r * 0.75) * u, (cy + r * 0.2) * u], fill=(98, 238, 204, 255))
+        d.rounded_rectangle([(cx - 0.8) * u, (cy - r * 0.55) * u, (cx + 0.8) * u, (cy + r * 0.25) * u],
+                            radius=0.8 * u, fill=(16, 160, 124, 255))
+    button(16.5, 6.8, 6.3)
+    button(25.0, 20.3, 5.2)
+    d.rounded_rectangle([0.2 * u, 18.6 * u, 16.4 * u, 23.6 * u], radius=2.5 * u, fill=(84, 44, 170, 255))
+    d.rounded_rectangle([0.2 * u, 18.0 * u, 16.4 * u, 22.8 * u], radius=2.4 * u, fill=(153, 85, 255, 255))
+    d.rounded_rectangle([1.2 * u, 18.5 * u, 15.4 * u, 20.4 * u], radius=1.0 * u, fill=(180, 128, 255, 255))
+    d.line([8.4 * u, 18.4 * u, 8.4 * u, 22.6 * u], fill=(100, 50, 200, 255), width=max(1, int(0.9 * u)))
+    big = big.resize(im.size, Image.LANCZOS)
+    im.alpha_composite(big)
 
 def options():
     k = R.K
@@ -52,7 +78,7 @@ def pushstart(p):
                   shadow=(0, 0), font=R.NUNITO % 700, jitter=0, fit=True, margin=0)
 
 NEW = [  # (file on the disc, picture, format, patch from x: None = whole)
-    ('data/game_6.szs/timg/pause_tx_3.bti', pause3, 32),
+    ('data/game_6.szs/timg/pause_tx_3.bti', pause3, None),
     ('data/option.szs/timg/select_options.bti', options, None),
     ('data/char_select.szs/timg/banner.bti', banner, None),
     ('data/title.szs/timg/pushstart.bti', lambda: pushstart('data/title.szs/timg/pushstart.bti'), None),
