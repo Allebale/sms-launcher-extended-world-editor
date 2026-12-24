@@ -6,7 +6,12 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 KIT = '/tmp/lang/kit/sms-translation-kit/images/'
 LUCKY = '/tmp/fonts/luckiest-guy/files/luckiest-guy-latin-400-normal.woff'
 NUNITO = '/tmp/fonts/nunito/files/nunito-latin-%d-normal.woff'
-S = 4  # drawn 4x, then scaled down
+K = 1  # the picture's scale: 1 the game's size, 4 an HD texture pack's
+S = 4  # drawn 4x (of K), then scaled down
+
+def scale(k):
+    global K, S
+    K, S = k, 4 * k
 
 def orig(name):
     return Image.open(KIT + name).convert('RGBA')
@@ -111,7 +116,7 @@ def word(text, size, cap_top, cap_bot, stops, outline=(0, 0, 0), r=2.0, shadow=(
     big = Image.new('RGBA', (W * S, H * S), (0, 0, 0, 0))
     out = out.resize((max(1, int(w4 * sx)), max(1, int(h4 * sy))), Image.LANCZOS)
     big.alpha_composite(out, (int((W * S - out.width) / 2), int(ty)))
-    return big.resize((W, H), Image.LANCZOS)
+    return big.resize((W * K, H * K), Image.LANCZOS)
 
 def plain(lines, size, px, align='left', weight=700, glow=0, bold_glow=(0, 0, 0)):
     """White plain text (I4 pictures: intensity is the alpha), optional dark glow."""
@@ -129,7 +134,7 @@ def plain(lines, size, px, align='left', weight=700, glow=0, bold_glow=(0, 0, 0)
         x = {'left': 2 * S, 'right': W * S - wid - 2 * S, 'center': (W * S - wid) / 2}[align] - bb[0]
         y = i * lh + (lh - (F2.getbbox('Hg')[3] - F2.getbbox('H')[1])) / 2 - F2.getbbox('H')[1]
         d.text((x, y), l, font=F2, fill=(255, 255, 255, 255))
-    return big.resize((W, H), Image.LANCZOS)
+    return big.resize((W * K, H * K), Image.LANCZOS)
 
 def title_letter(ch, orig_im):
     """PRESS START's letters: a white stroke round a see-through dark inside,
@@ -153,4 +158,4 @@ def title_letter(ch, orig_im):
     res.putalpha(glow.point(lambda a: min(255, int(a * 0.7))))
     res.paste((255, 255, 255, 255), (0, 0), ring)
     res.paste((0, 0, 0, 120), (0, 0), M)
-    return res.resize((w, h), Image.LANCZOS)
+    return res.resize((w * K, h * K), Image.LANCZOS)

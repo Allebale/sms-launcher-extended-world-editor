@@ -18,24 +18,26 @@ def orig(p):
 MENU = [(255, 255, 255), (240, 240, 240)]
 
 def pause3():
-    im = Image.new('RGBA', (100, 26), (0, 0, 0, 0))
+    k = R.K
+    im = Image.new('RGBA', (100 * k, 26 * k), (0, 0, 0, 0))
     a = R.word('LÄMNA BANAN', (66, 14), 2, 11, MENU, outline=(0, 0, 0), r=1.5, shadow=(1, 2), fit=True, margin=1, jitter=0.5)
     b = R.word('STARTA OM', (66, 12), 2, 9, MENU, outline=(0, 0, 0), r=1.5, shadow=(1, 2), fit=True, margin=1, jitter=0.5)
-    im.alpha_composite(a, (33, 0)); im.alpha_composite(b, (33, 14))
+    im.alpha_composite(a, (33 * k, 0)); im.alpha_composite(b, (33 * k, 14 * k))
     return im
 
 def options():
-    im = Image.new('RGBA', (112, 54), (0, 0, 0, 0))
+    k = R.K
+    im = Image.new('RGBA', (112 * k, 54 * k), (0, 0, 0, 0))
     rnd = random.Random(7)
     d = ImageDraw.Draw(im)
     cols = [(230, 40, 40), (40, 200, 60), (40, 120, 240), (250, 200, 30), (230, 80, 200), (30, 200, 200)]
     for (x, y) in [(36, 2), (74, 2), (32, 12), (80, 12), (36, 22), (74, 22)]:
-        c = rnd.choice(cols); s = rnd.randint(5, 7)
-        d.polygon([(x, y + s // 2), (x + s // 2, y), (x + s, y + s // 2), (x + s // 2, y + s)], fill=c + (255,), outline=(20, 20, 20, 255))
+        c = rnd.choice(cols); s = rnd.randint(5, 7) * k; x, y = x * k, y * k
+        d.polygon([(x, y + s // 2), (x + s // 2, y), (x + s, y + s // 2), (x + s // 2, y + s)], fill=c + (255,), outline=(20, 20, 20, 255), width=k)
     ny = R.word('NY', (36, 14), 2, 11, MENU, outline=(0, 0, 0), r=1.5, shadow=(1, 2), fit=True, margin=1)
-    im.alpha_composite(ny, (38, 7))
+    im.alpha_composite(ny, (38 * k, 7 * k))
     alt = R.word('ALTERNATIV', (112, 22), 3, 17, MENU, outline=(0, 0, 0), r=2, shadow=(1, 3), fit=True, margin=1)
-    im.alpha_composite(alt, (0, 27))
+    im.alpha_composite(alt, (0, 27 * k))
     return im
 
 def banner():
@@ -70,14 +72,19 @@ def export(dest, sunshine_pictures):
         src = os.path.join(sunshine_pictures, arc.strip('/'), f.strip('/'))[:-4] + '.svtx'
         p = os.path.join(dest, arc.strip('/'), f.strip('/'))[:-4] + '.svtx'
         os.makedirs(os.path.dirname(p), exist_ok=True); shutil.copy(src, p); n += 1
+        if os.path.exists(src[:-5] + '.png'):
+            shutil.copy(src[:-5] + '.png', p[:-5] + '.png')
     for path, draw, x0 in NEW:
         o, fmt = orig(path)
         im = draw()
         assert im.size == o.size, (path, im.size, o.size)
+        R.scale(4); hd = draw(); R.scale(1)
         im.save(os.path.join(OUT, os.path.basename(path)[:-4] + '.png'))
         p = os.path.join(dest, path[:-4] + '.svtx')
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, 'wb').write(tex.svtx(im, fmt) if x0 is None else svtp(im, fmt, x0)); n += 1
+        if x0 is None:   # an HD texture pack's picture of it (a part of one has none: the rest is the disc's)
+            hd.save(p[:-5] + '.png')
     return n
 
 if __name__ == '__main__':

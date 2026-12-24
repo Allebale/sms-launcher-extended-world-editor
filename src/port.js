@@ -573,6 +573,10 @@ function modList(settings, customCutscenes) {
 function texturePackFolders(settings, root, customTextures) {
   const folders = [];
   if (customTextures && customTexturesPresent(customTextures)) folders.push(customTextures);
+  // a language pack built with HD pictures of its own (textures/, named for the textures it puts in)
+  const language = gameLanguage(settings);
+  const languageTextures = language !== 'en' && path.join(languagePackDirectory(root, language), 'textures');
+  if (settings.textures && languageTextures && fs.existsSync(languageTextures)) folders.push(languageTextures);
   if (settings.textures && settings.eclipse && fs.existsSync(path.join(eclipseTexturesDirectory(root), '.release')))
     folders.push(eclipseTexturesDirectory(root));
   if (settings.textures) folders.push(texturePackDirectory(root));

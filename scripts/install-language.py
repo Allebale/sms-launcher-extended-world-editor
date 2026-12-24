@@ -127,6 +127,57 @@ def yaz0_compress(src, depth=32):
     return bytes(out)
 
 
+M64 = (1 << 64) - 1
+P1, P2, P3, P4, P5 = 0x9E3779B185EBCA87, 0xC2B2AE3D27D4EB4F, 0x165667B19E3779F9, 0x85EBCA77C2B2AE63, 0x27D4EB2F165667C5
+
+
+def xxh64(data, seed=0):
+    """XXH64, as the game names a texture pack's pictures by (gx_hires.cpp)."""
+    import struct
+    rotl = lambda x, r: ((x << r) | (x >> (64 - r))) & M64
+    rnd = lambda acc, v: (rotl((acc + v * P2) & M64, 31) * P1) & M64
+    n, i = len(data), 0
+    if n >= 32:
+        v = [(seed + P1 + P2) & M64, (seed + P2) & M64, seed, (seed - P1) & M64]
+        while n - i >= 32:
+            for k in range(4):
+                v[k] = rnd(v[k], struct.unpack_from('<Q', data, i + 8 * k)[0])
+            i += 32
+        h = (rotl(v[0], 1) + rotl(v[1], 7) + rotl(v[2], 12) + rotl(v[3], 18)) & M64
+        for x in v:
+            h = ((h ^ rnd(0, x)) * P1 + P4) & M64
+    else:
+        h = (seed + P5) & M64
+    h = (h + n) & M64
+    while n - i >= 8:
+        h = (rotl(h ^ rnd(0, struct.unpack_from('<Q', data, i)[0]), 27) * P1 + P4) & M64
+        i += 8
+    if n - i >= 4:
+        h = (rotl(h ^ (struct.unpack_from('<I', data, i)[0] * P1 & M64), 23) * P2 + P3) & M64
+        i += 4
+    while i < n:
+        h = (rotl(h ^ (data[i] * P5 & M64), 11) * P1) & M64
+        i += 1
+    h ^= h >> 33; h = (h * P2) & M64
+    h ^= h >> 29; h = (h * P3) & M64
+    return h ^ (h >> 32)
+
+
+def hd_picture(pack, svtx_path, bti):
+    """The picture drawn 4 times as big (the .png beside its .svtx) into the pack's
+    textures/, named as an HD texture pack names the game's texture it replaces, so
+    with HD textures on it is as sharp as the pack's own."""
+    import struct
+    png = svtx_path[:-5] + '.png'
+    if not os.path.exists(png):
+        return
+    fmt, w, h = bti[0], *struct.unpack('>HH', bti[2:6])
+    tw, th = {0: (8, 8), 2: (8, 4), 5: (4, 4)}[fmt]
+    texels = bti[0x20:0x20 + (-(-w // tw)) * (-(-h // th)) * 32]
+    os.makedirs(os.path.join(pack, 'textures'), exist_ok=True)
+    shutil.copyfile(png, os.path.join(pack, 'textures', 'tex1_%dx%d_%016x_%d.png' % (w, h, xxh64(texels), fmt)))
+
+
 # archives the game unpacks into a fixed buffer (make_language_packs.py)
 BUFFER = {'/data/game_6.szs': 0x64000, '/data/guide.szs': 0x64000}
 
@@ -174,6 +225,7 @@ def put_pictures(disc, folder, out):
             head[0x18] = 1          # one image
             struct.pack_into('>I', head, 0x1C, 0x20)
             a.put(member, bytes(head) + data[9:])
+            hd_picture(out, path, bytes(head) + data[9:])
             n += 1
         # the text already made for this archive, as files inside it
         inside = os.path.join(out, 'files', arc.strip('/'))
@@ -300,6 +352,7 @@ def build_disc_text(code, folder, disc, out):
                 bti = svtx_bti(archive(arc).get(member), f.read())
             if bti:
                 archive(arc).put(member, bti)
+                hd_picture(os.path.join(out, code), os.path.join(base, n), bti)
                 whole.add(arc)
                 pics += 1
     for arc, a in sorted(archives.items()):

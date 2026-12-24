@@ -640,6 +640,13 @@ test('a language pack is downloaded when that language is chosen and the catalog
   assert.deepEqual(port.commandFor(root, 'language', ['sv', '/games/sms.iso'], 'linux').args,
     [path.join(scripts, 'texture-progress.py'), path.join(scripts, 'install-language.py'), 'sv', sv.name, '--build', path.join(scripts, sv.build), sv.md5, '/games/sms.iso']);
   assert.throws(() => port.commandFor(root, 'language', ['sv'], 'linux'), /built from your disc/);
+  // a built pack's HD pictures are a texture pack while it plays, with HD textures on
+  const svRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'sms-sv-'));
+  fs.mkdirSync(path.join(port.languagePackDirectory(svRoot, 'sv'), 'textures'), { recursive: true });
+  const svSettings = port.normalizeSettings({ language: 'sv', textures: true });
+  assert.equal(port.buildEnvironment(svSettings, '/d.iso', svRoot).SMS_TEXTURE_PACKS.split(';')[0],
+    path.join(port.languagePackDirectory(svRoot, 'sv'), 'textures'));
+  assert.ok(!port.buildEnvironment({ ...svSettings, textures: false }, '/d.iso', svRoot).SMS_TEXTURE_PACKS.includes('languages'));
   const svEclipse = port.languagePack('sv-eclipse');                           // Eclipse's own, from its disc
   assert.equal(svEclipse.forEclipse, true);
   assert.equal(port.languagePack('fr-eclipse'), null);

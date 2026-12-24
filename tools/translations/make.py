@@ -77,9 +77,16 @@ if __name__ == '__main__':
         im.save(os.path.join(OUT, name + '.png'))
 
 def export(dest):
-    """The pack's pictures: dest/<archive>/<file>.svtx (ours, drawn here)."""
+    """The pack's pictures: dest/<archive>/<file>.svtx (ours, drawn here), and beside
+    each the same drawn 4 times as big (.png), for an HD texture pack."""
     for name, arc, f, fmt, sv, kind, same in JOBS:
         im = Image.open(os.path.join(OUT, name + '.png'))
         p = os.path.join(dest, arc.strip('/'), f.strip('/'))[:-4] + '.svtx'
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, 'wb').write(tex.svtx(im, fmt))
+        R.scale(4)
+        hd = draw(name, fmt, sv, kind, same)
+        R.scale(1)
+        if kind in ('para', 'para2', 'arch'):   # I4: the game shows its intensity as white
+            hd = hd.convert('RGBA')
+        hd.save(p[:-5] + '.png')
