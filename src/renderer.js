@@ -899,7 +899,7 @@ function refresh(data) {
   const eclipseLanguages = (data.languages || []).some(item => item.eclipse);
   $('language').disabled = Boolean(data.active) || (config.settings.eclipse && !eclipseLanguages);
   // with Eclipse on, only the languages it plays can be chosen (one chosen before stays shown)
-  for (const option of $('language').options) {
+  for (const option of Array.from($('language').options || [])) {
     const item = (data.languages || []).find(entry => entry.code === option.value);
     option.disabled = Boolean(config.settings.eclipse) && option.value !== 'en' && !item?.eclipse;
   }
