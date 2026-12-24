@@ -8,8 +8,8 @@ OUT = 'out'
 MENU = [('start', 'STARTA'), ('copy', 'KOPIERA'), ('erase', 'RADERA'), ('score', 'POÄNG'), ('new', 'NY'),
         ('options', 'ALTERNATIV'), ('yes', 'JA'), ('no', 'NEJ'), ('quit', 'AVSLUTA'), ('rumble', 'VIBRATION'),
         ('sound', 'LJUD'), ('subtitles', 'UNDERTEXTER'), ('on', 'PÅ'), ('off', 'AV'), ('total', 'TOTALT')]
-JOBS = [('option/select_%s' % n, '/data/option.szs', '/timg/select_%s.bti' % n, 2, sv, 'menu', False) for n, sv in MENU]
-JOBS += [('option/stage_airport', '/data/option.szs', '/timg/stage_airport.bti', 2, 'DELFINO FLYGFÄLT', 'menu', False)]
+JOBS = [('option/select_%s' % n, '/data/option.szs', '/timg/select_%s.bti' % n, 2, sv, 'menu', True) for n, sv in MENU]
+JOBS += [('option/stage_airport', '/data/option.szs', '/timg/stage_airport.bti', 2, 'DELFINO FLYGFÄLT', 'menu', True)]
 JOBS += [('option/title_start_%02d' % (i + 1), '/data/option.szs', '/timg/title_start_%02d.bti' % (i + 1), 2, ch, 'title', True)
          for i, ch in enumerate('TRYCK')]
 JOBS += [

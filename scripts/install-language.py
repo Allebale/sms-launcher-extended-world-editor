@@ -51,30 +51,41 @@ def without_pillow():
     sys.modules['PIL'] = pil
 
 
+# archives the game unpacks into a fixed buffer (make_language_packs.py)
+BUFFER = {'/data/game_6.szs': 0x64000, '/data/guide.szs': 0x64000}
+
+
 def put_pictures(disc, folder, out):
     """Each pictures/<archive>/<file>.svtx as that archive's .bti, the disc's own
-    header (wrap, filters) with this picture's format, size and texels."""
+    header (wrap, filters) with this picture's format, size and texels. An
+    archive with pictures is written whole (files/data/<archive>), its other
+    replaced files (the text) put in too: the port's replacing inside an
+    archive keeps the old files and adds the new ones, and game_6.szs and
+    guide.szs must still fit the game's buffer."""
     import struct
-    from make_language_packs import Disc, Rarc, yaz0_decode
+    from make_language_packs import Disc, Rarc, yaz0_decode, yaz0_store
     root = os.path.join(folder, 'pictures')
     if not os.path.isdir(root):
         return 0
-    us, cache, done = Disc(disc), {}, 0
+    found = {}
     for base, _, names in os.walk(root):
         for n in sorted(names):
-            if not n.endswith('.svtx'):
-                continue
-            rel = os.path.relpath(os.path.join(base, n), root).replace(os.sep, '/')
-            arc, _, member = rel.partition('.szs/')
-            arc, member = '/' + arc + '.szs', '/' + member[:-5] + '.bti'
-            with open(os.path.join(base, n), 'rb') as f:
+            if n.endswith('.svtx'):
+                rel = os.path.relpath(os.path.join(base, n), root).replace(os.sep, '/')
+                arc, _, member = rel.partition('.szs/')
+                found.setdefault('/' + arc + '.szs', []).append(('/' + member[:-5] + '.bti', os.path.join(base, n)))
+    us, done = Disc(disc), 0
+    for arc in sorted(found):
+        a = Rarc(yaz0_decode(us.read(arc)))
+        n = 0
+        for member, path in found[arc]:
+            with open(path, 'rb') as f:
                 data = f.read()
-            if data[:4] != b'SVTX':
-                sys.exit('error: %s is not a picture' % rel)
+            if data[:4] != b'SVTX' or not a.has(member):
+                print('  %s%s: not a picture this can put in, kept' % (arc, member), flush=True)
+                continue
             fmt, w, h = struct.unpack('>BHH', data[4:9])
-            if arc not in cache:
-                cache[arc] = Rarc(yaz0_decode(us.read(arc)))
-            old = cache[arc].get(member)
+            old = a.get(member)
             if old[0] != fmt or old[8]:
                 print('  %s%s: not the picture expected, kept' % (arc, member), flush=True)
                 continue
@@ -84,11 +95,28 @@ def put_pictures(disc, folder, out):
             head[0x17] = 0          # max LOD
             head[0x18] = 1          # one image
             struct.pack_into('>I', head, 0x1C, 0x20)
-            path = os.path.join(out, 'files', arc.strip('/'), member.strip('/'))
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, 'wb') as f:
-                f.write(bytes(head) + data[9:])
-            done += 1
+            a.put(member, bytes(head) + data[9:])
+            n += 1
+        # the text already made for this archive, as files inside it
+        inside = os.path.join(out, 'files', arc.strip('/'))
+        moved = []
+        if os.path.isdir(inside):
+            for base, _, names in os.walk(inside):
+                for m in names:
+                    full = os.path.join(base, m)
+                    member = '/' + os.path.relpath(full, inside).replace(os.sep, '/')
+                    with open(full, 'rb') as f:
+                        a.put(member, f.read())
+                    moved.append(full)
+        built = a.build()
+        if len(built) > BUFFER.get(arc, 1 << 30):
+            print('  %s would not fit the game\'s buffer with its pictures: they stay English' % arc, flush=True)
+            continue
+        if os.path.isdir(inside):
+            shutil.rmtree(inside)
+        with open(inside, 'wb') as f:
+            f.write(yaz0_store(built))
+        done += n
     return done
 
 
