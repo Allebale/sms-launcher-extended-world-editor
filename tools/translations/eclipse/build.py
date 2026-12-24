@@ -64,7 +64,7 @@ for i, e in enumerate(new):
     try: TAG.sub('', t).encode('cp1252')
     except UnicodeEncodeError as x: errs.append((i, 'cp1252', str(x)))
     if not nowrap and any(r.startswith('data/scene/') for r in e['refs']):
-        t = fludd.wrap_speech(t)
+        t = fludd.layout_pages(t)
     if any(r.startswith('data/common.szs/2d/balloon.bmg:') for r in e['refs']):
         o = ECL_FLUDD.get(i)
         t = ('\n' * lead + o.replace('⏎', '\n') + '\n' * trail) if o else fludd.wrap(t)
@@ -76,7 +76,7 @@ n = 0
 for e in allent:
     s = e['sv'] or out.get(e['en'], '')
     if e['sv'] and any(r.startswith('data/scene/') for r in e['refs']):
-        s = fludd.wrap_speech(s)
+        s = fludd.layout_pages(s)
     if e['sv'] and any(r.startswith('data/common.szs/2d/balloon.bmg:') for r in e['refs']) and not fludd.fits(s):
         s = fludd.wrap(s)
         if not fludd.fits(s): print('FLUDD (Sunshine line) does not fit:', s.replace('\n', '⏎'))

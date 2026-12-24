@@ -62,3 +62,71 @@ def wrap(text, limit=None):
 def fits(text):
     lines = text.strip('\n').split('\n')
     return len(lines) <= LINES and all(units(l) <= LIMIT + 0.01 for l in lines)
+
+
+PAGE = 3
+
+
+def layout_pages(text):
+    """People's speech bubbles show 3 lines a page; the game's own text ends a page
+    early with blank lines. Each paragraph (a run of blank lines between them in
+    the translation, as in the English) wrapped to the bubble's width and padded
+    with blank lines to the end of its page; the answers of a question stay at
+    the end of its first line."""
+    lead = len(text) - len(text.lstrip('\n')); trail = len(text) - len(text.rstrip('\n'))
+    pars = [p for p in re.split(r'\n{2,}', text.strip('\n'))]
+    out = []
+    for k, par in enumerate(pars):
+        choice = ''.join(re.findall(r'\{choice\d:[^}]*\}', par))
+        lines = wrap(re.sub(r'\{choice\d:[^}]*\}', '', par), SPEECH).strip('\n').split('\n')
+        if choice:
+            lines[0] += choice
+        if k < len(pars) - 1:
+            lines += [''] * (-len(lines) % PAGE)
+        out += lines
+    return '\n' * lead + '\n'.join(out) + '\n' * trail
+
+
+def _pages(par):
+    """A paragraph as lines in pages of 3, sentences kept on one page when they fit."""
+    sentences = re.findall(r'.+?(?:[.!?]+(?:\{[^}]*\})*["\')]*(?:\{[^}]*\})*(?=\s|$)|$)', par.replace('\n', ' '))
+    sentences = [s.strip() for s in sentences if s.strip()]
+    lines, cur = [], ''
+    for s in sentences:
+        both = (cur + ' ' + s) if cur else s
+        w = wrap(both, SPEECH).split('\n')
+        if len(w) <= PAGE:
+            cur = both
+            continue
+        if cur:
+            lines += wrap(cur, SPEECH).split('\n')
+            lines += [''] * (-len(lines) % PAGE)
+        w = wrap(s, SPEECH).split('\n')
+        full = len(w) - (len(w) % PAGE or PAGE)
+        lines += w[:full]
+        cur = ' '.join(w[full:])
+    if cur:
+        lines += wrap(cur, SPEECH).split('\n')
+    return lines
+
+
+def layout_pages(text):
+    """People's speech bubbles show 3 lines a page; the game's own text ends a page
+    early with blank lines. Each paragraph (between runs of blank lines, as in the
+    English) laid out in pages of 3 lines, a sentence moved to the next page
+    rather than split when it fits there, padded with blank lines to the end of
+    its page; the answers of a question stay at the end of its first line."""
+    if not text.strip():
+        return text
+    lead = len(text) - len(text.lstrip('\n')); trail = len(text) - len(text.rstrip('\n'))
+    pars = re.split(r'\n{2,}', text.strip('\n'))
+    out = []
+    for k, par in enumerate(pars):
+        choice = ''.join(re.findall(r'\{choice\d:[^}]*\}', par))
+        lines = _pages(re.sub(r'\{choice\d:[^}]*\}', '', par))
+        if choice:
+            lines[0] += choice
+        if k < len(pars) - 1:
+            lines += [''] * (-len(lines) % PAGE)
+        out += lines
+    return '\n' * lead + '\n'.join(out) + '\n' * trail

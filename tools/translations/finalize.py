@@ -28,5 +28,5 @@ po.save('text.po')
 po = polib.pofile('text.po')
 for e in po:
     if e.msgstr and any(o[0].startswith('scene/') for o in e.occurrences) and not any(o[0] == 'common/balloon' for o in e.occurrences):
-        e.msgstr = fludd.wrap_speech(e.msgstr)
+        e.msgstr = fludd.layout_pages(e.msgstr)
 po.save('text.po')
