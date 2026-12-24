@@ -57,7 +57,7 @@
 506|Välkommen till Hotel Lacrima! Vi hoppas att du trivs. De senaste klagomålen om negativ aura har åtgärdats. Stämningen är mycket gladare och mer välkomnande nu! Va?⏎⏎⏎Bry dig inte om isblocket med det {color:3}blå myntet{color:0}.⏎⏎De skickas till alla receptioner på ön. Du har säkert sett ett på flygfältet. Fråga mig inte varför.
 507|Jag önskar att han förstod att jag bara vill umgås med honom.
 508|Killen i soffan verkar intresserad av mig, antar jag. Ska jag chansa igen?⏎⏎Jag skulle inte stå ut med att förlora ännu en älskare. Är det ens värt att försöka? Suck...⏎⏎⏎Spela vidare, åttioåtta tangenter.
-509|Hallå herrn! Vill du prova min bollkastningsutmaning? Jag fick {color:4}4{color:0} bollar i korgen på en minut.⏎⏎Om du får {color:4}5{color:0} eller fler ger jag dig en pokal! Okej då, kasta på!
+509|Hallå herrn! Vill du prova min utmaning i bollkastning? Jag fick {color:4}4{color:0} bollar i korgen på en minut.⏎⏎Om du får {color:4}5{color:0} eller fler ger jag dig en pokal! Okej då, kasta på!
 510|Hallå! Du vann! Snyggt, herrn.
 511|Äsch. Bättre lycka nästa gång, haha!
 512|Jag måste nog öva mer.

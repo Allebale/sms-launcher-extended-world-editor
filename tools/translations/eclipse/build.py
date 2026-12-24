@@ -1,4 +1,7 @@
 import json, re, glob, sys, polib
+sys.path.insert(0, '/home/claude/sv-common')
+import fludd
+from ecl_fludd import ECL_FLUDD
 new = json.load(open('new.json')); allent = json.load(open('eclipse.json'))
 TAG = re.compile(r'(\{[^}]*\})')
 def tw(t):
@@ -60,12 +63,23 @@ for i, e in enumerate(new):
         if len(c.encode('cp1252')) > 16: errs.append((i, 'choice long'))
     try: TAG.sub('', t).encode('cp1252')
     except UnicodeEncodeError as x: errs.append((i, 'cp1252', str(x)))
+    if not nowrap and any(r.startswith('data/scene/') for r in e['refs']):
+        t = fludd.wrap_speech(t)
+    if any(r.startswith('data/common.szs/2d/balloon.bmg:') for r in e['refs']):
+        o = ECL_FLUDD.get(i)
+        t = ('\n' * lead + o.replace('⏎', '\n') + '\n' * trail) if o else fludd.wrap(t)
+        if not fludd.fits(t): errs.append((i, 'fludd', t.replace('\n', '⏎')))
     out[en] = t
 print('errors', len(errs)); [print(x) for x in errs[:40]]
 po = polib.POFile(); po.metadata = {'Content-Type': 'text/plain; charset=UTF-8', 'Language': 'sv', 'Last-Translator': 'Allebale'}
 n = 0
 for e in allent:
     s = e['sv'] or out.get(e['en'], '')
+    if e['sv'] and any(r.startswith('data/scene/') for r in e['refs']):
+        s = fludd.wrap_speech(s)
+    if e['sv'] and any(r.startswith('data/common.szs/2d/balloon.bmg:') for r in e['refs']) and not fludd.fits(s):
+        s = fludd.wrap(s)
+        if not fludd.fits(s): print('FLUDD (Sunshine line) does not fit:', s.replace('\n', '⏎'))
     if s: n += 1
     po.append(polib.POEntry(msgid=e['en'], msgstr=s, occurrences=[tuple(r.rsplit(':', 1)) for r in e['refs']]))
 po.save('text.po'); print('translated', n, 'of', len(allent))

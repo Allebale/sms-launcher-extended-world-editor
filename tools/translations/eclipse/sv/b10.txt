@@ -74,7 +74,7 @@
 1023|Ah! Min gode herre! Kasinot ligger åt det här hållet! Fast, faktiskt... Jag måste erkänna att kasinot tyvärr är stängt i dag. Förstår du, det kommer kusliga ljud från källaren... Kan vi lura dig... jag menar, be om din hjälp? Åh, tack!
 1024|Ah, vår hjälte! Vi har problem!⏎⏎Det elektriska kladdet är tillbaka! Var? Överallt!
 1025|Wow! Det var toppen! Jag trodde aldrig att du skulle klara det så lätt. Fantastiskt, min herre!
-1026|Hallå, bråkstaken från efterlysningsaffischerna är där inne! Skynda dig! Gå in!
+1026|Hallå, bråkstaken från affischerna är där inne! Skynda dig! Gå in!
 1027|Min gode herre! Varsågod och stig på.
 1028|Har du svårt att ta dig upp till toppen? En annan hjälte kanske passar bättre för jobbet. Kanske en hjälte med ett träd på huvudet.
 1029|Spettro Casino
@@ -92,7 +92,7 @@
 1041|Blooperer älskar att bli tagna på en tur runt ön. Se till att rida dem rätt, de gillar att åka fort!
 1042|Tyvärr partner, men bloopererna behöver en bättre åktur än så! Kom tillbaka när du kan rida de här bloopererna ordentligt!
 1043|Är det inte härligt att bara ta det lugnt för en gångs skull? Bloopererna gillar ett avkopplande dopp då och då!
-1044|~!!!FEL!!!⏎Meddelandet kunde⏎inte laddas.⏎Vänta lite...⏎Jag fixar det här!⏎⏎Ett ögonblick.{speed:20}⏎....................................... {speed:0}⏎⏎Nä, jag kan fortfarande⏎inte ladda meddelandet.⏎Prova någon annan.
+1044|~!!!FEL!!!⏎Meddelandet kunde⏎inte laddas.⏎Vänta lite...⏎Jag fixar det här!⏎⏎Ett ögonblick.{speed:20}⏎....................................... {speed:0}⏎⏎Nä, jag kan fortfarande⏎inte ladda det.⏎Prova någon annan.
 1045|Det börjar bli sent... Jag borde gå hem.
 1046|Jag börjar tro att jag inte kommer att hitta några djur här.
 1047|Passet är nästan slut. Bara fortsätt...
