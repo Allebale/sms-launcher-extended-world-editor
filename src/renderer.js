@@ -898,6 +898,11 @@ function refresh(data) {
   // has a pack for Eclipse, else English; the chosen language stays for Super Mario Sunshine.
   const eclipseLanguages = (data.languages || []).some(item => item.eclipse);
   $('language').disabled = Boolean(data.active) || (config.settings.eclipse && !eclipseLanguages);
+  // with Eclipse on, only the languages it plays can be chosen (one chosen before stays shown)
+  for (const option of $('language').options) {
+    const item = (data.languages || []).find(entry => entry.code === option.value);
+    option.disabled = Boolean(config.settings.eclipse) && option.value !== 'en' && !item?.eclipse;
+  }
   const chosen = (data.languages || []).find(item => item.code === config.settings.language);
   $('language-note').textContent = config.settings.eclipse && !chosen?.eclipse && config.settings.language !== 'en'
     ? 'Super Mario Eclipse plays in English in this language. It applies when Eclipse is off.'
