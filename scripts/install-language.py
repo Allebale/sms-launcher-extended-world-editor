@@ -2,18 +2,21 @@
 """Install a language pack into the game folder (the working directory).
 
 usage: install-language.py CODE NAME URL MD5 SIZE
-       install-language.py CODE NAME --build TEXT.po MD5 DISC
+       install-language.py CODE NAME --build FOLDER MD5 DISC
 
 Downloads the pack from URL, checks its MD5, unpacks it (<CODE>/files/...)
 into mods/languages/<CODE> in place of any earlier one, and records the
 release in mods/languages/<CODE>/.release. SMS Launcher runs it through
 texture-progress.py, which reports the download's progress.
 
-With --build, the pack is a translation the launcher carries as a .po (the
-translation kit's text.pot filled in): it is built from the player's own
-North American disc with the kit's make_translation_pack.py (in
-translation-kit/ beside this script), so no game files are downloaded. Its
-.release records the .po's MD5, so a changed translation is built again.
+With --build, the pack is a translation the launcher carries: FOLDER holds
+text.po (the translation kit's text.pot filled in) and pictures/, redrawn
+pictures as <archive>/<file>.svtx (b'SVTX', format, width, height, texels).
+It is built from the player's own North American disc: the text with the
+kit's make_translation_pack.py (in translation-kit/ beside this script), and
+each picture as the disc's own .bti with its texels and size replaced. No
+game files are downloaded. .release records MD5 (the launcher's, of the
+folder), so a changed translation is built again.
 """
 import hashlib
 import json
@@ -48,7 +51,48 @@ def without_pillow():
     sys.modules['PIL'] = pil
 
 
-def build(code, name, po, md5, disc):
+def put_pictures(disc, folder, out):
+    """Each pictures/<archive>/<file>.svtx as that archive's .bti, the disc's own
+    header (wrap, filters) with this picture's format, size and texels."""
+    import struct
+    from make_language_packs import Disc, Rarc, yaz0_decode
+    root = os.path.join(folder, 'pictures')
+    if not os.path.isdir(root):
+        return 0
+    us, cache, done = Disc(disc), {}, 0
+    for base, _, names in os.walk(root):
+        for n in sorted(names):
+            if not n.endswith('.svtx'):
+                continue
+            rel = os.path.relpath(os.path.join(base, n), root).replace(os.sep, '/')
+            arc, _, member = rel.partition('.szs/')
+            arc, member = '/' + arc + '.szs', '/' + member[:-5] + '.bti'
+            with open(os.path.join(base, n), 'rb') as f:
+                data = f.read()
+            if data[:4] != b'SVTX':
+                sys.exit('error: %s is not a picture' % rel)
+            fmt, w, h = struct.unpack('>BHH', data[4:9])
+            if arc not in cache:
+                cache[arc] = Rarc(yaz0_decode(us.read(arc)))
+            old = cache[arc].get(member)
+            if old[0] != fmt or old[8]:
+                print('  %s%s: not the picture expected, kept' % (arc, member), flush=True)
+                continue
+            head = bytearray(old[:0x20])
+            struct.pack_into('>HH', head, 2, w, h)
+            head[0x10] = 0          # no mipmaps
+            head[0x17] = 0          # max LOD
+            head[0x18] = 1          # one image
+            struct.pack_into('>I', head, 0x1C, 0x20)
+            path = os.path.join(out, 'files', arc.strip('/'), member.strip('/'))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, 'wb') as f:
+                f.write(bytes(head) + data[9:])
+            done += 1
+    return done
+
+
+def build(code, name, folder, md5, disc):
     check_code(code)
     install = os.path.join('mods', 'languages', code)
     os.makedirs(os.path.dirname(install), exist_ok=True)
@@ -59,12 +103,15 @@ def build(code, name, po, md5, disc):
     import make_translation_pack
     tmp = tempfile.mkdtemp(prefix='.language-', dir=os.path.dirname(install))
     try:
-        sys.argv = ['make_translation_pack.py', disc, po, code, tmp]
+        sys.argv = ['make_translation_pack.py', disc, os.path.join(folder, 'text.po'), code, tmp]
         make_translation_pack.main()
         if not os.path.isdir(os.path.join(tmp, code, 'files')):
             sys.exit('error: the translation built no files')
+        n = put_pictures(disc, folder, os.path.join(tmp, code))
+        if n:
+            print('%d pictures in %s' % (n, name), flush=True)
         with open(os.path.join(tmp, code, '.release'), 'w', encoding='utf-8') as f:
-            json.dump({'name': name, 'file': os.path.basename(po), 'md5': md5}, f, indent=2, ensure_ascii=False)
+            json.dump({'name': name, 'file': os.path.basename(folder.rstrip('/\\')), 'md5': md5}, f, indent=2, ensure_ascii=False)
         if os.path.isdir(install):
             shutil.rmtree(install)
         os.replace(os.path.join(tmp, code), install)

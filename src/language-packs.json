@@ -1,5 +1,5 @@
 {
-  "_about": "The language packs the Language setting offers (chasem-dev/sms-hd-texture-extras releases). The launcher downloads them itself, so a new language needs only a new release and this file. \"community\": not from the official game; \"note\": what the Language setting says about it (else that some menus and pictures stay in English); \"build\": a translation the launcher carries (scripts/<build>, a .po for the translation kit), built from the player's own disc, with \"md5\" that file's.",
+  "_about": "The language packs the Language setting offers (chasem-dev/sms-hd-texture-extras releases). The launcher downloads them itself, so a new language needs only a new release and this file. \"community\": not from the official game; \"note\": what the Language setting says about it (else that some menus and pictures stay in English); \"build\": a translation the launcher carries (scripts/<build>: text.po for the translation kit and pictures/), built from the player's own disc, with \"md5\" that folder's (each file's path from it, a 0 byte and its contents, in path order; the catalog test checks it).",
   "name": "Super Mario Sunshine language packs v1.3.0",
   "page": "https://github.com/chasem-dev/sms-hd-texture-extras#language-packs",
   "languages": {
@@ -58,9 +58,9 @@
       "name": "Svenska",
       "english": "Swedish",
       "community": true,
-      "note": "Svenska is a community translation, built from your own disc the first time; pictures stay in English.",
-      "build": "translations/sv.po",
-      "md5": "68b1fe351b7370d60df70c2de1ad5aba"
+      "note": "Svenska is a community translation, built from your own disc the first time, menus and pictures included.",
+      "build": "translations/sv",
+      "md5": "7dbd120565cbfc347a084b07696ab443"
     }
   }
 }

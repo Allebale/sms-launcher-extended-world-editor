@@ -575,8 +575,13 @@ test('the catalog lists every language with a release to install', () => {
     assert.ok(pack.name && pack.english, code);
     assert.match(pack.md5, /^[0-9a-f]{32}$/);
     if (pack.build) {                                                         // carried by the launcher, built from the disc
-      const file = path.resolve(__dirname, '..', 'scripts', pack.build);
-      assert.equal(crypto.createHash('md5').update(fs.readFileSync(file)).digest('hex'), pack.md5, `${code}: md5 of ${pack.build}`);
+      const folder = path.resolve(__dirname, '..', 'scripts', pack.build);
+      const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name))
+        : [path.relative(folder, path.join(d, e.name)).split(path.sep).join('/')]);
+      const hash = crypto.createHash('md5');
+      for (const file of walk(folder).sort()) { hash.update(file + '\0'); hash.update(fs.readFileSync(path.join(folder, file))); }
+      assert.ok(fs.existsSync(path.join(folder, 'text.po')), `${code}: ${pack.build}/text.po`);
+      assert.equal(hash.digest('hex'), pack.md5, `${code}: md5 of ${pack.build}`);
       continue;
     }
     assert.match(pack.url, /^https:\/\/github\.com\/chasem-dev\/sms-hd-texture-extras\/releases\/download\//);

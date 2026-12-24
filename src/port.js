@@ -758,7 +758,7 @@ function commandFor(root, action, args = [], platform = process.platform, enviro
   const textureProgress = launcherScript('texture-progress.py');
   const installLanguage = launcherScript('install-language.py');
   const resumeDownloads = launcherScript('resume_downloads.py');
-  // a language pack: [code, name, url, md5, size] from the catalog, or [code, name, --build, po, md5, disc]
+  // a language pack: [code, name, url, md5, size] from the catalog, or [code, name, --build, folder, md5, disc]
   const pack = action === 'language' ? LANGUAGE_PACKS[args[0]] : null;
   if (action === 'language' && !pack) throw new Error(`There is no language pack "${args[0]}".`);
   // a translation the launcher carries is built from the disc (args[1]) instead

@@ -37,7 +37,7 @@
           "install-language.py",
           "resume_downloads.py",
           "translation-kit/*.py",
-          "translations/*.po"
+          "translations/**/*"
         ]
       }
     ],
