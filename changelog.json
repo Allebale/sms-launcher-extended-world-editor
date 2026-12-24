@@ -7,7 +7,7 @@
       "World editor: In this stage lists named things by their name, such as Lift down 1 (Invisible coin) for an invisible coin named Lift down 1.",
       "Levels: the launcher hands the levels' ratings to the game when you play, so mods can show them, such as Map Teleport's Custom levels page.",
       "Fixed a custom level's Shine that is in several episodes or sublevel versions being made a different Shine in each, by the World editor and when the level was built, so it could be taken again and the level's Shine total was too high.",
-      "Language: Svenska, a Swedish translation of Super Mario Sunshine, menus and pictures included, built from your own disc the first time you play it."
+      "Language: Svenska, a Swedish translation of Super Mario Sunshine and Super Mario Eclipse, menus and pictures included, built from your own disc the first time you play it."
     ],
     "game": [
       "Fixed custom levels with more than 10 stages crashing as their eleventh stage or later loaded.",

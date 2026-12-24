@@ -120,6 +120,144 @@ def put_pictures(disc, folder, out):
     return done
 
 
+def svtx_bti(old, data):
+    """The disc's .bti `old` with an .svtx picture's format, size and texels, or None.
+    b'SVTP' (format, width, height, x0, texels) is a picture of the old one's size
+    that replaces only its blocks of texels from x0 on (the rest stays the disc's)."""
+    import struct
+    if data[:4] == b'SVTP':
+        fmt, w, h, x0 = struct.unpack('>BHHH', data[4:11])
+        if old[0] != fmt or old[8] or struct.unpack('>HH', old[2:6]) != (w, h):
+            return None
+        tw, th = {0: (8, 8), 2: (8, 4), 5: (4, 4)}[fmt]
+        bw, size = -(-w // tw), 32
+        texels = bytearray(old[struct.unpack('>I', old[0x1C:0x20])[0]:][:len(data) - 11])
+        mine = data[11:]
+        for k in range(len(mine) // size):
+            if (k % bw) * tw >= x0:
+                texels[k * size:(k + 1) * size] = mine[k * size:(k + 1) * size]
+        data = b'SVTX' + data[4:9] + bytes(texels)
+    if data[:4] != b'SVTX':
+        return None
+    fmt, w, h = struct.unpack('>BHH', data[4:9])
+    if old[0] != fmt or old[8]:
+        return None
+    head = bytearray(old[:0x20])
+    struct.pack_into('>HH', head, 2, w, h)
+    head[0x10] = 0          # no mipmaps
+    head[0x17] = 0          # max LOD
+    head[0x18] = 1          # one image
+    struct.pack_into('>I', head, 0x1C, 0x20)
+    return bytes(head) + data[9:]
+
+
+def build_disc_text(code, folder, disc, out):
+    """A translation of a disc the kit doesn't know (Super Mario Eclipse): text.po's
+    places are the disc's own (data/scene/x.szs/map/message.bmg:3). The text goes in
+    as files inside their archives (the port replaces them as it loads); an archive
+    with pictures, or one the game unpacks into a fixed buffer, is written whole,
+    rebuilt with them in place."""
+    import make_translation_pack as T
+    from make_language_packs import Disc, Rarc, yaz0_decode, yaz0_store
+    from make_translation_kit import messages, tag_text
+    texts = {}
+    for mid, ms, refs in T.parse_po(os.path.join(folder, 'text.po')):
+        if ms:
+            for f, i in refs:
+                texts.setdefault(f, {})[i] = (mid, ms)
+    us = Disc(disc)
+    archives, loose, lines, stale = {}, {}, 0, 0
+    changed, whole = {}, set(BUFFER)
+
+    def archive(arc):
+        if arc not in archives:
+            archives[arc] = Rarc(yaz0_decode(us.read(arc)))
+        return archives[arc]
+
+    for f in sorted(texts):
+        arc, sep, member = f.partition('.szs/')
+        if sep:
+            arc, member = '/' + arc + '.szs', '/' + member
+            if '/' + f.split('.szs/')[0] + '.szs' not in us.files:
+                stale += len(texts[f])
+                continue
+            a = archive(arc)
+            if not a.has(member):
+                stale += len(texts[f])
+                continue
+            old = a.get(member)
+        elif '/' + f in us.files:
+            old = us.read('/' + f)
+        else:
+            stale += len(texts[f])
+            continue
+        english = {k: tag_text(t) for k, t in messages(old)}
+        new = {}
+        for i, (mid, ms) in texts[f].items():
+            if english.get(i) != mid:
+                stale += 1
+                continue
+            new[i] = T.encode_text(ms, None)
+        if not new:
+            continue
+        bmg = T.rebuild_bmg(old, new)
+        if sep:
+            a.put(member, bmg)
+            changed.setdefault(arc, {})[member] = bmg
+        else:
+            loose['/' + f] = bmg
+        lines += len(new)
+    pics = 0
+    root = os.path.join(folder, 'pictures')
+    for base, _, names in os.walk(root):
+        for n in sorted(names):
+            if not n.endswith('.svtx'):
+                continue
+            rel = os.path.relpath(os.path.join(base, n), root).replace(os.sep, '/')
+            arc, _, member = rel.partition('.szs/')
+            arc, member = '/' + arc + '.szs', '/' + member[:-5] + '.bti'
+            if arc not in us.files or not archive(arc).has(member):
+                continue
+            with open(os.path.join(base, n), 'rb') as f:
+                bti = svtx_bti(archive(arc).get(member), f.read())
+            if bti:
+                archive(arc).put(member, bti)
+                whole.add(arc)
+                pics += 1
+    for arc, a in sorted(archives.items()):
+        if arc not in whole:
+            for member, data in changed.get(arc, {}).items():
+                path = os.path.join(out, code, 'files', arc.strip('/'), member.strip('/'))
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, 'wb') as f:
+                    f.write(data)
+            continue
+        built = a.build()
+        if len(built) > BUFFER.get(arc, 1 << 30):
+            print('  %s would not fit the game\'s buffer: kept as it was' % arc, flush=True)
+            continue
+        path = os.path.join(out, code, 'files', arc.strip('/'))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'wb') as f:
+            f.write(yaz0_store(built))
+    for p, data in loose.items():
+        path = os.path.join(out, code, 'files', p.strip('/'))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'wb') as f:
+            f.write(data)
+    print('%d lines and %d pictures in %d files%s' % (lines, pics, len(archives) + len(loose),
+          '; %d places skipped whose English differs from the .po' % stale if stale else ''), flush=True)
+
+
+def disc_places(folder):
+    """Whether text.po's places are a disc's own paths (not the kit's names)."""
+    with open(os.path.join(folder, 'text.po'), encoding='utf-8') as f:
+        for line in f:
+            if line.startswith('#:'):
+                return '.szs/' in line or '.bmg:' in line
+    return False
+
+
 def build(code, name, folder, md5, disc):
     check_code(code)
     install = os.path.join('mods', 'languages', code)
@@ -131,11 +269,14 @@ def build(code, name, folder, md5, disc):
     import make_translation_pack
     tmp = tempfile.mkdtemp(prefix='.language-', dir=os.path.dirname(install))
     try:
-        sys.argv = ['make_translation_pack.py', disc, os.path.join(folder, 'text.po'), code, tmp]
-        make_translation_pack.main()
+        if disc_places(folder):
+            build_disc_text(code, folder, disc, tmp)
+        else:
+            sys.argv = ['make_translation_pack.py', disc, os.path.join(folder, 'text.po'), code, tmp]
+            make_translation_pack.main()
         if not os.path.isdir(os.path.join(tmp, code, 'files')):
             sys.exit('error: the translation built no files')
-        n = put_pictures(disc, folder, os.path.join(tmp, code))
+        n = 0 if disc_places(folder) else put_pictures(disc, folder, os.path.join(tmp, code))
         if n:
             print('%d pictures in %s' % (n, name), flush=True)
         with open(os.path.join(tmp, code, '.release'), 'w', encoding='utf-8') as f:
