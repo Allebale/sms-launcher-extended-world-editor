@@ -7,7 +7,8 @@
       "World editor: In this stage lists named things by their name, such as Lift down 1 (Invisible coin) for an invisible coin named Lift down 1.",
       "Levels: the launcher hands the levels' ratings to the game when you play, so mods can show them, such as Map Teleport's Custom levels page.",
       "Fixed a custom level's Shine that is in several episodes or sublevel versions being made a different Shine in each, by the World editor and when the level was built, so it could be taken again and the level's Shine total was too high.",
-      "Custom levels can carry their name, description and episode names in other languages, and the game shows the ones in its language."
+      "Custom levels can carry their name, description and episode names in other languages, and the game shows the ones in its language.",
+      "Surround: with Surround picked in the game's Options, the game's settings menu now chooses Original (as on the GameCube) or Enhanced (sounds placed round Mario, beside and above him), and the launcher keeps that choice."
     ],
     "game": [
       "Fixed custom levels with more than 10 stages crashing as their eleventh stage or later loaded.",
@@ -19,7 +20,9 @@
       "Mods have room for four times as many models of their own, so parts of big mods are no longer left out.",
       "Mods can now keep Mario's own belly slide going, so he no longer tips over when a mod's slide carries him onto flat ground.",
       "Mods can now show text with accented letters, such as å, é and ñ, and know which language the game is in.",
-      "Custom levels show their name, description and episode names in the game's language when the level has them."
+      "Custom levels show their name, description and episode names in the game's language when the level has them.",
+      "Surround now plays the game's back sounds behind you on speakers or a headset with Windows' spatial sound (Dolby Atmos, Windows Sonic, DTS); they were dropped before.",
+      "Surround (Enhanced): sounds are heard from where Mario is, placed beside and above him too, with the room's reverb all round; Surround (Original) keeps the GameCube's way."
     ]
   },
   "releases": [

@@ -192,6 +192,9 @@ function normalizeSettings(input = {}, platform = process.platform, hostArch = p
     volume,
     musicVolume: numberSetting(input.musicVolume, 100, 0, 100),
     sfxVolume: numberSetting(input.sfxVolume, 100, 0, 100),
+    // With Surround in the game's Options: enhanced (sounds placed round Mario, beside and above him) or original
+    // (the GameCube's front and back from the camera). Changed in the game's settings menu.
+    surround: choiceSetting(input.surround, ['enhanced', 'original'], 'enhanced'),
     textures: input.textures !== false,
     // When HD textures load: while each level loads (stage), the whole pack over the first loading
     // screens and kept (all, for graphics cards with plenty of memory), or each when first drawn (play).
@@ -646,6 +649,7 @@ function buildEnvironment(settings, disc, root, { customTextures = null, customC
     SMS_VOLUME: String(settings.volume ?? 100),
     SMS_MUSIC_VOLUME: String(settings.musicVolume ?? 100),
     SMS_SFX_VOLUME: String(settings.sfxVolume ?? 100),
+    SMS_SURROUND: settings.surround === 'original' ? 'original' : 'enhanced',
     SMS_GX_SCALE: String(settings.resolution),
     // The game splits the list at ';' (and at ':' outside a drive letter) on every system.
     SMS_TEXTURE_PACKS: texturePackFolders(settings, root, customTextures).join(';') || '0',
