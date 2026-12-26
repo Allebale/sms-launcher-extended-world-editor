@@ -202,6 +202,10 @@ function normalizeSettings(input = {}, platform = process.platform, hostArch = p
     surroundWalls: numberSetting(input.surroundWalls, 100, 0, 200),
     surroundDoppler: numberSetting(input.surroundDoppler, 100, 0, 200),
     surroundRoom: numberSetting(input.surroundRoom, 100, 0, 200),
+    // A compressor over the game's sound: maximum (the game's own), wide, medium, narrow or midnight.
+    dynamicRange: choiceSetting(input.dynamicRange, ['maximum', 'wide', 'medium', 'narrow', 'midnight'], 'maximum'),
+    // With Surround Enhanced or Atmos: the degrees a sound beside Mario is placed at (90 for headphones).
+    azimuth: numberSetting(input.azimuth, 90, 30, 90),
     textures: input.textures !== false,
     // When HD textures load: while each level loads (stage), the whole pack over the first loading
     // screens and kept (all, for graphics cards with plenty of memory), or each when first drawn (play).
@@ -661,6 +665,8 @@ function buildEnvironment(settings, disc, root, { customTextures = null, customC
     SMS_SURROUND_WALLS: String(settings.surroundWalls ?? 100),
     SMS_SURROUND_DOPPLER: String(settings.surroundDoppler ?? 100),
     SMS_SURROUND_ROOM: String(settings.surroundRoom ?? 100),
+    SMS_DYNAMIC_RANGE: settings.dynamicRange || 'maximum',
+    SMS_AZIMUTH: String(settings.azimuth ?? 90),
     SMS_GX_SCALE: String(settings.resolution),
     // The game splits the list at ';' (and at ':' outside a drive letter) on every system.
     SMS_TEXTURE_PACKS: texturePackFolders(settings, root, customTextures).join(';') || '0',
