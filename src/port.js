@@ -198,7 +198,7 @@ function normalizeSettings(input = {}, platform = process.platform, hostArch = p
     surround: choiceSetting(input.surround, ['enhanced', 'original', 'atmos'], 'enhanced'),
     // With Surround Enhanced or Atmos, in percent: how far the music spreads round you (Off keeps it in
     // front), and how strong the walls' muffling, the Doppler and the rooms' echo are. Changed in the game.
-    surroundMusic: numberSetting(input.surroundMusic, 50, 0, 200),
+    surroundMusic: numberSetting(input.surroundMusic, 0, 0, 200),
     surroundWalls: numberSetting(input.surroundWalls, 100, 0, 200),
     surroundDoppler: numberSetting(input.surroundDoppler, 100, 0, 200),
     surroundRoom: numberSetting(input.surroundRoom, 100, 0, 200),
@@ -661,7 +661,7 @@ function buildEnvironment(settings, disc, root, { customTextures = null, customC
     SMS_MUSIC_VOLUME: String(settings.musicVolume ?? 100),
     SMS_SFX_VOLUME: String(settings.sfxVolume ?? 100),
     SMS_SURROUND: settings.surround === 'original' || settings.surround === 'atmos' ? settings.surround : 'enhanced',
-    SMS_SURROUND_MUSIC: String(settings.surroundMusic ?? 50),
+    SMS_SURROUND_MUSIC: String(settings.surroundMusic ?? 0),
     SMS_SURROUND_WALLS: String(settings.surroundWalls ?? 100),
     SMS_SURROUND_DOPPLER: String(settings.surroundDoppler ?? 100),
     SMS_SURROUND_ROOM: String(settings.surroundRoom ?? 100),
