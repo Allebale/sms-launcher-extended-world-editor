@@ -8,7 +8,7 @@
       "Levels: the launcher hands the levels' ratings to the game when you play, so mods can show them, such as Map Teleport's Custom levels page.",
       "Fixed a custom level's Shine that is in several episodes or sublevel versions being made a different Shine in each, by the World editor and when the level was built, so it could be taken again and the level's Shine total was too high.",
       "Custom levels can carry their name, description and episode names in other languages, and the game shows the ones in its language.",
-      "Surround: with Surround picked in the game's Options, the game's settings menu now chooses Original (as on the GameCube), Enhanced (sounds placed round Mario, beside and above him) or Atmos, and the launcher keeps that choice."
+      "Surround: with Surround picked in the game's Options, the game's settings menu now chooses Original (as on the GameCube), Enhanced (sounds placed round Mario, beside and above him) or Atmos, and the launcher keeps that choice and the Surround Music, Walls, Doppler and Room Echo settings."
     ],
     "game": [
       "Fixed custom levels with more than 10 stages crashing as their eleventh stage or later loaded.",
@@ -24,7 +24,8 @@
       "Surround now plays the game's back sounds behind you on speakers or a headset with Windows' spatial sound (Dolby Atmos, Windows Sonic, DTS); they were dropped before.",
       "Surround (Enhanced): sounds are heard from where Mario is, placed beside and above him too, with the room's reverb all round; Surround (Original) keeps the GameCube's way.",
       "Surround (Atmos): with Windows' spatial sound (Dolby Atmos, Windows Sonic, DTS), each sound is its own object, moving round you as it moves round Mario; without it Atmos plays as Enhanced.",
-      "Surround (Enhanced and Atmos): sounds behind walls are muffled, the sea, waves and wind are all round you, Mario's steps come from below him, fast things change pitch as they pass, and caves and rooms echo more than the open air."
+      "Surround (Enhanced and Atmos): sounds behind walls are muffled, the sea, waves and wind are all round you, Mario's steps come from below him, fast things change pitch as they pass, and caves and rooms echo more than the open air.",
+      "Surround (Enhanced and Atmos): the music spreads around you too, and new game settings, Surround Music, Surround Walls, Surround Doppler and Surround Room Echo, set how far the music spreads and how strong each effect is."
     ]
   },
   "releases": [

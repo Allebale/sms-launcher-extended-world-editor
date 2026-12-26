@@ -196,6 +196,12 @@ function normalizeSettings(input = {}, platform = process.platform, hostArch = p
     // sound its own Windows spatial sound object) or original
     // (the GameCube's front and back from the camera). Changed in the game's settings menu.
     surround: choiceSetting(input.surround, ['enhanced', 'original', 'atmos'], 'enhanced'),
+    // With Surround Enhanced or Atmos, in percent: how far the music spreads round you (Off keeps it in
+    // front), and how strong the walls' muffling, the Doppler and the rooms' echo are. Changed in the game.
+    surroundMusic: numberSetting(input.surroundMusic, 50, 0, 200),
+    surroundWalls: numberSetting(input.surroundWalls, 100, 0, 200),
+    surroundDoppler: numberSetting(input.surroundDoppler, 100, 0, 200),
+    surroundRoom: numberSetting(input.surroundRoom, 100, 0, 200),
     textures: input.textures !== false,
     // When HD textures load: while each level loads (stage), the whole pack over the first loading
     // screens and kept (all, for graphics cards with plenty of memory), or each when first drawn (play).
@@ -651,6 +657,10 @@ function buildEnvironment(settings, disc, root, { customTextures = null, customC
     SMS_MUSIC_VOLUME: String(settings.musicVolume ?? 100),
     SMS_SFX_VOLUME: String(settings.sfxVolume ?? 100),
     SMS_SURROUND: settings.surround === 'original' || settings.surround === 'atmos' ? settings.surround : 'enhanced',
+    SMS_SURROUND_MUSIC: String(settings.surroundMusic ?? 50),
+    SMS_SURROUND_WALLS: String(settings.surroundWalls ?? 100),
+    SMS_SURROUND_DOPPLER: String(settings.surroundDoppler ?? 100),
+    SMS_SURROUND_ROOM: String(settings.surroundRoom ?? 100),
     SMS_GX_SCALE: String(settings.resolution),
     // The game splits the list at ';' (and at ':' outside a drive letter) on every system.
     SMS_TEXTURE_PACKS: texturePackFolders(settings, root, customTextures).join(';') || '0',
