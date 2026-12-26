@@ -195,10 +195,10 @@ function normalizeSettings(input = {}, platform = process.platform, hostArch = p
     // With Surround in the game's Options: enhanced (sounds placed round Mario, beside and above him), atmos (each
     // sound its own Windows spatial sound object) or original
     // (the GameCube's front and back from the camera). Changed in the game's settings menu.
-    surround: choiceSetting(input.surround, ['enhanced', 'original', 'atmos'], 'enhanced'),
+    surround: choiceSetting(input.surround, ['enhanced', 'original', 'atmos'], 'atmos'),
     // With Surround Enhanced or Atmos, in percent: how far the music spreads round you (Off keeps it in
     // front), and how strong the walls' muffling, the Doppler and the rooms' echo are. Changed in the game.
-    surroundMusic: numberSetting(input.surroundMusic, 0, 0, 200),
+    surroundMusic: numberSetting(input.surroundMusic, 75, 0, 200),
     surroundWalls: numberSetting(input.surroundWalls, 100, 0, 200),
     surroundDoppler: numberSetting(input.surroundDoppler, 100, 0, 200),
     surroundRoom: numberSetting(input.surroundRoom, 100, 0, 200),
@@ -660,8 +660,8 @@ function buildEnvironment(settings, disc, root, { customTextures = null, customC
     SMS_VOLUME: String(settings.volume ?? 100),
     SMS_MUSIC_VOLUME: String(settings.musicVolume ?? 100),
     SMS_SFX_VOLUME: String(settings.sfxVolume ?? 100),
-    SMS_SURROUND: settings.surround === 'original' || settings.surround === 'atmos' ? settings.surround : 'enhanced',
-    SMS_SURROUND_MUSIC: String(settings.surroundMusic ?? 0),
+    SMS_SURROUND: settings.surround === 'original' || settings.surround === 'enhanced' ? settings.surround : 'atmos',
+    SMS_SURROUND_MUSIC: String(settings.surroundMusic ?? 75),
     SMS_SURROUND_WALLS: String(settings.surroundWalls ?? 100),
     SMS_SURROUND_DOPPLER: String(settings.surroundDoppler ?? 100),
     SMS_SURROUND_ROOM: String(settings.surroundRoom ?? 100),
