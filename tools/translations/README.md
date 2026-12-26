@@ -16,3 +16,9 @@ scripts/install-language.py. These are the tools it was made with.
   of its lines; build.py makes sv-eclipse/text.po from the translations in eclipse/sv.
 
 After changing a translation, set its md5 in src/language-packs.json (the catalog test names it).
+
+## Dansk and Norsk (bokmål)
+
+scripts/translations/da, da-eclipse, nb and nb-eclipse are made the same way: the text from
+nordic/ (its README), the pictures by `PACK_LANG=da` (or nb) with make.py and make_eclipse.py,
+each language's words in make.py's WORDS.
