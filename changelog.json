@@ -23,7 +23,8 @@
       "Custom levels show their name, description and episode names in the game's language when the level has them.",
       "Surround now plays the game's back sounds behind you on speakers or a headset with Windows' spatial sound (Dolby Atmos, Windows Sonic, DTS); they were dropped before.",
       "Surround (Enhanced): sounds are heard from where Mario is, placed beside and above him too, with the room's reverb all round; Surround (Original) keeps the GameCube's way.",
-      "Surround (Atmos): with Windows' spatial sound (Dolby Atmos, Windows Sonic, DTS), each sound is its own object, moving round you as it moves round Mario; without it Atmos plays as Enhanced."
+      "Surround (Atmos): with Windows' spatial sound (Dolby Atmos, Windows Sonic, DTS), each sound is its own object, moving round you as it moves round Mario; without it Atmos plays as Enhanced.",
+      "Surround (Enhanced and Atmos): sounds behind walls are muffled, the sea, waves and wind are all round you, Mario's steps come from below him, fast things change pitch as they pass, and caves and rooms echo more than the open air."
     ]
   },
   "releases": [
