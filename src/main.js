@@ -1070,7 +1070,7 @@ async function downloadAchievementIcons() {
 async function updateLanguagePack(root, settings) {
   if (!port.languagePackWanted(root, settings)) return;
   const code = port.gameLanguage(settings), pack = port.languagePack(code);
-  if (port.customLanguage(code.replace(/-eclipse$/, ''))) {
+  if (port.customLanguage(code.replace(/-eclipse$/, '')) && !port.customLanguageSource(code)) {
     // a translation the player installed: copied into the game as it is
     try { customLanguages.copyToGame(translationsStore(), root, code); log(`Copied the ${code} translation you installed into the game.`); }
     catch (error) { log(`The ${code} translation was not copied into the game (${error.message}); the game plays in English.`); }
