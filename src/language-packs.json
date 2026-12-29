@@ -3,8 +3,8 @@
   "name": "Super Mario Sunshine language packs v1.3.0",
   "page": "https://github.com/chasem-dev/sms-hd-texture-extras#language-packs",
   "builder": {
-    "url": "https://github.com/Allebale/sms-languages/releases/download/v1.1.0/sms-language-builder-1.1.0.zip",
-    "md5": "c9a3a02a2b40b533c08027c63e533f25"
+    "url": "https://github.com/Allebale/sms-languages/releases/download/v1.2.0/sms-language-builder-1.2.0.zip",
+    "md5": "ab793afd0ae2c02cbe0c7765bf7acb31"
   },
   "languages": {
     "fr": {
@@ -128,6 +128,90 @@
         "build": "nb-eclipse",
         "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.1.0/sms-language-build-nb-eclipse-1.1.0.zip",
         "md5": "4b3dd63126dd6e4763fb1312536c9bc9"
+      }
+    },
+    "fi": {
+      "name": "Suomi",
+      "english": "Finnish",
+      "community": true,
+      "note": "Suomi is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time. The menus' pictures stay in English.",
+      "build": "fi",
+      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.2.0/sms-language-build-fi-1.2.0.zip",
+      "md5": "8a8c679a953d8e6000f35b8cd9fb0031",
+      "eclipse": {
+        "build": "fi-eclipse",
+        "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.2.0/sms-language-build-fi-eclipse-1.2.0.zip",
+        "md5": "c1d859dd5dddd262d63202642df53620"
+      }
+    },
+    "uk": {
+      "name": "Українська",
+      "english": "Ukrainian",
+      "community": true,
+      "note": "Українська is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time. The menus' pictures stay in English.",
+      "build": "uk",
+      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.2.0/sms-language-build-uk-1.2.0.zip",
+      "md5": "b41df8fae8495123953cb2b89d075197",
+      "eclipse": {
+        "build": "uk-eclipse",
+        "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.2.0/sms-language-build-uk-eclipse-1.2.0.zip",
+        "md5": "933ded3a09abb35db2bc12ee0c851aee"
+      }
+    },
+    "ru": {
+      "name": "Русский",
+      "english": "Russian",
+      "community": true,
+      "note": "Русский is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time. The menus' pictures stay in English.",
+      "build": "ru",
+      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.2.0/sms-language-build-ru-1.2.0.zip",
+      "md5": "7a740738780220c5d8ce4aafbf7c34c4",
+      "eclipse": {
+        "build": "ru-eclipse",
+        "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.2.0/sms-language-build-ru-eclipse-1.2.0.zip",
+        "md5": "bbb6adb2f26214d574bf5f78e78b9190"
+      }
+    },
+    "ko": {
+      "name": "한국어",
+      "english": "Korean",
+      "community": true,
+      "note": "한국어 is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time. The menus' pictures stay in English.",
+      "build": "ko",
+      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.2.0/sms-language-build-ko-1.2.0.zip",
+      "md5": "24d624434d70774b9abcced7fca2143d",
+      "eclipse": {
+        "build": "ko-eclipse",
+        "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.2.0/sms-language-build-ko-eclipse-1.2.0.zip",
+        "md5": "764228b2962520e9a0cecd8a4898b049"
+      }
+    },
+    "hi": {
+      "name": "हिन्दी",
+      "english": "Hindi",
+      "community": true,
+      "note": "हिन्दी is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time. The menus' pictures stay in English.",
+      "build": "hi",
+      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.2.0/sms-language-build-hi-1.2.0.zip",
+      "md5": "fd0a63c119a80eff446e166603a3027b",
+      "eclipse": {
+        "build": "hi-eclipse",
+        "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.2.0/sms-language-build-hi-eclipse-1.2.0.zip",
+        "md5": "4b6f6f17ea82bb7ce2c9983ce2f246a5"
+      }
+    },
+    "ar": {
+      "name": "العربية",
+      "english": "Arabic",
+      "community": true,
+      "note": "العربية is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time. The menus' pictures stay in English.",
+      "build": "ar",
+      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.2.0/sms-language-build-ar-1.2.0.zip",
+      "md5": "7248820248851e82b0d061b84b8fc388",
+      "eclipse": {
+        "build": "ar-eclipse",
+        "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.2.0/sms-language-build-ar-eclipse-1.2.0.zip",
+        "md5": "9a4835ac5369dc1b9bd7898fc822893b"
       }
     }
   }

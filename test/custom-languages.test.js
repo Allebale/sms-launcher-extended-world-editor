@@ -74,14 +74,14 @@ test('a file with no translation in it is refused', async () => {
 });
 
 test('an installed translation is offered in the Language setting and played from its own folder', () => {
-  port.setCustomLanguages({ fi: { name: 'Suomi', sunshine: true, eclipse: false }, sv: { name: 'Mine', sunshine: true } });
+  port.setCustomLanguages({ cs: { name: 'Suomi', sunshine: true, eclipse: false }, sv: { name: 'Mine', sunshine: true } });
   try {
-    assert.ok(port.languageCodes().includes('fi'));
+    assert.ok(port.languageCodes().includes('cs'));
     assert.equal(port.languageCodes().filter(c => c === 'sv').length, 1);   // the launcher's own Svenska stays its own
-    assert.equal(port.normalizeSettings({ language: 'fi' }).language, 'fi');
-    assert.equal(port.gameLanguage({ language: 'fi', eclipse: false }), 'fi');
-    assert.equal(port.gameLanguage({ language: 'fi', eclipse: true }), 'en');   // no Eclipse translation installed
-    const choice = port.languageChoices(null).find(c => c.code === 'fi');
+    assert.equal(port.normalizeSettings({ language: 'cs' }).language, 'cs');
+    assert.equal(port.gameLanguage({ language: 'cs', eclipse: false }), 'cs');
+    assert.equal(port.gameLanguage({ language: 'cs', eclipse: true }), 'en');   // no Eclipse translation installed
+    const choice = port.languageChoices(null).find(c => c.code === 'cs');
     assert.equal(choice.name, 'Suomi');
     assert.equal(choice.custom, true);
   } finally { port.setCustomLanguages({}); }

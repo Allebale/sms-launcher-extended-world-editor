@@ -12,7 +12,8 @@
       "Install a translation: add a translation of Super Mario Sunshine or Super Mario Eclipse made by someone else from a zip, rar or 7z file, then choose it under Language. Find it under Settings, Launcher.",
       "HD textures for: use the HD textures only for the HUD, menus and text, with the rest of the game in its original textures. Find it under HD textures in Settings, and in the game's own settings menu.",
       "Screen format: Super ultrawide 32:9.",
-      "Online: text chat and voice chat can be set on the Online page. Voice chat is off until you turn it on."
+      "Online: text chat and voice chat can be set on the Online page. Voice chat is off until you turn it on.",
+      "Language: Suomi, Українська, Русский, 한국어, हिन्दी and العربية, translations of all the text in Super Mario Sunshine and Super Mario Eclipse (the menus' pictures stay in English), built from your own disc the first time you play them."
     ],
     "game": [
       "Mods can now show text with accented letters, such as å, é and ñ, and know which language the game is in.",
