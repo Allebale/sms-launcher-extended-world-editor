@@ -200,6 +200,20 @@
         "md5": "a703e41c061baa838711ab991f41c97e"
       }
     },
+    "zh": {
+      "name": "简体中文",
+      "english": "Simplified Chinese",
+      "community": true,
+      "note": "简体中文 is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time, menus and pictures included.",
+      "build": "zh",
+      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.5.2/sms-language-build-zh-1.5.2.zip",
+      "md5": "4d4d9303c92777804681453fce158657",
+      "eclipse": {
+        "build": "zh-eclipse",
+        "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.5.2/sms-language-build-zh-eclipse-1.5.2.zip",
+        "md5": "21b94e8bc309a19ed587a2ee309b5736"
+      }
+    },
     "hi": {
       "name": "हिन्दी",
       "english": "Hindi",
