@@ -3,8 +3,8 @@
   "name": "Super Mario Sunshine language packs v1.3.0",
   "page": "https://github.com/chasem-dev/sms-hd-texture-extras#language-packs",
   "builder": {
-    "url": "https://github.com/Allebale/sms-languages/releases/download/v1.2.0/sms-language-builder-1.2.0.zip",
-    "md5": "ab793afd0ae2c02cbe0c7765bf7acb31"
+    "url": "https://github.com/Allebale/sms-languages/releases/download/v1.5.1/sms-language-builder-1.5.1.zip",
+    "md5": "e53255c0957e61097d17c49187b3200c"
   },
   "languages": {
     "fr": {
@@ -192,8 +192,8 @@
       "community": true,
       "note": "日本語 is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time, menus and pictures included.",
       "build": "ja",
-      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.5.0/sms-language-build-ja-1.5.0.zip",
-      "md5": "77aeb220ca9695be6a3fa25a35fb6ff9",
+      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.5.1/sms-language-build-ja-1.5.1.zip",
+      "md5": "7acdc40e348e45a7be37dad76cd8eba5",
       "eclipse": {
         "build": "ja-eclipse",
         "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.5.0/sms-language-build-ja-eclipse-1.5.0.zip",
