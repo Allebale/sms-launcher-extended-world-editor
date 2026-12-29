@@ -186,6 +186,20 @@
         "md5": "3856db0bc5d5d5d2567f6a2ef2ae0f3a"
       }
     },
+    "ja": {
+      "name": "日本語",
+      "english": "Japanese",
+      "community": true,
+      "note": "日本語 is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time, menus and pictures included.",
+      "build": "ja",
+      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.5.0/sms-language-build-ja-1.5.0.zip",
+      "md5": "77aeb220ca9695be6a3fa25a35fb6ff9",
+      "eclipse": {
+        "build": "ja-eclipse",
+        "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.5.0/sms-language-build-ja-eclipse-1.5.0.zip",
+        "md5": "39d4dea2d64f95412ae9099c75dfb016"
+      }
+    },
     "hi": {
       "name": "हिन्दी",
       "english": "Hindi",
