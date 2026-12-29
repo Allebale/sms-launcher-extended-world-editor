@@ -75,13 +75,13 @@ function writeLevelFolder(library, project, slot, dir, onProgress = null) {
     const theirs = numbered.slice(main.length).filter((_, j) => usedBy[j].includes(i)).flatMap(sub => sub.added);
     const own = [...stage.added, ...theirs].filter(a => a.type === 'Shine' && Number.isInteger(a.shine)).map(a => a.shine);
     const shine = own.includes(episodes[i].shine) ? episodes[i].shine : own.length ? own[0] : -1;
-    return `episode${i} = ${line(episodes[i].name)}\n` + translated(`episode${i}`, episodes[i].names) + `episode${i}_shine = ${shine}\n`;
+    return `episode${i} = ${line(episodes[i].name)}\n` + translated(`episode${i}`, { ...episodes[i].names, ...episodes[i].packNames }) + `episode${i}_shine = ${shine}\n`;
   }).join('') : '';
   // its picture, for Map Teleport's Custom levels page (the editor's, 480 by 270)
   if (project.picture) fs.writeFileSync(path.join(dir, 'picture.png'), Buffer.from(project.picture.slice(project.picture.indexOf(',') + 1), 'base64'));
   // the mods it needs: modN = id|oldest version|name (Map Teleport checks them before letting a player in)
   const modLines = (project.requires || []).map((mod, i) => `mod${i} = ${mod.id}|${mod.version || ''}|${mod.name}\n`).join('');
-  fs.writeFileSync(path.join(dir, 'level.ini'), `id = ${id}\nname = ${line(project.name)}\n` + translated('name', project.names) + `author = ${line(project.author)}\ndescription = ${line(project.description)}\n` + translated('description', project.descriptions)
+  fs.writeFileSync(path.join(dir, 'level.ini'), `id = ${id}\nname = ${line(project.name)}\n` + translated('name', { ...project.names, ...project.packNames }) + `author = ${line(project.author)}\ndescription = ${line(project.description)}\n` + translated('description', project.descriptions)
     + `shines = ${shineCount}\nblue_coins = ${blueIds.size}\n` + episodeLines + modLines
     // its stages' own objects made to work (the World editor's choice): the game loads what they need
     + ([project, ...(project.sublevels || [])].some(stage => stage.stageObjects) ? 'stage_objects = 1\n' : '')
