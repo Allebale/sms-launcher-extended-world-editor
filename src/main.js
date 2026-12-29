@@ -32,6 +32,7 @@ const nat = require('./nat');
 const rooms = require('./rooms');
 const nativeMods = require('./native-mods');
 const customLanguages = require('./custom-languages');
+const languageLetters = require('./language-letters');
 const sharedLevels = require('./shared-levels');
 const ratings = require('./ratings');
 const levelPatch = require('./level-patch');
@@ -1068,6 +1069,14 @@ async function downloadAchievementIcons() {
 // failed download does not stop the game: it plays in English, and setup tries
 // again next time.
 async function updateLanguagePack(root, settings) {
+  await installLanguagePack(root, settings);
+  // its letters, for custom levels' names in it
+  const code = port.gameLanguage(settings);
+  try { if (code !== 'en') languageLetters.writeLanguageLetters(port.languagePackDirectory(root, code), code); }
+  catch (error) { log(`The ${code} letters for custom levels' names were not written (${error.message}); the names stay in English.`); }
+}
+
+async function installLanguagePack(root, settings) {
   if (!port.languagePackWanted(root, settings)) return;
   const code = port.gameLanguage(settings), pack = port.languagePack(code);
   if (port.customLanguage(code.replace(/-eclipse$/, '')) && !port.customLanguageSource(code)) {
