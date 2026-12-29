@@ -2647,3 +2647,55 @@ window.sms.windowState().then(renderWindowState).catch(showError);
 setInterval(() => { if (current?.active) renderActivity(current.active); }, 1000);
 sync().then(() => { for (const line of current.logs) appendLog(line); joinFromDiscord().catch(showError); if (!showPathProblem()) return showWhatsNew(); })
   .then(() => { appleSiliconSwitchReady = true; return switchAppleSilicon(); }).catch(showError);
+
+// Settings → Launcher → Translations: install a translation from a zip, rar or 7z file, and remove them.
+let pickedTranslation = null;
+function renderTranslations(list) {
+  $('translation-list').replaceChildren(...(list || []).map(t => {
+    const row = document.createElement('div'); row.className = 'translation-row';
+    const label = document.createElement('span'); label.textContent = t.name; label.lang = t.code;
+    const small = document.createElement('small'); small.textContent = `${t.code} · Super Mario ${t.game === 'eclipse' ? 'Eclipse' : 'Sunshine'}`;
+    label.append(small);
+    const remove = document.createElement('button'); remove.className = 'subtle'; remove.type = 'button'; remove.textContent = 'Remove';
+    remove.addEventListener('click', async () => {
+      if (!confirm(window.uiLanguage ? window.uiLanguage.t('Remove this translation?') : 'Remove this translation?')) return;
+      try { renderTranslations(await window.sms.removeTranslation(t.code, t.game)); await sync(); } catch (error) { showError(error); }
+    });
+    row.append(label, remove);
+    return row;
+  }));
+}
+function translationResult(text) { $('translation-result').textContent = text; $('translation-result').hidden = !text; }
+function closeTranslationForm() {
+  if (pickedTranslation) window.sms.discardTranslation(pickedTranslation).catch(() => {});
+  pickedTranslation = null;
+  $('translation-form').hidden = true;
+}
+$('translation-pick').addEventListener('click', async () => {
+  closeTranslationForm();
+  try {
+    translationResult('Unpacking…');
+    const found = await window.sms.pickTranslation();
+    translationResult('');
+    if (!found) return;
+    pickedTranslation = found;
+    $('translation-name').value = found.name || '';
+    $('translation-code').value = found.code || '';
+    $('translation-game').value = found.game || 'sunshine';
+    $('translation-form').hidden = false;
+    $(found.code ? 'translation-name' : 'translation-code').focus();
+  } catch (error) { translationResult(''); showError(error); }
+});
+$('translation-cancel').addEventListener('click', closeTranslationForm);
+$('translation-install').addEventListener('click', async () => {
+  if (!pickedTranslation) return;
+  try {
+    const choice = { name: $('translation-name').value, code: $('translation-code').value, game: $('translation-game').value };
+    renderTranslations(await window.sms.installTranslation(pickedTranslation, choice));
+    pickedTranslation = null;
+    $('translation-form').hidden = true;
+    translationResult(`Installed ${choice.name.trim()}. Choose it under Settings → Gameplay → Language.`);
+    await sync();
+  } catch (error) { showError(error); }
+});
+window.sms.translations?.().then(renderTranslations).catch(() => {});

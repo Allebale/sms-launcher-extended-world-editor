@@ -8,7 +8,8 @@
       "Language: Super Mario Eclipse can now be played in Français, Deutsch, Español, Italiano, Polski and Português (Brasil), built from your own Eclipse disc the first time you play it, with the lines it shares with Sunshine taken from that language's Sunshine pack.",
       "Language: these translations and what builds them are downloaded the first time you pick them, so the launcher itself stays small.",
       "Launcher language: the launcher itself can be in Dansk, Deutsch, Español, Français, Italiano, Norsk (bokmål), Polski, Português (Brasil) or Svenska, under Settings → Launcher. Some messages from setup and the game stay in English.",
-      "Language: the launcher and the game switch to your computer's language once, if they have it; you can change both back under Settings."
+      "Language: the launcher and the game switch to your computer's language once, if they have it; you can change both back under Settings.",
+      "Install a translation: add a translation of Super Mario Sunshine or Super Mario Eclipse made by someone else from a zip, rar or 7z file, then choose it under Language. Find it under Settings, Launcher."
     ],
     "game": [
       "Mods can now show text with accented letters, such as å, é and ñ, and know which language the game is in.",
