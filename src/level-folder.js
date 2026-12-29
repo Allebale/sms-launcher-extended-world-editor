@@ -2,6 +2,7 @@
 // A World editor level written as a custom level's folder (level.ini and its stages' archives), on the launcher's
 // main thread or in level-build-worker.js.
 const fs = require('node:fs');
+const { LETTERS } = require('./language-letters');
 const path = require('node:path');
 const world = require('./world');
 
@@ -61,9 +62,10 @@ function writeLevelFolder(library, project, slot, dir, onProgress = null) {
   const id = project.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-level';
   const line = text => String(text || '').replace(/[\r\n]+/g, ' ').trim();
   // the texts in other languages a level file may carry ({ sv: '...', 'pt-br': '...' }): name.sv = ..., the game
-  // shows the one in its language
+  // shows the one in its language. In a language with letters only its pack's fonts have (language-letters.js) the key is
+  // name_ru: a game too old to show them would show question marks for name.ru
   const translated = (key, texts) => Object.entries(texts && typeof texts === 'object' ? texts : {})
-    .filter(([code, text]) => /^[a-z]{2}(-[a-z]{2})?$/i.test(code) && line(text)).map(([code, text]) => `${key}.${code.toLowerCase()} = ${line(text)}\n`).join('');
+    .filter(([code, text]) => /^[a-z]{2}(-[a-z]{2})?$/i.test(code) && line(text)).map(([code, text]) => `${key}${LETTERS[code.toLowerCase()] ? '_' : '.'}${code.toLowerCase()} = ${line(text)}\n`).join('');
   // its Shines and blue coins, for the pause menu's count of them (what it has of its own, of how many)
   // each Shine once: the same Shine (its number) in several stages, such as a sublevel's versions, is one
   const shineCount = new Set(numbered.flatMap(stage => stage.added.filter(a => a.type === 'Shine' && Number.isInteger(a.shine)).map(a => a.shine))).size;
