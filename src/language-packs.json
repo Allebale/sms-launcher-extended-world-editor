@@ -297,6 +297,20 @@
         "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.6.0/sms-language-build-is-eclipse-1.6.0.zip",
         "md5": "a4f87dfb7a7d99cf7340811a31189a2f"
       }
+    },
+    "el": {
+      "name": "Ελληνικά",
+      "english": "Greek",
+      "community": true,
+      "note": "Ελληνικά is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time, menus and pictures included.",
+      "build": "el",
+      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.6.0/sms-language-build-el-1.6.0.zip",
+      "md5": "34b0054e18b57cd39ea7aa5541f9ff80",
+      "eclipse": {
+        "build": "el-eclipse",
+        "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.6.0/sms-language-build-el-eclipse-1.6.0.zip",
+        "md5": "b98b30671ff77b97757f7cc306eeef0f"
+      }
     }
   }
 }
