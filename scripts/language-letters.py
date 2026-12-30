@@ -31,7 +31,7 @@ for code, entry in packs.items():
                 d = json.loads(z.read(name).decode('utf-8'))
                 codes = d['codes']
                 if 'on' in d:       # (Turkish: a few letters of its own, the disc's accented ones kept)
-                    codes = {**{bytes([c]).decode('cp1252'): c for c in range(0xC0, 0x100) if c not in codes.values()}, **codes}
+                    codes = {**{bytes([c]).decode('cp1252'): c for c in (0x8A, 0x8E, 0x9A, 0x9E, *range(0xC0, 0x100)) if c not in codes.values()}, **codes}
                 out[key] = {'md5': pack['md5'], 'letters': {k: v for k, v in codes.items() if v >= 0x80}}
                 print(key, len(out[key]['letters']))
 with open(os.path.join(ROOT, 'language-letters.json'), 'w', encoding='utf-8') as f:

@@ -347,11 +347,11 @@
       "note": "ไทย is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time, menus and pictures included.",
       "build": "th",
       "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.6.0/sms-language-build-th-1.6.0.zip",
-      "md5": "225b9e0e689294aa6df4c8c4c810b55d",
+      "md5": "e309baf48833867ed52ad52895a5388a",
       "eclipse": {
         "build": "th-eclipse",
         "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.6.0/sms-language-build-th-eclipse-1.6.0.zip",
-        "md5": "2e2e7e4c1480922fe070d0025e31ca5f"
+        "md5": "51241598df18bc7d6f6d72264483774f"
       }
     }
   }
