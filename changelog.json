@@ -1,14 +1,7 @@
 {
   "_instructions": "Players see this file in the launcher. Add each player-visible change here in the same commit: launcher changes to beta.launcher, game changes Beta now builds to beta.game. Releases move beta into a new entry (npm run update:game does it). One plain sentence for players per line, no commit hashes or PR numbers. See AGENTS.md.",
   "beta": {
-    "launcher": [
-      "World editor: the library keeps the models and textures of every level file you install, import or save, and Add a model from the library or Add a texture from the library puts them in any level, a model whole or one of its pieces, each shown with a picture.",
-      "World editor: Bake shadows, by the Sun setting under Level, casts soft shadows along the sun from everything on your models onto the floors under it, as a model of their own, with the sun's direction and height, the shadows' strength and a soft or hard edge (baking again replaces them, Undo takes them off).",
-      "World editor: hold the left mouse button on empty space for half a second, then drag a box to select everything in it (Shift adds to what's selected).",
-      "World editor: Layer, under a placed model, puts it on layer 1 to 4, and everything on a layer is joined into one model with its own 65,536 corners when the level is built, so any number of models share one of the model files (models with a file of their own keep theirs).",
-      "World editor: a plain level on Bianco Hills has 5 own model files instead of 4, as the stage's river it leaves out frees its file name.",
-      "World editor: placing something picked on the Build tab, such as a model from the library, keeps the Build tab open afterwards."
-    ],
+    "launcher": [],
     "game": []
   },
   "releases": [
@@ -16,6 +9,14 @@
       "version": "1.5.0",
       "date": "2026-12-30",
       "launcher": [
+        "World editor: the library keeps the models and textures of every level file you install, import or save, and Add a model from the library or Add a texture from the library puts them in any level, a model whole or one of its pieces, each shown with a picture.",
+        "World editor: Bake shadows, by the Sun setting under Level, casts soft shadows along the sun from everything on your models onto the floors under it, as a model of their own, with the sun's direction and height, the shadows' strength and a soft or hard edge (baking again replaces them, Undo takes them off).",
+        "World editor: hold the left mouse button on empty space for half a second, then drag a box to select everything in it (Shift adds to what's selected).",
+        "World editor: Layer, under a placed model, puts it on layer 1 to 4, and everything on a layer is joined into one model with its own 65,536 corners when the level is built, so any number of models share one of the model files (models with a file of their own keep theirs).",
+        "World editor: a plain level on Bianco Hills has 5 own model files instead of 4, as the stage's river it leaves out frees its file name.",
+        "World editor: placing something picked on the Build tab, such as a model from the library, keeps the Build tab open afterwards.",
+        "Levels page (Settings, Levels): one Install a level button installs a level zip, a World editor level file (.smsworld) or a level patch (.xdelta), and a level patch turns a Super Mario Sunshine level hack shared as an xdelta patch into custom levels, built from your own disc and with the hack's own music and jumps where it has some (its music and Yoshi eggs need Map Teleport 1.4.0 or newer).",
+        "Mods can bring level hacks too: a level hack's xdelta patch, in the mod or downloaded into the mod's levels folder from where its makers share it (GameBanana, ModDB, Google Drive), is made into custom levels from your own disc when you press Play, credited to its makers and shown with its picture, and removed with the mod.",
         "Language: Svenska, a Swedish translation of Super Mario Sunshine and Super Mario Eclipse, menus and pictures included, built from your own disc the first time you play it. With Eclipse on, only the languages Eclipse plays can be chosen.",
         "Custom levels can carry their name, description and episode names in other languages, and the game shows the ones in its language.",
         "Language: Dansk and Norsk (bokmål), Danish and Norwegian translations of Super Mario Sunshine and Super Mario Eclipse, menus and pictures included, built from your own disc the first time you play them.",
