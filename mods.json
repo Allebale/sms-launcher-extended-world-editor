@@ -73,5 +73,14 @@
     "repository": "Allebale/yoshi-unlocked",
     "api": "1.8",
     "minLauncher": "1.4.0"
+  },
+  {
+    "id": "brutal-mario",
+    "name": "Brutal Mario",
+    "author": "Allebale",
+    "description": "Over-the-top gore, for grown-ups: enemies bleed when hit and burst into gibs, and the blood stains the ground, the walls and Mario. With FLUDD Weapons, the guns can fire bullets and rockets in place of water. How much blood, more and faster enemies and more can be changed in the Mods menu (F1).",
+    "repository": "Allebale/brutal-mario",
+    "api": "1.8",
+    "minLauncher": "1.4.0"
   }
 ]

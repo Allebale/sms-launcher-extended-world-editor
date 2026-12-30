@@ -8,7 +8,8 @@
       "Levels: the launcher hands the levels' ratings to the game when you play, so mods can show them, such as Map Teleport's Custom levels page.",
       "Fixed a custom level's Shine that is in several episodes or sublevel versions being made a different Shine in each, by the World editor and when the level was built, so it could be taken again and the level's Shine total was too high.",
       "Custom levels can carry their name, description and episode names in other languages, and the game shows the ones in its language.",
-      "Surround: with Surround picked in the game's Options, the game's settings menu now chooses Original (as on the GameCube), Enhanced (sounds placed round Mario, beside and above him) or Atmos, and the launcher keeps that choice and the Surround Music, Walls, Doppler, Room Echo, Dynamic Range and Azimuth settings."
+      "Surround: with Surround picked in the game's Options, the game's settings menu now chooses Original (as on the GameCube), Enhanced (sounds placed round Mario, beside and above him) or Atmos, and the launcher keeps that choice and the Surround Music, Walls, Doppler, Room Echo, Dynamic Range and Azimuth settings.",
+      "Mods: Brutal Mario, a gore mod by Allebale, can be downloaded from the Mods page."
     ],
     "game": [
       "Fixed custom levels with more than 10 stages crashing as their eleventh stage or later loaded.",
