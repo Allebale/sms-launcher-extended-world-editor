@@ -397,6 +397,13 @@ function setCustomLanguages(map) {
   for (const [code, entry] of Object.entries(map || {})) if (!LANGUAGE_PACKS[code] && code !== 'en') CUSTOM_LANGUAGES[code] = entry;
 }
 function customLanguage(code) { return CUSTOM_LANGUAGES[code] || null; }
+// An installed translation that is a source (custom-languages.js): built from the player's disc like the launcher's
+// own ones, from its folder. null for a finished one, which is copied.
+function customLanguageSource(code) {
+  const forEclipse = /-eclipse$/.test(code || ''), custom = customLanguage((code || '').replace(/-eclipse$/, ''));
+  const source = custom?.sources?.[forEclipse ? 'eclipse' : 'sunshine'];
+  return source ? { build: code, buildUrl: source.dir, md5: source.md5, name: custom.name, english: custom.name, forEclipse } : null;
+}
 // Every language the Language setting offers: English, the launcher's packs, then the installed ones.
 function languageCodes() { return [...LANGUAGES, ...Object.keys(CUSTOM_LANGUAGES)]; }
 
@@ -441,6 +448,8 @@ function languagePacksSupported(root) { return Boolean(gameLanguagePacks(root));
 // whose Sunshine pack is a download lends the Eclipse build that pack (sunshineUrl,
 // sunshineMd5) for the lines and pictures the two games share.
 function languagePack(code) {
+  const own = customLanguageSource(code);
+  if (own) return own;
   if (LANGUAGE_PACKS[code]) return LANGUAGE_PACKS[code];
   const base = /^(.+)-eclipse$/.exec(code || '');
   const lang = base && LANGUAGE_PACKS[base[1]];
@@ -461,7 +470,7 @@ function languageAvailable(root, code) {
 }
 
 function languagePackInstalled(root, code) {
-  if (customLanguage(code.replace(/-eclipse$/, ''))) return customLanguageCopied(root, code);
+  if (customLanguage(code.replace(/-eclipse$/, '')) && !customLanguageSource(code)) return customLanguageCopied(root, code);
   return holdsRelease(languagePackDirectory(root, code), languagePack(code));
 }
 
@@ -963,7 +972,7 @@ module.exports = { PORT_URL, ECLIPSE_ISO, systemLanguage, withSystemLanguage, pl
   customCutsceneDirectory, customCutsceneMovies, customCutscenesPresent, textureExtrasDirectory, textureExtrasSupported, textureExtrasInstalled, textureExtrasWanted,
   eclipseMapsDirectory, eclipseMapsSupported, eclipseMapsInstalled, eclipseMapsWanted,
   eclipseTexturesDirectory, eclipseTexturesSupported, eclipseTexturesInstalled, eclipseTexturesWanted, pinnedRelease,
-  LANGUAGES, LANGUAGE_PACKS, languageCodes, setCustomLanguages, customLanguage, setCustomLanguageCheck, languagePack, gameLanguage, languagePackDirectory, languagePacksSupported, languageAvailable, languageChoices,
+  LANGUAGES, LANGUAGE_PACKS, languageCodes, setCustomLanguages, customLanguage, customLanguageSource, setCustomLanguageCheck, languagePack, gameLanguage, languagePackDirectory, languagePacksSupported, languageAvailable, languageChoices,
   languagePackInstalled, languagePackWanted, holdsRelease, pinnedDownloads,
   cutscenePackDirectory, cutscenePackInstalled, cutscenePackSupported, cutscenePackRequirements, wantsCutscenes, hdVisualsInstalled, buildEnvironment, eclipseMovieEnvironment, gameDisc, binaryPath,
   useLauncherScripts, launcherScript, commandFor, eclipseBuildCommand, eclipseRunCommand, gameRuntimeFolders, playableInstall, windowsPathLimit, longPathProblem };
