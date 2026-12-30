@@ -31,6 +31,7 @@ const multiplayer = require('./multiplayer');
 const nat = require('./nat');
 const rooms = require('./rooms');
 const nativeMods = require('./native-mods');
+const gameModes = require('./game-modes');
 const customLanguages = require('./custom-languages');
 const sharedLevels = require('./shared-levels');
 const ratings = require('./ratings');
@@ -2486,6 +2487,7 @@ function saveMultiplayer(input = {}, { strict = true } = {}) {
     public: typeof input.public === 'boolean' ? input.public : config.multiplayer.public === true,
     collision: typeof input.collision === 'boolean' ? input.collision : config.multiplayer.collision === true,
     achievements: typeof input.achievements === 'boolean' ? input.achievements : config.multiplayer.achievements === true,
+    gameMode: gameModes.parse(input.gameMode ?? config.multiplayer.gameMode),
     recent: config.multiplayer.recent || [] };
   config.multiplayer = value;
   saveConfig();
@@ -2608,6 +2610,8 @@ async function hostGame(input) {
   const session = { mode: 'host', env: multiplayer.environment('host', { port: settings.hostPort, name, maxPlayers: settings.maxPlayers,
     collision: settings.collision, versions: localVersions() }),
     beforePlay: async () => {
+      if (settings.gameMode) Object.assign(session.env, await gameModes.prepare(settings.gameMode, { userData: app.getPath('userData'), api: nativeModsApi(), log,
+        present: modFolders().some(mod => mod.id === gameModes.MOD.id), fetch: (url, options) => net.fetch(url, options) }));
       await natCheck?.catch(() => {});
       const { build, version, launcher } = localVersions();
       room = await rooms.host({ port: settings.hostPort, name, build, version, launcher, isPublic: settings.public, log,
