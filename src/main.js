@@ -281,7 +281,8 @@ function savedMultiplayer(saved) {
     .map(item => ({ address: item.address.slice(0, 255), port: item.port, name: multiplayer.playerName(item.name, '') }));
   return { name: multiplayer.playerName(value.name, ''), address: typeof value.address === 'string' ? value.address.slice(0, 255) : '',
     hostPort: portOr(value.hostPort), joinPort: portOr(value.joinPort), maxPlayers: mostOr(value.maxPlayers),
-    public: value.public === true, collision: value.collision === true, achievements: value.achievements === true, recent };
+    public: value.public === true, collision: value.collision === true, achievements: value.achievements === true,
+    gameMode: gameModes.parse(value.gameMode), recent };
 }
 
 // Translations the player installed (Settings → Launcher → Install a translation), kept for every game version.
