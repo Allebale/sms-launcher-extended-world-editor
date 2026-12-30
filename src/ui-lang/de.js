@@ -1566,7 +1566,7 @@
 "Text chat": "Textchat",
 "In a game, T opens the chat and Enter sends what you typed.": "Im Spiel öffnet T den Chat und Enter sendet das Getippte.",
 "Voice chat": "Sprachchat",
-"Uses your microphone. Push to talk sends your voice only while you hold V.": "Verwendet dein Mikrofon. Push-to-talk sendet deine Stimme nur, solange du V hältst.",
+"Uses your microphone. Push to talk sends your voice only while you hold C.": "Verwendet dein Mikrofon. Push-to-talk sendet deine Stimme nur, solange du C hältst.",
 "Push to talk": "Push-to-talk",
 "Open microphone": "Offenes Mikrofon",
 "Voice volume": "Sprachlautstärke",

@@ -1388,7 +1388,7 @@
 "Use this release's": "このリリースのものを使う",
 "Use this source": "この入手元を使う",
 "Use your own pictures (PNG or JPEG) to paint and build with. They're saved in the level file, so they go wherever it goes.": "自分の画像（PNGかJPEG）で塗ったり作ったりできます。レベルファイルに保存されるので、いっしょに持ち運べます。",
-"Uses your microphone. Push to talk sends your voice only while you hold V.": "マイクを使います。「押して話す」はVを押している間だけ声を送ります。",
+"Uses your microphone. Push to talk sends your voice only while you hold C.": "マイクを使います。「押して話す」はCを押している間だけ声を送ります。",
 "Using this launcher's release (game {}).": "このランチャーのリリースを使用中（ゲーム {}）。",
 "Version unavailable": "このバージョンは利用できません",
 "Version {} to download": "ダウンロードするバージョン {}",

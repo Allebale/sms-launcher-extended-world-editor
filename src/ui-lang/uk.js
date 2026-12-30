@@ -1378,7 +1378,7 @@
 "Use this release's": "Як у цьому випуску",
 "Use this source": "Використати це джерело",
 "Use your own pictures (PNG or JPEG) to paint and build with. They're saved in the level file, so they go wherever it goes.": "Малюйте й будуйте з власними зображеннями (PNG або JPEG). Вони зберігаються у файлі рівня й переносяться разом з ним.",
-"Uses your microphone. Push to talk sends your voice only while you hold V.": "Використовує ваш мікрофон. «Натисни й говори» передає голос, лише поки ви тримаєте V.",
+"Uses your microphone. Push to talk sends your voice only while you hold C.": "Використовує ваш мікрофон. «Натисни й говори» передає голос, лише поки ви тримаєте C.",
 "Using this launcher's release (game {}).": "Використовується випуск цього лаунчера (гра {}).",
 "Version unavailable": "Версія недоступна",
 "Version {} to download": "Версія {} для завантаження",

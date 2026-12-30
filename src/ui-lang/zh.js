@@ -1378,7 +1378,7 @@
 "Use this release's": "使用此版本的",
 "Use this source": "使用此来源",
 "Use your own pictures (PNG or JPEG) to paint and build with. They're saved in the level file, so they go wherever it goes.": "用你自己的图片（PNG 或 JPEG）绘制和建造。它们保存在关卡文件中，随文件一起移动。",
-"Uses your microphone. Push to talk sends your voice only while you hold V.": "使用你的麦克风。“按键说话”只在按住 V 时发送声音。",
+"Uses your microphone. Push to talk sends your voice only while you hold C.": "使用你的麦克风。“按键说话”只在按住 C 时发送声音。",
 "Using this launcher's release (game {}).": "使用此启动器版本的来源（游戏 {}）。",
 "Version unavailable": "版本不可用",
 "Version {} to download": "要下载的版本 {}",

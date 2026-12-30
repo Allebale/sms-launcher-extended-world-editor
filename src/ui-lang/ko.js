@@ -1388,7 +1388,7 @@
 "Use this release's": "이 릴리스의 것 사용",
 "Use this source": "이 소스 사용",
 "Use your own pictures (PNG or JPEG) to paint and build with. They're saved in the level file, so they go wherever it goes.": "내 그림(PNG 또는 JPEG)으로 칠하고 만드세요. 레벨 파일에 저장되어 함께 옮겨집니다.",
-"Uses your microphone. Push to talk sends your voice only while you hold V.": "마이크를 사용합니다. '눌러서 말하기'는 V를 누르고 있는 동안만 목소리를 보냅니다.",
+"Uses your microphone. Push to talk sends your voice only while you hold C.": "마이크를 사용합니다. '눌러서 말하기'는 C를 누르고 있는 동안만 목소리를 보냅니다.",
 "Using this launcher's release (game {}).": "이 런처의 릴리스 사용 중(게임 {}).",
 "Version unavailable": "사용할 수 없는 버전",
 "Version {} to download": "다운로드할 버전 {}",

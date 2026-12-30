@@ -1566,7 +1566,7 @@
 "Text chat": "Tekstprat",
 "In a game, T opens the chat and Enter sends what you typed.": "I et spill åpner T praten, og Enter sender det du har skrevet.",
 "Voice chat": "Talechat",
-"Uses your microphone. Push to talk sends your voice only while you hold V.": "Bruker mikrofonen din. Trykk for å snakke sender bare stemmen din mens du holder V.",
+"Uses your microphone. Push to talk sends your voice only while you hold C.": "Bruker mikrofonen din. Trykk for å snakke sender bare stemmen din mens du holder C.",
 "Push to talk": "Trykk for å snakke",
 "Open microphone": "Åpen mikrofon",
 "Voice volume": "Stemmevolum",

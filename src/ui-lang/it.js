@@ -1566,7 +1566,7 @@
 "Text chat": "Chat testuale",
 "In a game, T opens the chat and Enter sends what you typed.": "In gioco, T apre la chat e Invio manda quello che hai scritto.",
 "Voice chat": "Chat vocale",
-"Uses your microphone. Push to talk sends your voice only while you hold V.": "Usa il tuo microfono. Premi per parlare invia la voce solo mentre tieni premuto V.",
+"Uses your microphone. Push to talk sends your voice only while you hold C.": "Usa il tuo microfono. Premi per parlare invia la voce solo mentre tieni premuto C.",
 "Push to talk": "Premi per parlare",
 "Open microphone": "Microfono aperto",
 "Voice volume": "Volume voci",

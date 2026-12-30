@@ -1378,7 +1378,7 @@
 "Use this release's": "استخدم الخاص بهذا الإصدار",
 "Use this source": "استخدم هذا المصدر",
 "Use your own pictures (PNG or JPEG) to paint and build with. They're saved in the level file, so they go wherever it goes.": "استخدم صورك (PNG أو JPEG) للرسم والبناء. تُحفظ في ملف المستوى فتذهب حيث يذهب.",
-"Uses your microphone. Push to talk sends your voice only while you hold V.": "تستخدم ميكروفونك. \"اضغط لتتكلم\" يرسل صوتك ما دمت تضغط V فقط.",
+"Uses your microphone. Push to talk sends your voice only while you hold C.": "تستخدم ميكروفونك. \"اضغط لتتكلم\" يرسل صوتك ما دمت تضغط C فقط.",
 "Using this launcher's release (game {}).": "يُستخدم إصدار هذا المشغّل (اللعبة {}).",
 "Version unavailable": "الإصدار غير متاح",
 "Version {} to download": "الإصدار {} للتنزيل",

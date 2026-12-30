@@ -1378,7 +1378,7 @@
 "Use this release's": "इस रिलीज़ वाला लें",
 "Use this source": "यह स्रोत लें",
 "Use your own pictures (PNG or JPEG) to paint and build with. They're saved in the level file, so they go wherever it goes.": "पेंट करने और बनाने के लिए अपनी तस्वीरें (PNG या JPEG) लगाएँ। वे लेवल फ़ाइल में सेव होती हैं, इसलिए उसके साथ चलती हैं।",
-"Uses your microphone. Push to talk sends your voice only while you hold V.": "आपका माइक्रोफ़ोन इस्तेमाल होता है। \"दबाकर बोलें\" में आवाज़ सिर्फ़ V दबाए रखने तक जाती है।",
+"Uses your microphone. Push to talk sends your voice only while you hold C.": "आपका माइक्रोफ़ोन इस्तेमाल होता है। \"दबाकर बोलें\" में आवाज़ सिर्फ़ C दबाए रखने तक जाती है।",
 "Using this launcher's release (game {}).": "इस लॉन्चर की रिलीज़ चल रही है (गेम {})।",
 "Version unavailable": "संस्करण उपलब्ध नहीं",
 "Version {} to download": "डाउनलोड के लिए संस्करण {}",

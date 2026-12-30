@@ -1388,7 +1388,7 @@
 "Use this release's": "Käytä tämän julkaisun",
 "Use this source": "Käytä tätä lähdettä",
 "Use your own pictures (PNG or JPEG) to paint and build with. They're saved in the level file, so they go wherever it goes.": "Maalaa ja rakenna omilla kuvillasi (PNG tai JPEG). Ne tallentuvat tasotiedostoon, joten ne kulkevat sen mukana.",
-"Uses your microphone. Push to talk sends your voice only while you hold V.": "Käyttää mikrofoniasi. Paina ja puhu lähettää äänesi vain, kun pidät V:tä pohjassa.",
+"Uses your microphone. Push to talk sends your voice only while you hold C.": "Käyttää mikrofoniasi. Paina ja puhu lähettää äänesi vain, kun pidät C:tä pohjassa.",
 "Using this launcher's release (game {}).": "Käytetään tämän käynnistimen julkaisua (peli {}).",
 "Version unavailable": "Versio ei saatavilla",
 "Version {} to download": "Ladattava versio {}",
