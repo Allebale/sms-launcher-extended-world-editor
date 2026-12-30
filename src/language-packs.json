@@ -311,6 +311,48 @@
         "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.6.0/sms-language-build-el-eclipse-1.6.0.zip",
         "md5": "b98b30671ff77b97757f7cc306eeef0f"
       }
+    },
+    "cs": {
+      "name": "Čeština",
+      "english": "Czech",
+      "community": true,
+      "note": "Čeština is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time, menus and pictures included.",
+      "build": "cs",
+      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.6.0/sms-language-build-cs-1.6.0.zip",
+      "md5": "93a173ca48e7f1ae84064e756257ed20",
+      "eclipse": {
+        "build": "cs-eclipse",
+        "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.6.0/sms-language-build-cs-eclipse-1.6.0.zip",
+        "md5": "b94e6bf31c0ccfd603a6b43cbbb19f01"
+      }
+    },
+    "vi": {
+      "name": "Tiếng Việt",
+      "english": "Vietnamese",
+      "community": true,
+      "note": "Tiếng Việt is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time, menus and pictures included.",
+      "build": "vi",
+      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.6.0/sms-language-build-vi-1.6.0.zip",
+      "md5": "ba1018942ccc0c349102803528201132",
+      "eclipse": {
+        "build": "vi-eclipse",
+        "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.6.0/sms-language-build-vi-eclipse-1.6.0.zip",
+        "md5": "fa70461b1345ac1f8fe23e5644326762"
+      }
+    },
+    "th": {
+      "name": "ไทย",
+      "english": "Thai",
+      "community": true,
+      "note": "ไทย is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time, menus and pictures included.",
+      "build": "th",
+      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.6.0/sms-language-build-th-1.6.0.zip",
+      "md5": "225b9e0e689294aa6df4c8c4c810b55d",
+      "eclipse": {
+        "build": "th-eclipse",
+        "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.6.0/sms-language-build-th-eclipse-1.6.0.zip",
+        "md5": "2e2e7e4c1480922fe070d0025e31ca5f"
+      }
     }
   }
 }
