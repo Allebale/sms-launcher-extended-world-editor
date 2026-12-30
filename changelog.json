@@ -1,12 +1,22 @@
 {
   "_instructions": "Players see this file in the launcher. Add each player-visible change here in the same commit: launcher changes to beta.launcher, game changes Beta now builds to beta.game. Releases move beta into a new entry (npm run update:game does it). One plain sentence for players per line, no commit hashes or PR numbers. See AGENTS.md.",
   "beta": {
-    "launcher": [
-      "Language: Bahasa Indonesia, Türkçe, فارسی, Íslenska, Ελληνικά, Čeština, Tiếng Việt and ไทย, new translations of Super Mario Sunshine and Super Mario Eclipse, menus, pictures and HD letters included, built from your own disc the first time."
-    ],
+    "launcher": [],
     "game": []
   },
   "releases": [
+    {
+      "version": "1.5.1",
+      "date": "2026-12-30",
+      "launcher": [
+        "Language: Bahasa Indonesia, Türkçe, فارسی, Íslenska, Ελληνικά, Čeština, Tiếng Việt and ไทย, new translations of Super Mario Sunshine and Super Mario Eclipse, menus, pictures and HD letters included, built from your own disc the first time."
+      ],
+      "game": {
+        "version": "2026.12.30.1",
+        "commit": "29a09e43240ef239e6ae1dafa4acf98b641903ec",
+        "changes": []
+      }
+    },
     {
       "version": "1.5.0",
       "date": "2026-12-30",
