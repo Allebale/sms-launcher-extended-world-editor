@@ -1,13 +1,23 @@
 {
   "_instructions": "Players see this file in the launcher. Add each player-visible change here in the same commit: launcher changes to beta.launcher, game changes Beta now builds to beta.game. Releases move beta into a new entry (npm run update:game does it). One plain sentence for players per line, no commit hashes or PR numbers. See AGENTS.md.",
   "beta": {
-    "launcher": [
-      "Fixed custom levels' names staying in English in a translation you installed yourself in a language with letters of its own, such as Japanese.",
-      "Language, under Settings, Gameplay: 日本語 now says that you install the official translation manually."
-    ],
+    "launcher": [],
     "game": []
   },
   "releases": [
+    {
+      "version": "1.5.2",
+      "date": "2026-12-31",
+      "launcher": [
+        "Fixed custom levels' names staying in English in a translation you installed yourself in a language with letters of its own, such as Japanese.",
+        "Language, under Settings, Gameplay: 日本語 now says that you install the official translation manually."
+      ],
+      "game": {
+        "version": "2026.12.30.1",
+        "commit": "29a09e43240ef239e6ae1dafa4acf98b641903ec",
+        "changes": []
+      }
+    },
     {
       "version": "1.5.1",
       "date": "2026-12-30",
