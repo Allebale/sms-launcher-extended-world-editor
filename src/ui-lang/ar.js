@@ -1590,4 +1590,5 @@
 "▾ for Prepare only or Play co-op": "▾ لـ \"تجهيز فقط\" أو \"لعب تعاوني\"",
 "▾ for {}": "▾ لـ {}",
 "s": "",
+"日本語 (install manually for the official translation)": "日本語 (ثبّت الترجمة الرسمية يدويًا)"
 };

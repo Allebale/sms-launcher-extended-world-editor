@@ -1590,4 +1590,5 @@
 "▾ for Prepare only or Play co-op": "▾ «Только подготовить» или «Играть вдвоём»",
 "▾ for {}": "▾ {}",
 "s": "",
+"日本語 (install manually for the official translation)": "日本語 (установите официальный перевод вручную)"
 };

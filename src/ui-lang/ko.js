@@ -1600,4 +1600,5 @@
 "▾ for Prepare only or Play co-op": "▾ '준비만 하기' 또는 '협동 플레이'",
 "▾ for {}": "▾ {}",
 "s": "",
+"日本語 (install manually for the official translation)": "日本語 (공식 번역은 직접 설치하세요)"
 };

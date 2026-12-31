@@ -1589,5 +1589,6 @@
 "▶ Prepare & play": "▶ Hazırla ve oyna",
 "▾ for Prepare only or Play co-op": "▾ Yalnızca hazırla veya Ortak oyna için",
 "▾ for {}": "▾ şunun için: {}",
-"s": ""
+"s": "",
+"日本語 (install manually for the official translation)": "日本語 (resmî çeviriyi elle kurun)"
 };

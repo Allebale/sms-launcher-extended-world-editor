@@ -1589,5 +1589,6 @@
 "▶ Prepare & play": "▶ เตรียมแล้วเล่น",
 "▾ for Prepare only or Play co-op": "▾ สำหรับ เตรียมอย่างเดียว หรือ เล่นด้วยกัน",
 "▾ for {}": "▾ สำหรับ {}",
-"s": ""
+"s": "",
+"日本語 (install manually for the official translation)": "日本語 (ติดตั้งคำแปลทางการด้วยตนเอง)"
 };

@@ -1589,4 +1589,5 @@
 "Unpacking…": "Estrazione…",
 "Remove this translation?": "Rimuovere questa traduzione?",
 "Installed {}. Choose it under Settings → Gameplay → Language.": "{} installato. Sceglilo in Impostazioni → Gioco → Lingua.",
+"日本語 (install manually for the official translation)": "日本語 (installa manualmente la traduzione ufficiale)"
 };

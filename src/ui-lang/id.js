@@ -1589,5 +1589,6 @@
 "▶ Prepare & play": "▶ Siapkan & main",
 "▾ for Prepare only or Play co-op": "▾ untuk Siapkan saja atau Main co-op",
 "▾ for {}": "▾ untuk {}",
-"s": ""
+"s": "",
+"日本語 (install manually for the official translation)": "日本語 (pasang terjemahan resmi secara manual)"
 };

@@ -1589,4 +1589,5 @@
 "Unpacking…": "Pakker ud…",
 "Remove this translation?": "Fjern denne oversættelse?",
 "Installed {}. Choose it under Settings → Gameplay → Language.": "Installerede {}. Vælg det under Indstillinger → Spil → Sprog.",
+"日本語 (install manually for the official translation)": "日本語 (installer den officielle oversættelse manuelt)"
 };

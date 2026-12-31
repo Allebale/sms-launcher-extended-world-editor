@@ -1588,4 +1588,5 @@
 "Remove this translation?": "Ta bort den här översättningen?",
 "Installed {}. Choose it under Settings → Gameplay → Language.": "Installerade {}. Välj det under Inställningar → Spelupplevelse → Språk.",
 "s": "",
+"日本語 (install manually for the official translation)": "日本語 (installera den officiella översättningen manuellt)"
 };
