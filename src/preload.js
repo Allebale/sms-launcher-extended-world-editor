@@ -107,6 +107,7 @@ contextBridge.exposeInMainWorld('sms', {
   installTranslation: (found, choice) => ipcRenderer.invoke('translation-install', found, choice),
   discardTranslation: found => ipcRenderer.invoke('translation-discard', found),
   removeTranslation: (code, game) => ipcRenderer.invoke('translation-remove', code, game),
+  setTranslationOn: (code, game, on) => ipcRenderer.invoke('translation-on', code, game, on),
   translations: () => ipcRenderer.invoke('translations'),
   installLevel: () => ipcRenderer.invoke('level-install'),
   installSharedLevel: id => ipcRenderer.invoke('shared-level-install', id),

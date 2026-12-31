@@ -1590,5 +1590,6 @@
 "▾ for Prepare only or Play co-op": "▾ برای فقط آماده کن یا بازی دونفره",
 "▾ for {}": "▾ برای {}",
 "s": "",
-"日本語 (install manually for the official translation)": "日本語 (ترجمهٔ رسمی را دستی نصب کنید)"
+"日本語 (install manually for the official translation)": "日本語 (ترجمهٔ رسمی را دستی نصب کنید)",
+"Turn this translation on or off": "روشن یا خاموش کردن این ترجمه"
 };

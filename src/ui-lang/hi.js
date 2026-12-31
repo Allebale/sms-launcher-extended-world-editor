@@ -1590,5 +1590,6 @@
 "▾ for Prepare only or Play co-op": "▾ \"सिर्फ़ तैयार करें\" या \"को-ऑप खेलें\" के लिए",
 "▾ for {}": "▾ {} के लिए",
 "s": "",
-"日本語 (install manually for the official translation)": "日本語 (आधिकारिक अनुवाद खुद इंस्टॉल करें)"
+"日本語 (install manually for the official translation)": "日本語 (आधिकारिक अनुवाद खुद इंस्टॉल करें)",
+"Turn this translation on or off": "यह अनुवाद चालू या बंद करें"
 };

@@ -1600,5 +1600,6 @@
 "▾ for Prepare only or Play co-op": "▾ Vain valmistele tai Pelaa yhteispeliä",
 "▾ for {}": "▾ {}",
 "s": "",
-"日本語 (install manually for the official translation)": "日本語 (asenna virallinen käännös itse)"
+"日本語 (install manually for the official translation)": "日本語 (asenna virallinen käännös itse)",
+"Turn this translation on or off": "Ota tämä käännös käyttöön tai pois käytöstä"
 };

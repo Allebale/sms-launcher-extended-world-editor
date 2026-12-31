@@ -1590,5 +1590,6 @@
 "▾ for Prepare only or Play co-op": "▾ fyrir Aðeins undirbúa eða Spila samspil",
 "▾ for {}": "▾ fyrir {}",
 "s": "",
-"日本語 (install manually for the official translation)": "日本語 (settu opinberu þýðinguna upp handvirkt)"
+"日本語 (install manually for the official translation)": "日本語 (settu opinberu þýðinguna upp handvirkt)",
+"Turn this translation on or off": "Kveikja eða slökkva á þessari þýðingu"
 };

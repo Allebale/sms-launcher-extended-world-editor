@@ -1590,5 +1590,6 @@
 "▾ for Prepare only or Play co-op": "▾ για Μόνο προετοιμασία ή Παίξε συνεργατικά",
 "▾ for {}": "▾ για {}",
 "s": "",
-"日本語 (install manually for the official translation)": "日本語 (εγκαταστήστε την επίσημη μετάφραση χειροκίνητα)"
+"日本語 (install manually for the official translation)": "日本語 (εγκαταστήστε την επίσημη μετάφραση χειροκίνητα)",
+"Turn this translation on or off": "Ενεργοποίηση ή απενεργοποίηση αυτής της μετάφρασης"
 };

@@ -1589,5 +1589,6 @@
 "Unpacking…": "Wird entpackt…",
 "Remove this translation?": "Diese Übersetzung entfernen?",
 "Installed {}. Choose it under Settings → Gameplay → Language.": "{} installiert. Wähle sie unter Einstellungen → Spiel → Sprache.",
-"日本語 (install manually for the official translation)": "日本語 (offizielle Übersetzung manuell installieren)"
+"日本語 (install manually for the official translation)": "日本語 (offizielle Übersetzung manuell installieren)",
+"Turn this translation on or off": "Diese Übersetzung ein- oder ausschalten"
 };

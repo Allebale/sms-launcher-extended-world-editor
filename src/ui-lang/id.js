@@ -1590,5 +1590,6 @@
 "▾ for Prepare only or Play co-op": "▾ untuk Siapkan saja atau Main co-op",
 "▾ for {}": "▾ untuk {}",
 "s": "",
-"日本語 (install manually for the official translation)": "日本語 (pasang terjemahan resmi secara manual)"
+"日本語 (install manually for the official translation)": "日本語 (pasang terjemahan resmi secara manual)",
+"Turn this translation on or off": "Nyalakan atau matikan terjemahan ini"
 };

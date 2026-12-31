@@ -10,7 +10,8 @@
       "date": "2026-12-31",
       "launcher": [
         "Fixed custom levels' names staying in English in a translation you installed yourself in a language with letters of its own, such as Japanese.",
-        "Language, under Settings, Gameplay: 日本語 now says that you install the official translation manually."
+        "Language, under Settings, Gameplay: 日本語 now says that you install the official translation manually.",
+        "Translations you installed can be turned on or off one by one, under Settings, Launcher. One that is off stays installed but isn't in the Language list."
       ],
       "game": {
         "version": "2026.12.30.1",

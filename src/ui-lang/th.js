@@ -1590,5 +1590,6 @@
 "▾ for Prepare only or Play co-op": "▾ สำหรับ เตรียมอย่างเดียว หรือ เล่นด้วยกัน",
 "▾ for {}": "▾ สำหรับ {}",
 "s": "",
-"日本語 (install manually for the official translation)": "日本語 (ติดตั้งคำแปลทางการด้วยตนเอง)"
+"日本語 (install manually for the official translation)": "日本語 (ติดตั้งคำแปลทางการด้วยตนเอง)",
+"Turn this translation on or off": "เปิดหรือปิดคำแปลนี้"
 };

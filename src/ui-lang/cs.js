@@ -1590,5 +1590,6 @@
 "▾ for Prepare only or Play co-op": "▾ pro Jen připravit nebo Hrát kooperaci",
 "▾ for {}": "▾ pro {}",
 "s": "",
-"日本語 (install manually for the official translation)": "日本語 (oficiální překlad nainstalujte ručně)"
+"日本語 (install manually for the official translation)": "日本語 (oficiální překlad nainstalujte ručně)",
+"Turn this translation on or off": "Zapnout nebo vypnout tento překlad"
 };

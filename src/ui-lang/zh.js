@@ -1590,5 +1590,6 @@
 "▾ for Prepare only or Play co-op": "▾ 可选“仅准备”或“双人游玩”",
 "▾ for {}": "▾ {}",
 "s": "",
-"日本語 (install manually for the official translation)": "日本語（官方翻译请手动安装）"
+"日本語 (install manually for the official translation)": "日本語（官方翻译请手动安装）",
+"Turn this translation on or off": "开启或关闭此翻译"
 };

@@ -1590,5 +1590,6 @@
 "▾ for Prepare only or Play co-op": "▾ «Лише підготувати» або «Грати разом»",
 "▾ for {}": "▾ {}",
 "s": "",
-"日本語 (install manually for the official translation)": "日本語 (установіть офіційний переклад вручну)"
+"日本語 (install manually for the official translation)": "日本語 (установіть офіційний переклад вручну)",
+"Turn this translation on or off": "Увімкнути або вимкнути цей переклад"
 };

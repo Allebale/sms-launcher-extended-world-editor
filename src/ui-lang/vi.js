@@ -1590,5 +1590,6 @@
 "▾ for Prepare only or Play co-op": "▾ cho Chỉ chuẩn bị hoặc Chơi chung",
 "▾ for {}": "▾ cho {}",
 "s": "",
-"日本語 (install manually for the official translation)": "日本語 (tự cài đặt bản dịch chính thức)"
+"日本語 (install manually for the official translation)": "日本語 (tự cài đặt bản dịch chính thức)",
+"Turn this translation on or off": "Bật hoặc tắt bản dịch này"
 };
