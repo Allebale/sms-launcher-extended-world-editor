@@ -353,6 +353,62 @@
         "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.6.0/sms-language-build-th-eclipse-1.6.0.zip",
         "md5": "51241598df18bc7d6f6d72264483774f"
       }
+    },
+    "en-rot": {
+      "name": "Brainrot",
+      "english": "Brainrot",
+      "community": true,
+      "note": "Brainrot is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time, menus and pictures included.",
+      "build": "en-rot",
+      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.7.1/sms-language-build-en-rot-1.7.1.zip",
+      "md5": "0d24d4aca5564961e8ac048b4140ba08",
+      "eclipse": {
+        "build": "en-rot-eclipse",
+        "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.7.1/sms-language-build-en-rot-eclipse-1.7.1.zip",
+        "md5": "c4e493200a0a725c3552abaab9addd87"
+      }
+    },
+    "en-arr": {
+      "name": "Pirate English",
+      "english": "Pirate English",
+      "community": true,
+      "note": "Pirate English is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time, menus and pictures included.",
+      "build": "en-arr",
+      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.7.1/sms-language-build-en-arr-1.7.1.zip",
+      "md5": "22af41424f1ab8809e6cf6253767192e",
+      "eclipse": {
+        "build": "en-arr-eclipse",
+        "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.7.1/sms-language-build-en-arr-eclipse-1.7.1.zip",
+        "md5": "242681bb2c80b19e2e209cf2038b6856"
+      }
+    },
+    "sw": {
+      "name": "Kiswahili",
+      "english": "Swahili",
+      "community": true,
+      "note": "Kiswahili is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time, menus and pictures included.",
+      "build": "sw",
+      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.7.1/sms-language-build-sw-1.7.1.zip",
+      "md5": "00dfdbf1f8b38d715d655f14e332653b",
+      "eclipse": {
+        "build": "sw-eclipse",
+        "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.7.1/sms-language-build-sw-eclipse-1.7.1.zip",
+        "md5": "cfba8ebfe9112d8a125862e02c9aa742"
+      }
+    },
+    "nl": {
+      "name": "Nederlands",
+      "english": "Dutch",
+      "community": true,
+      "note": "Nederlands is a community translation of Super Mario Sunshine and Super Mario Eclipse, built from your own disc the first time, menus and pictures included.",
+      "build": "nl",
+      "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.7.1/sms-language-build-nl-1.7.1.zip",
+      "md5": "546b23d041c17b839a6d4cc9eb79cd90",
+      "eclipse": {
+        "build": "nl-eclipse",
+        "buildUrl": "https://github.com/Allebale/sms-languages/releases/download/v1.7.1/sms-language-build-nl-eclipse-1.7.1.zip",
+        "md5": "5f08eafaebb291b9d8f1cbad1bb95ab3"
+      }
     }
   }
 }
