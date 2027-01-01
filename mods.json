@@ -82,5 +82,32 @@
     "repository": "Allebale/brutal-mario",
     "api": "1.8",
     "minLauncher": "1.4.0"
+  },
+  {
+    "id": "hells-reckoning",
+    "name": "Hell's Reckoning",
+    "author": "Allebale",
+    "description": "For grown-ups: two bloody first person shooting levels with FLUDD's weapons. Hell's Reckoning goes down through hell to the Judge, and The Rusted Keep is a castle of keys, lifts, traps and secrets. The levels come with the mod and are built from your own disc. Needs FLUDD Weapons, First Person and Brutal Mario.",
+    "repository": "Allebale/hells-reckoning",
+    "api": "1.8",
+    "minLauncher": "1.5.0"
+  },
+  {
+    "id": "foreign-body",
+    "name": "Foreign Body",
+    "author": "Allebale",
+    "description": "For grown-ups: a first person shooting level inside a living body. Mario was swallowed and is taken for a virus: fight up from the stomach through the gullet, heart, lung and throat, and out through the nose. The level comes with the mod and is built from your own disc. Needs FLUDD Weapons, First Person and Brutal Mario.",
+    "repository": "Allebale/foreign-body",
+    "api": "1.8",
+    "minLauncher": "1.5.0"
+  },
+  {
+    "id": "dead-mans-noon",
+    "name": "Dead Man's Noon",
+    "author": "Allebale",
+    "description": "For grown-ups: a first person shooting level in the Wild West, with rooftops, a running train, a canyon, a mine, a sawmill, five wanted outlaws and a duel with the Baron. The level comes with the mod and is built from your own disc. Needs FLUDD Weapons, First Person and Brutal Mario.",
+    "repository": "Allebale/dead-mans-noon",
+    "api": "1.8",
+    "minLauncher": "1.5.0"
   }
 ]

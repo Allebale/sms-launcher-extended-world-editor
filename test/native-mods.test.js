@@ -252,7 +252,7 @@ test('FLUDD Weapons is offered only by launchers whose game has the mod API it n
 test('the published list (mods.json) is valid, credits every mod and has every mod the launcher builds in', () => {
   const root = path.join(__dirname, '..');
   const raw = JSON.parse(fs.readFileSync(path.join(root, 'mods.json'), 'utf8'));
-  const published = mods.normalizeCatalog(raw, require('../package.json').version);
+  const published = mods.normalizeCatalog(raw); // (a mod may need a newer launcher than main's own version)
   assert.equal(published.length, raw.length, 'every entry passes the launcher\'s checks');
   for (const entry of published) assert.ok(entry.author, `${entry.id} names its author`);
   const bundled = JSON.parse(fs.readFileSync(path.join(root, 'src', 'native-mods.json'), 'utf8'));
